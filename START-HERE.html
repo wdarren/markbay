@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Markbay 1.0 · 個人版安裝指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#232424;background:#fcfcfb;font:16px/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:810px;margin:auto;padding:42px 24px 72px}header{display:flex;align-items:center;gap:9px;font-size:23px;letter-spacing:-.7px}header img{width:42px}small{margin-left:auto;font-size:13px;letter-spacing:0;color:#666}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.35;letter-spacing:-.6px;margin:45px 0 12px}h2{margin:32px 0 6px;border-top:1px solid #ddd;padding-top:21px;font-size:21px}p{margin:8px 0 16px}
+code{font-size:14px;background:#eee;padding:3px 4px;border-radius:4px;overflow-wrap:anywhere}a{color:#242424;text-underline-offset:4px}li+li{margin-top:10px}ol{padding-left:1.45em}
+aside{border-left:3px solid #222;padding:10px 15px;background:#f2f2f1;margin-top:22px}dt{font-family:monospace;font-weight:bold;font-size:15px}dd{margin:0 0 12px;color:#444;overflow-wrap:anywhere}dt span{color:#666;font:13px system-ui;margin-left:6px}
+footer{margin-top:36px;color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="data:image/webp;base64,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" alt=""><b>Markbay</b><small>個人自架版 · 1.0.0</small></header>
+<h1>在自己的帳號上使用 Markbay</h1>
+<p>準備一個 GitHub 個人帳號、一個有初始提交的筆記庫，以及一個 Cloudflare 帳號。以下流程用瀏覽器與純文字編輯器即可完成，無須購買網域。</p>
+<aside>每位使用者各自部署一個站台，只有指定的帳號可以登入。下載包不含登入憑證。請只在自己的 GitHub 與 Cloudflare 後台填入金鑰。</aside>
+<h2>1　建立自己的 Worker</h2>
+<ol>
+<li>在 <a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages">Workers &amp; Pages</a> 選 <b>Create application → Start with Hello World!</b>。為新 Worker 命名，例如 <code>markbay</code>，按 Deploy。</li>
+<li>在電腦用純文字編輯器開啟與本指南同一層的 <code>worker.js</code>（請留意另有一個 <code>worker/</code> 原始碼資料夾），全選並複製。在新 Worker 選 <b>Edit code</b>，用剛才複製的內容取代預設範例，按 Deploy。請勿覆蓋仍在使用的其他 Worker。</li>
+<li>在 <b>Domains</b> 確認 Production 已開啟，複製實際的 HTTPS 網址。若要使用自訂網域，可在 Domains 分頁選 <b>Add Domain</b>，指定正式站台使用的網域。先看到「完成部署設定」是正常的。請用同一個網址完成下列設定。</li>
+</ol>
+<h2>2　註冊自己的私人 GitHub App</h2>
+<ol>
+<li>開啟 <a href="https://github.com/settings/apps/new">New GitHub App</a>，用自己的帳號註冊。App 名稱可自行取一個尚未被使用的名稱。</li>
+<li>Homepage URL 填站台網址，例如 <code>https://markbay.example.workers.dev</code>。Callback URL 在同一網址末尾加上 <code>/auth/callback</code>。請換成你的實際網址。</li>
+<li>取消 Webhook 的 Active。Repository permissions 的 Contents 選 <b>Read and write</b>，若只需閱讀可選 Read-only。保留 Metadata 預設權限，其他權限不開。安裝範圍選 <b>Only on this account</b>。</li>
+<li>建立後，在 General 保存 <b>Client ID</b>，按 <b>Generate a new client secret</b> 並立即安全保存。選 <b>Install App → Install → Only select repositories</b>，只授權自己的筆記庫，再按 <b>Install</b> 確認。</li>
+</ol>
+<h2>3　設定五個欄位</h2>
+<p>在 Worker 的 <b>Settings → Variables and Secrets → Add</b> 填寫，完成後按 Deploy。</p>
+<dl>
+<dt>APP_ORIGIN <span>Text</span></dt><dd>實際的 HTTPS 站台網址，結尾不加斜線。</dd>
+<dt>GITHUB_OWNER_ID <span>Text</span></dt><dd>在瀏覽器開啟 <code>https://api.github.com/users/YOUR_LOGIN</code>，把 YOUR_LOGIN 替換成你的 GitHub 帳號，複製最外層的數字 id。請勿填入 GitHub App ID。</dd>
+<dt>GITHUB_CLIENT_ID <span>Text</span></dt><dd>上一步的 Client ID。</dd>
+<dt>GITHUB_CLIENT_SECRET <span>Secret</span></dt><dd>上一步產生的 Client secret。</dd>
+<dt>SESSION_SECRET <span>Secret</span></dt><dd>由密碼管理器獨立產生的隨機字串，至少 32 字元，建議 64 字元。</dd>
+</dl>
+<p>選填的 <code>DEFAULT_REPO</code> 可留空不設。登入時會先開啟授權清單的第一個庫，左下角可切換儲存庫和分支。</p>
+<h2>4　登入驗收</h2>
+<p>在自己的站台按「使用 GitHub 登入」，先確認左下角的庫和分支。建議先在測試分支新增筆記及貼圖，再按「變更」核對清單、填寫訊息，確認提交。未提交的筆記和圖片只在目前分頁中，請勿直接關閉或重新載入。</p>
+<p>也可以用 GitHub 連接 Workers Builds，取得自動建置功能。請將解壓後與本指南同一層的檔案及子目錄放到自己的程式庫根目錄，再按 <a href="docs/DEPLOY.md">完整部署指南</a> 操作。兩種安裝方式擇一即可。</p>
+<footer>Markbay 1.0.0　·　<a href="LICENSE">MIT License</a>　·　<a href="README.md">功能與限制</a>　·　第三方元件的授權聲明保留於 legacy/vendor/。</footer>
+</main>
+</body>
+</html>

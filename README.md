@@ -1,42 +1,93 @@
-# Markbay
+<p align="center">
+  <img src="reader/mark.webp" width="84" alt="">
+</p>
 
-A web-based Markdown editor for GitHub repositories.
+<h1 align="center">Markbay</h1>
 
-**v1.0.0 · 個人自架版**　用瀏覽器整理 GitHub 上的 Markdown 筆記。介面與 API 在同一個 Cloudflare Worker 執行，只允許指定的 GitHub 個人帳號登入。你可以把程式和筆記放在不同的私人儲存庫。
+<p align="center">
+  <strong>在瀏覽器寫 Markdown、貼上截圖，把圖文一起提交到 GitHub。</strong><br>
+  A self-hosted Markdown editor for personal GitHub repositories.
+</p>
 
-[從瀏覽器部署 Markbay](docs/DEPLOY.md) · [首次驗收](docs/DEPLOY.md#首次驗收) · [故障排除](docs/DEPLOY.md#故障排除)
+<p align="center">
+  <a href="https://github.com/wdarren/markbay/archive/refs/heads/main.zip">下載 ZIP</a> ·
+  <a href="#快速開始">快速開始</a> ·
+  <a href="docs/DEPLOY.md">部署指南</a> ·
+  <a href="#參與開發">參與開發</a> ·
+  <a href="LICENSE">MIT License</a>
+</p>
 
-## 日常使用
+Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機編輯的人。部署一次，之後用瀏覽器登入就能繼續寫。筆記仍是普通的 `.md` 檔，圖片保留在儲存庫裡，在本機同步後也能用 Obsidian 開啟。
 
-1. **選庫**　登入後，按左下角的儲存庫名稱，選擇 GitHub App 已獲授權的 Repo 和分支。畫面依實際權限顯示「讀寫」或「唯讀」。受保護的分支在 Markbay 中一律唯讀。
-2. **編輯**　選一篇筆記按「編輯」，可切換圖文或 Markdown 原文模式。新增筆記時，檔名不會自動變成 H1。支援 YAML 屬性、表格、圖片說明、標題大綱和 H1 至 H3 分級收合。
-3. **貼圖**　在內文貼上截圖、拖入圖片或按「圖片」選檔。圖檔暫存於筆記旁的 `assets/`，以筆記名稱加台北時間命名，例如 `assets/旅行手記20261225-143015.png`。同秒重名會加上序號。圖片仍需和筆記一起提交。
-4. **整理**　按 `/` 搜尋檔名或路徑。可拖曳調整側欄，手機可收起側欄。從檔案選單建立、移動、改名或刪除項目。移動前建議保留「掃描所有筆記並更新連結」，再逐項核對差異。雙向連結面板可繼續掃描其餘筆記。
-5. **提交**　按「變更」或 `Ctrl/Cmd + S` 檢視差異，填寫提交訊息，按「提交並推送」，核對 Repo、分支、檔名及刪除項目後再確認。整批變更會形成一個 Git commit，直接更新所選分支。沒有自動推送或自動建立 PR。
+**v1.0.0 是單人自架版。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-## 草稿和權限
+## 快速開始
 
-- **未提交的筆記和圖片只存在本分頁記憶體。** 重新載入、關閉分頁或瀏覽器回收分頁都可能遺失草稿。切換儲存庫或分支時會先提醒，目標成功載入後才捨棄。瀏覽器可能略過離開警告，尤其在手機上。
-- 沒有草稿時，閒置 15 分鐘會清除工作區。側欄寬度可保存在瀏覽器。登入 Cookie 與草稿分開，使用共用裝置時請按「登出 Markbay」並關閉其他分頁。
-- GitHub App 的 Contents 權限適用於該安裝所選的儲存庫。站主必須另有推送權限，Repo 也必須可寫。每次提交都會重新檢查授權、儲存庫身分、可見性和分支版本。若遠端已有更新，請重新整理並檢查衝突。Markbay 不會強制推送。
-- 介面僅顯示支援的檔案。**資料夾操作只處理列出的項目**，隱藏檔和不支援的附件可能留在舊位置。改名能修正常見 Markdown 與 Wiki 連結，請另外核對外掛語法、重名和未解析的目標。
+準備 GitHub 個人帳號、Cloudflare 帳號和已有初始提交的筆記庫。新建筆記庫時可以勾選「Add a README」。以下兩種方式都能在網頁後台完成，不需要在電腦安裝 Git 或 Node.js。
+
+| 你想怎麼使用 | 建議方式 | 日後更新 |
+| --- | --- | --- |
+| 先架好自己的筆記站 | 下載 ZIP，解壓後用瀏覽器開啟 `START-HERE.html` | 手動換上新版 `worker.js` |
+| 修改程式，讓 Cloudflare 自動部署 | 把專案放到自己的 GitHub 儲存庫，依照 [Workers Builds 部署指南](docs/DEPLOY.md) 設定 | 推送至設定的正式分支後重新建置 |
+
+### 用單一檔案部署
+
+1. 在本頁選 **Code → Download ZIP**。解壓後開啟 [START-HERE.html](START-HERE.html)。GitHub 檔案頁會顯示 HTML 原始碼，下載後開啟才能看到排版完整的指南。
+2. 到 [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) 建立新的 Worker。按 **Edit code**，用根目錄 [worker.js](worker.js) 的完整內容取代範例並部署。這個檔案已包含編輯器、介面和 API。
+3. 記下站台的 HTTPS 網址，建立自己的 [GitHub App](https://github.com/settings/apps/new)。Callback URL 是站台網址加上 `/auth/callback`。安裝時選 **Only select repositories**，只授權要使用的筆記庫。
+4. 在 Worker 的 **Settings → Variables and Secrets** 填入指南中的五個必要欄位並部署。回到站台，按「使用 GitHub 登入」，依照[首次驗收清單](docs/DEPLOY.md#首次驗收)測試讀取和提交。
+
+> [!TIP]
+> 第一次看到「完成部署設定」代表 Worker 已經啟動，還需要填入登入設定。`DEFAULT_REPO` 是選填欄位。若省略，Markbay 會先開啟第一個可用的庫，可從左下角切換儲存庫及分支。
+
+## 從一張截圖到一次提交
+
+假設你正在寫 `旅行/山林攝影筆記.md`。貼上截圖，在圖下輸入「清晨的稜線」，Markbay 會在筆記旁建立 `assets/` 圖檔，並在 Markdown 中寫入相對路徑。圖文模式會保留替代文字和圖片說明。
+
+```markdown
+![清晨的稜線](assets/山林攝影筆記20261225-061530.png)
+
+*清晨的稜線*
+```
+
+檔名由筆記名稱和台北時間組成，同一秒貼入多張圖會加上序號。按 **變更**、`Ctrl+S` 或 `⌘S` 就能檢查筆記差異及新圖檔。核對目標分支、填入提交訊息並確認後，Markbay 才會把整批變更寫入一個 Git commit。
+
+> [!IMPORTANT]
+> **未提交的內容只存在目前分頁的記憶體。** 快捷鍵會開啟變更清單。請確認提交成功後再關頁，尤其是手機瀏覽器可能直接回收分頁。
+
+## 編輯與整理
+
+| 工作 | 使用方式 |
+| --- | --- |
+| 寫筆記 | 切換圖文與 Markdown 原文模式。檔名獨立於 H1，可編輯 YAML 屬性、表格和圖片說明 |
+| 閱讀長文 | 使用大綱跳至段落，依 H1、H2 或 H3 收合標題。拖曳調整側欄寬度，手機上可收起側欄 |
+| 找筆記 | 按 `/` 搜尋檔名或路徑。支援 Markdown 連結與 `[[Wiki 連結]]`，在雙向連結面板掃描其餘筆記可補齊反向連結 |
+| 移動資料夾 | 建立、拖曳、改名或刪除。移動前可掃描整個筆記庫並更新能解析的連結，提交前可逐項核對 |
+| 處理遠端更新 | 遠端版本變動時會停止推送。重新整理後檢查衝突，必要時將草稿保留為另一篇筆記 |
+
+## 權限與資料
+
+- **登入**　`GITHUB_OWNER_ID` 指定唯一可登入的個人帳號。每位自架者都要使用自己的數字 ID 和自己的 GitHub App。請將 `GITHUB_CLIENT_SECRET`、`SESSION_SECRET` 存為 Cloudflare Secrets，勿寫入程式碼或提交到 GitHub。
+- **儲存庫**　只列出站主個人擁有、已授權的儲存庫。GitHub App 的 Contents 權限、使用者推送權限及分支保護共同決定是否可編輯。受保護的分支一律唯讀。
+- **資料流向**　瀏覽器透過自架的 Worker 讀取 GitHub 檔案與提交變更。Worker 會處理權杖及傳送的內容，登入資訊保存在加密的 HttpOnly Cookie。無需另建筆記資料庫。
+- **離開工作區**　切換庫或分支前若有草稿，會先提醒。沒有草稿時，閒置 15 分鐘會清除工作區。共用裝置用完請按「登出 Markbay」並關閉其他分頁。
 
 ## 目前範圍
 
-| 項目 | v1.0 行為 |
+| 項目 | 支援範圍 |
 | --- | --- |
-| 儲存庫 | 個人帳號擁有且已授權的 Repo。需要初始提交和現有分支。最多檢索 2,000 個 Repo |
-| 筆記 | UTF-8 的 `.md`。開啟上限 2,500,000 bytes，提交每篇上限 1,200,000 個 UTF-16 單位。複雜 Markdown 建議在原文模式修改 |
-| 圖片 | PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。僅載入庫內圖片 |
-| 其他附件 | PDF、Word、Excel、PowerPoint 類檔案可從清單前往 GitHub。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
-| 批次 | 每次最多 60 項變更、35 張新圖，圖檔合計最多 7,400,000 bytes，編碼後請求最多 9,900,000 bytes。較大的整理工作請分批進行 |
-| 檔案清單 | Git tree 超過 40,000 項或 GitHub 回傳不完整時停止載入。空資料夾以 `.gitkeep` 追蹤 |
+| 筆記 | UTF-8 `.md`。開啟上限 2,500,000 bytes，提交每篇上限 1,200,000 個 UTF-16 單位。特殊外掛語法建議用原文模式編輯 |
+| 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。僅載入庫內圖片 |
+| 其他附件 | PDF、Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
+| 資料夾 | 空資料夾以 `.gitkeep` 追蹤。操作只涵蓋清單內的項目，隱藏檔或未支援的檔案可能留在舊路徑 |
+| 批次提交 | 上限 60 項變更、35 張新圖，圖檔合計最多 7,400,000 bytes，編碼後請求最多 9,900,000 bytes |
+| 規模 | 最多檢索 2,000 個儲存庫。Git tree 超過 40,000 項或 GitHub 回傳不完整時停止載入 |
 
-## 維護與測試
+## 參與開發
 
-程式入口為 `worker/index.js`，登入、GitHub API、選庫驗證與提交邏輯分置於 `worker/`。`reader/` 管理工作區和草稿，`editor/` 處理圖文與 Markdown，`legacy/` 保留共用編輯元件與第三方函式庫。`scripts/build.mjs` 將前後端封裝為 `dist/markbay.js`。部署不需要另建 Pages、KV、D1 或 R2。
+歡迎回報問題、改善文件或提交 Pull Request。回報編輯問題時，請附上瀏覽器版本、重現步驟和一小段可公開的 Markdown 範例。請移除私人筆記、權杖與密鑰。
 
-一般使用者可直接走[網頁部署流程](docs/DEPLOY.md)。開發環境建議 Node.js 24、npm 和 Git。在儲存庫根目錄執行下列命令。
+開發環境建議使用 Node.js 24、npm 和 Git。在專案根目錄執行下列指令。
 
 ```sh
 npm ci
@@ -45,8 +96,18 @@ npm run test:runtime
 npm run dry-run
 ```
 
-- `npm test` 建置並執行 Markdown、草稿與連結、切換保護、模擬 DOM、身分驗證和 Git 整合測試。整合測試使用暫存 Git 儲存庫，結束後清除。
-- `npm run test:runtime` 在 Miniflare / workerd 執行 Worker，模擬 GitHub 回應。`npm run dry-run` 進行 Wrangler 打包預檢。兩者都不會寫入正式筆記庫。
-- 自動測試無法代替正式網域的 OAuth 回呼、真實裝置的剪貼簿與實際推送驗收。首次部署請先在測試分支確認。
+- `npm test` 建置程式，測試 Markdown、連結、草稿、切換保護、模擬介面和 Git 提交。Git 測試使用獨立的暫存儲存庫。
+- `npm run test:runtime` 在 Miniflare / workerd 中模擬 GitHub 登入與讀取。`npm run dry-run` 驗證 Wrangler 打包，不會部署。
+- `reader/` 負責工作區，`editor/` 負責編輯器，`legacy/` 放共用元件和第三方函式庫，`worker/` 負責驗證與 GitHub API。
 
-第三方授權見 [Marked](legacy/vendor/marked-LICENSE.txt) 及 [js-yaml 檔頭](legacy/vendor/js-yaml.js)。
+**更新單檔發行版**　請修改各目錄的原始碼。`npm run build` 會產生 `dist/markbay.js`，根目錄的 `worker.js` 是另附 MIT 聲明的發行檔。發布前在專案根目錄執行下列指令同步兩者。
+
+```sh
+node -e "const fs=require('node:fs'); fs.writeFileSync('worker.js','/*\n'+fs.readFileSync('LICENSE','utf8')+'*/\n'+fs.readFileSync('dist/markbay.js','utf8'))"
+```
+
+## 授權
+
+Markbay 採用 [MIT License](LICENSE)。歡迎使用、修改及再發布，請保留版權及授權聲明。第三方元件各自的授權見 [Marked](legacy/vendor/marked-LICENSE.txt) 和 [js-yaml 檔頭](legacy/vendor/js-yaml.js)。
+
+[部署與更新](docs/DEPLOY.md) · [故障排除](docs/DEPLOY.md#故障排除) · [回復版本](docs/DEPLOY.md#維護與回復)
