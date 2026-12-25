@@ -147,6 +147,7 @@ function visualBlocks(root){
   }
   return [...root.childNodes].map(node=>({
     node,tag:node.tagName||'TEXT',text:out(node).replace(/\n+$/,''),
+    continuation:node.dataset?.continuation==='true',
     caption:node.tagName==='FIGURE'&&!!node.querySelector('figcaption')?.textContent.trim(),
     placeholder:node.dataset?.placeholder==='true'
   }))

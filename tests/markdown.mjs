@@ -53,6 +53,21 @@ const refs=layout(src,[title,fig,table,pad])
 assert.equal(write(refs,[{...title,text:'# Z'},fig,table,pad]),src.replace('# A','# Z'))
 const empty=layout('',[pad])
 assert.equal(write(empty,[{...pad,text:'new'}]),'new')
+const line=(text,extra={})=>row('P',text,{continuation:true,...extra})
+assert.equal(write(empty,[pad,line('',{placeholder:true})]),'\n')
+assert.equal(write(empty,[pad]),'')
+// Preserve original spacing, reference definitions, and raw inline syntax.
+for(const end of ['','\n','\n\n','\n## B','\n\n\n## B','\n\n[ref]: /url\n\n## B']){
+  const tail=end.includes('##')?[next]:[]
+  const layoutA=layout('_same_'+end,[a,...tail])
+  assert.equal(write(layoutA,[a,line('added'),...tail]),'_same_\nadded'+end)
+  assert.equal(write(layoutA,[a,line(''),line('added'),...tail]),'_same_\n\nadded'+end)
+  assert.equal(write(layoutA,[a,...tail]),'_same_'+end)
+}
+const mid=row('P','abcd')
+const split=layout('abcd\n\nlast',[mid,last])
+assert.equal(write(split,[{...mid,text:'ab'},line('cd'),last]),'ab\ncd\n\nlast')
+assert.equal(write(split,[row('P','ab'),line('cd',{node:mid.node}),last]),'ab\ncd\n\nlast')
 const linkDef='intro\n\n[abc]: https://example.com\n\n# A'
 const intro=row('P','intro')
 assert.equal(write(layout(linkDef,[intro,title]),[{...intro,text:'start'},title]),linkDef.replace('intro','start'))
