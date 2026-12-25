@@ -23,6 +23,14 @@ $('cancelDlg').onclick=()=>$('dlg').close()
 function toast(s){$('msg').textContent=s;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,3200)}
 function change(e){
   if(source)return
+  // Keep native paragraph splitting, selection and undo. Mark only the
+  // boundary created by Enter between two top-level lines of ordinary text.
+  if(e?.inputType==='insertParagraph'&&!e.isComposing){
+    const line=directBlock(getSelection().anchorNode),prev=line?.previousElementSibling
+    if(line?.matches('p,div')&&prev?.matches('p,div')){
+      line.dataset.continuation='true'
+    }
+  }
   if(!e?.isComposing&&(e?.data?.match(/[\[\]]/u)||e?.inputType==='insertFromPaste'||e?.inputType==='insertReplacementText'||e?.inputType?.startsWith('history')))decorate(P,true)
   saveRich()
 }

@@ -5,6 +5,7 @@ const MarkdownLayout=(()=>{
   const withoutBreaks=s=>s.replace(/\n+$/,'')
   const atx=row=>/^H[1-6]$/.test(row.tag)&&/^ {0,3}#{1,6}(?:[ \t]|$)/.test(row.text)
   const gap=(left,right)=>atx(left)||atx(right)||!left.text||!right.text?'\n':'\n\n'
+  const prose=row=>row?.tag==='P'||row?.tag==='DIV'
   function capture(body,rows,tokens){
     let pos=0
     const spans=[]
@@ -33,7 +34,9 @@ const MarkdownLayout=(()=>{
   }
   function write(layout,rows){
     const {body,blocks,prefix,suffix}=layout
-    rows=rows.filter(r=>!r.placeholder||r.text)
+    // Browsers may clone the empty note's placeholder when splitting it.
+    // Keep explicit lines, but ignore a lone placeholder again after undo.
+    rows=rows.filter((r,i)=>!r.placeholder||r.text||r.continuation||rows[i+1]?.continuation)
     if(rows.length===blocks.length&&rows.every((r,i)=>r.text===blocks[i].text&&r.tag===blocks[i].tag))return body
     // DOM identity distinguishes duplicate paragraphs with different raw syntax.
     // When the browser rebuilds a node during undo, match its unchanged content.
@@ -50,12 +53,20 @@ const MarkdownLayout=(()=>{
       const b=spare.get(key(rows[i]))?.shift()
       if(b){matches[i]=b;used.add(b)}
     }
-    const parts=rows.map((r,i)=>{
+    const parts=[]
+    for(const [i,r] of rows.entries()){
       let old=matches[i]
       if(!old&&rows.length===blocks.length&&!used.has(blocks[i]))old=blocks[i]
       const same=old&&old.text===r.text&&old.tag===r.tag
-      return {...r,old,text:same?old.raw:r.text}
-    })
+      const text=same?old.raw:r.text,prev=parts.at(-1)
+      // An Enter inside prose adds one Markdown line. Group the two halves
+      // before applying the original gap to the next independent block.
+      // The browser can keep the original node on either side of the split.
+      if(r.continuation&&prose(r)&&prose(prev)&&!(prev.old&&old)){
+        prev.text+='\n'+text
+        prev.old??=old
+      }else parts.push({...r,old,text})
+    }
     let result=prefix
     const emitted=new Set()
     for(let i=0;i<parts.length;i++){
