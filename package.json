@@ -1,0 +1,21 @@
+{
+  "name": "markbay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node tests/markdown.mjs && node tests/model.mjs && node tests/switch.mjs && node tests/ui.cjs && node tests/worker.mjs",
+    "deploy": "npm test && wrangler deploy",
+    "dry-run": "npm test && wrangler deploy --dry-run",
+    "test:runtime": "npm run build && node tests/runtime.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
+  }
+}

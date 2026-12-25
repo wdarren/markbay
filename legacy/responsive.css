@@ -1,0 +1,178 @@
+body{height:var(--viewHeight,100dvh);overflow:hidden}
+body,dialog{-webkit-text-size-adjust:100%}
+main,aside,#scroll,#tree{min-height:0}
+#scroll,#tree,dialog{overscroll-behavior:contain}
+#sidebar{position:relative;z-index:6}
+#shade{background:#23232350;position:fixed;inset:0;z-index:5}
+#resizeNav{position:absolute;inset:0 -5px 0 auto;width:11px;z-index:1;touch-action:none;cursor:col-resize;outline:none;display:grid;place-items:center}
+#resizeNav:before,#resizeNav i{content:"";position:absolute;width:2px;inset:0 auto;transition:background .15s;border-radius:4px}
+#resizeNav i{inset:auto;height:36px;width:4px;background:#dadada}
+#resizeNav:is(:focus-visible,:hover):before,.resizing #resizeNav:before{background:#ababab}
+#resizeNav:is(:focus-visible,:hover) i,.resizing #resizeNav i{background:var(--v)}
+.resizing,.resizing *{user-select:none!important;cursor:col-resize!important}
+#local{white-space:nowrap;letter-spacing:-.03em}
+aside footer{gap:5px}
+#reader{gap:5px;font-size:13px;color:#5e5e5e;padding:5px 9px;border:1px solid var(--b)}
+#reader svg{width:16px;height:16px}
+#code{flex:none}
+#reader:hover,#connections:hover,#properties:hover{color:var(--v);background:#f2f2f2}
+#backCount{font-variant-numeric:tabular-nums}
+#linkPanel{width:min(490px,94vw);padding:18px 20px 22px;max-height:min(84dvh,var(--viewHeight,100dvh) - 18px);color:#363636}
+#linksHeading{font-size:17px}
+#linkGroups>div{border-top:1px solid var(--b);margin-top:14px;padding-top:13px}
+#linkGroups h4{font-size:14px;display:flex;align-items:center;gap:8px;margin:0 0 7px}
+#linkGroups h4 span{border-radius:5px;font-size:12px;background:#f0f0f0;color:var(--v);padding:0 6px}
+#linkGroups button,.newLinkName{font-size:14px;color:#5c5c5c;justify-content:flex-start;padding:8px;gap:8px;width:100%;min-width:0;text-align:left}
+#linkGroups button span,#linkGroups button small,#refs button small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#linkGroups button small,#refs button small{margin-left:auto}
+#linkGroups button.unresolved,#linkGroups button.unresolved small,#refs button.unresolved small{color:#656565}
+#refs button.unresolved{background:#f6f6f6}
+#refs button.unresolved:hover{background:#efefef}
+.newLinkName{display:flex;align-items:center;overflow-wrap:anywhere;background:#f7f7f7;border-radius:7px;margin:14px 0 4px}
+#paper [data-unresolved]{color:#656565;text-decoration:dashed underline #959595;text-underline-offset:4px}
+#paper [data-unresolved]:hover{background:#f4f4f4}
+#paper figcaption [data-wiki]{cursor:pointer}
+#paper [data-wiki],#paper [data-target]{-webkit-tap-highlight-color:#e4e4e4}
+#paper figcaption:focus{box-shadow:0 1px 0 #dedede}
+#paper figcaption{overflow-wrap:anywhere}
+#reader,#properties,#connections,#side,#renameNote{min-height:32px}
+#quickNew,#readFold,#bar #moreTools{display:none}
+.reading :is(#bar,#paste,#cellTools,#pictools),.reading figcaption:empty{display:none!important}
+.reading #reader{background:#efefef;border-color:#e7e7e7;color:#5d5d5d;font-weight:550}
+.reading #paper figure img{cursor:zoom-in}
+.reading #paper{cursor:text}
+.reading #paper a,.reading #paper [data-wiki]{cursor:pointer}
+.reading #readFold:enabled,.reading #quickNew{display:inline-flex;color:var(--v);font-size:13px}
+.reading #quickNew{margin-right:auto}
+.reading #modeName{display:none}
+#paper [data-wiki]:focus-visible,button:focus-visible{outline:2px solid #8f8f8f;outline-offset:1px;border-radius:5px}
+#tree .row:not(:hover):not(.active) button:not(:focus){pointer-events:none}
+#pictools{max-width:calc(100vw - 10px);overflow-x:auto;white-space:nowrap}
+#menu{max-height:calc(var(--viewHeight,100dvh) - 12px);overflow:auto}
+dialog{overflow:auto;max-height:calc(var(--viewHeight,100dvh) - 18px);color:inherit}
+#fields,#heading{overflow-wrap:anywhere}
+#menu button,button,select{touch-action:manipulation}
+#bar,#cellTools{scrollbar-width:thin}
+@media(max-width:1030px){
+  header{padding-inline:10px;gap:4px}
+  #folderPath{max-width:38%}
+  #status{margin-right:0}
+  #properties>span,#bar [data-action="pic"] span,#bar [title="插入表格"] span{display:none}
+  #properties svg{display:block}
+}
+@media(max-width:850px),(pointer:coarse){
+  #sidebar{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:max(10px,env(safe-area-inset-left))}
+  #resizeNav{width:16px;right:-8px}
+  #resizeNav i{height:48px;background:#c4c4c4}
+  #tree .row{height:41px;font-size:14px;padding-right:0;gap:6px}
+  #tree .row button,#tree .row:not(:hover):not(.active) button:not(:focus){width:36px;height:38px;opacity:1;position:static;pointer-events:auto;flex-shrink:0}
+  #tree .asset-file:has(.attachment-name){height:49px}
+  #tree .asset-file img{width:28px;height:28px}
+  #tree .row svg{width:17px;height:17px}
+  .brand{padding-top:9px;padding-bottom:11px}
+  .search{min-height:42px}
+  .search kbd{display:none}
+  aside .primary,#folder,#help,#fold,#hide{min-height:40px;min-width:40px}
+  #root{margin-top:9px}
+  header{height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(7px,env(safe-area-inset-right)) 0 max(7px,env(safe-area-inset-left));gap:3px}
+  #reader,#properties,#connections,#side,#renameNote{min-height:41px}
+  #properties,#side,#connections{min-width:40px;padding-inline:7px}
+  #properties svg,#connections svg,#side svg,#reader svg{display:block;width:19px;height:19px}
+  #status{font-size:0}
+  #status:before{margin:0 3px}
+  #reader{padding-inline:10px}
+  #bar{height:49px;padding-inline:max(6px,env(safe-area-inset-left));justify-content:safe center}
+  #bar button,#bar select{height:40px;min-width:34px}
+  #bar button svg{width:18px;height:18px}
+  #bar #foldMenu{min-width:29px}
+  #paper{font-size:16px;line-height:1.85}
+  #paper figcaption{font-size:14px;line-height:1.65;padding:9px 0}
+  #paper h1{font-size:25px}
+  #paper h2{font-size:21px}
+  #paper h3{font-size:18px}
+  #paper th,#paper td{padding:10px;min-width:115px}
+  #paste{min-height:47px;gap:6px}
+  .reading #paper{font-size:17px}
+  .reading #paper>p{margin-bottom:1.1em}
+  #src,#mirror{font-size:16px}
+  #sheet #arrows{left:-34px}
+  #sheet .section-toggle{width:34px;height:34px;margin-top:-4px}
+  #sheet .section-toggle svg{width:20px;height:20px}
+  article{padding-top:22px;padding-bottom:64px;padding-left:max(37px,env(safe-area-inset-left) + 30px);padding-right:max(19px,env(safe-area-inset-right) + 12px)}
+  main footer{padding:3px max(12px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:12px}
+  main footer button{min-height:35px}
+  .reading footer button{min-height:42px}
+  #cellTools{padding-block:2px;scrollbar-width:none;gap:1px}
+  #cellTools button,#pictools button{height:39px}
+  #menu button,dialog button,#owners button,#linkGroups button,#refs button,#meta button{min-height:41px}
+  #linkGroups button,#refs button{font-size:14px}
+  #meta button{min-height:34px}
+  #propEditor .field-row input,#rawYaml,dialog input,dialog select,aside .search input{font-size:16px}
+  #props,#dlg{max-width:calc(100vw - 24px);padding:19px}
+  dialog::backdrop{background:#27272755}
+  #linkPanel{padding:15px 19px 20px}
+}
+@media(max-width:850px){
+  #sidebar{position:fixed;inset:0 auto auto 0;height:var(--viewHeight,100dvh);box-shadow:8px 0 36px #18181822}
+  #hide{display:flex}
+  #code span{display:none}
+}
+@media(max-width:740px){
+  #bar{flex-wrap:wrap;min-height:48px;height:auto;gap:0;align-content:center;padding:3px 5px;justify-content:space-evenly;overflow:visible}
+  #bar .sep{display:none}
+  #bar>:not(.essential){order:2;display:none}
+  #bar .essential{padding:3px 5px;min-width:40px;flex:0 1 auto}
+  #bar #level{width:72px}
+  #bar #code{margin-left:0}
+  #bar #moreTools{display:inline-flex}
+  .moreTools #bar #moreTools{background:#ededed;color:var(--v)}
+  .moreTools #bar>button:not(.essential){display:inline-flex;min-width:36px}
+  .moreTools #bar:after{content:'';order:1;flex-basis:100%;height:1px;background:var(--b);margin-top:3px}
+  .moreTools #bar #allSections span{display:none}
+  .moreTools #bar #foldMenu{min-width:27px}
+  #bar #level{font-size:14px}
+  #folderPath,#connections .linkTitle,#renameNote svg{display:none}
+  #connections{gap:4px}
+  #properties{display:inline-flex}
+  #properties span{display:none}
+  #reader{padding:4px 8px}
+  #renameNote{font-size:14px;padding-left:0}
+  #status{display:none}
+  #refs{grid-template-columns:1fr;gap:14px}
+  #refs button{width:100%;justify-content:flex-start}
+  #paste{font-size:0;gap:0}
+  #paste svg,#paste kbd{display:none}
+  #paste span{font-size:14px}
+  #paste span:before{content:"＋ ";font-size:18px}
+  #linkPanel{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0;max-height:min(72dvh,calc(var(--viewHeight,100dvh) - 22px));padding:14px 22px max(22px,env(safe-area-inset-bottom))}
+  #linkGroups button{min-height:46px}
+  #linkGroups button small{font-size:12px}
+  #quickNew{padding-inline:0}
+  #assetView{padding:12px}
+  #heading{font-size:16px}
+  #fullImg{max-height:39dvh}
+  #msg{width:max-content;font-size:13px;bottom:60px}
+}
+@media(max-width:390px){
+  #reader svg,#count{display:none}
+  #bar button.essential{min-width:34px;padding:3px}
+  #bar #level{width:65px}
+  .moreTools #bar>button:not(.essential){min-width:30px;padding-inline:2px}
+  #allSections{min-width:26px!important}
+  #bar #foldMenu{min-width:24px!important}
+  .field-row{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* A wide user-set sidebar can leave the editor narrower than the viewport. */
+main{container-type:inline-size}
+@container (max-width:680px){
+  #folderPath,#properties span,#connections .linkTitle,#bar [data-action="pic"] span,#bar [title="插入表格"] span,#bar #code span{display:none}
+  #reader,#properties,#connections{flex:none}
+  #properties svg,#connections svg{display:block}
+  header{padding-inline:8px;gap:3px}
+}
+@container (max-width:510px){
+  #status{display:none}
+  #renameNote svg{display:none}
+  #renameNote{font-size:14px}
+}

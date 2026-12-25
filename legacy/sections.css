@@ -1,0 +1,32 @@
+.asset-file:has(.attachment-name){height:49px}
+.asset-file .attachment-name{direction:ltr;display:block;font-size:13px;line-height:19px}
+.attachment-name small{display:block;font:11px/16px system-ui;color:#838383;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#paper :is(h1,h2,h3,h4,h5,h6){line-height:1.45;color:#2b2b2b;margin:22px 0 9px;letter-spacing:.01em}
+#paper h1{font-size:27px}#paper h2{font-size:22px}#paper h3{font-size:19px}#paper h4{font-size:17px}#paper h5{font-size:16px}#paper h6{font-size:15px;color:#575757}
+#paper,#src{display:flow-root}
+#paper>:first-child{margin-top:5px}
+#sheet{position:relative;display:flow-root}
+#src{margin:5px 0 20px}
+#src .md-block{display:block;margin-bottom:1.25em}
+#src [data-level]{color:#575757;font-weight:650}
+#sheet [data-fold-hidden]{display:none!important}
+#sheet [data-collapsed]::after{content:"•••";display:inline-block;vertical-align:middle;font:10px/16px system-ui;letter-spacing:1px;background:#ededed;color:var(--v);border-radius:5px;padding:0 4px 1px 5px;margin-left:9px;user-select:none}
+#arrows{position:absolute;top:0;left:-31px;width:28px}
+.section-toggle{height:27px;width:27px;padding:0;position:absolute;left:0;color:#858585;border-radius:6px}
+.section-toggle[aria-expanded=false],.section-toggle:hover{color:var(--v);background:#f1f1f1}
+.section-toggle svg{stroke-width:2;width:17px;height:17px}
+#level{border:none;border-radius:6px;font:500 14px system-ui;width:77px;height:32px;color:#505050;padding:0 5px;background:transparent;cursor:pointer}
+#level:hover{background:#f2f2f2}
+#allSections{font-size:13px;color:#575757;gap:4px}
+#allSections:disabled{opacity:.45;cursor:default;background:none}
+#allSections[aria-pressed=true]{color:var(--v);background:#f1f1f1}
+#bar button:disabled:not(#allSections){opacity:.48;cursor:default}
+@media(max-width:960px){#bar{justify-content:flex-start;overflow-x:auto;padding-inline:9px}}
+@media(max-width:850px){article{padding-left:33px}#arrows{left:-29px}#sheet .section-toggle{height:26px;width:26px}}
+#crumb{display:flex;align-items:center;gap:5px;min-width:0}
+#folderPath{max-width:54%;white-space:pre}
+#folderPath:empty{display:none}
+#renameNote{padding:5px 6px;min-width:0;color:#3b3b3b;font-size:14px;font-weight:550;gap:7px}
+#renameNote svg{color:#939393;width:14px;height:14px}
+#renameNote:hover,#renameNote:hover svg{color:var(--v)}
+@media(max-width:680px){#folderPath{display:none}#crumb{gap:0}#renameNote{padding-inline:0}}

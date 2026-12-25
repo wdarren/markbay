@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f8f8f8">
+<meta name="referrer" content="no-referrer">
+<title>Markbay · v1.0</title>
+<link rel="stylesheet" href="/reader.css">
+<script src="/vendor/marked.js" defer></script>
+<script src="/vendor/js-yaml.js" defer></script>
+<script src="/links.js" defer></script>
+<link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/switch.css">
+<script src="/model.js" defer></script>
+<script src="/reader.js" defer></script>
+<script src="/studio.js" defer></script>
+<link rel="icon" type="image/webp" href="FOLIO_MARK">
+<script src="/switch.js" defer></script>
+</head>
+<body>
+<div id="shade" hidden></div>
+<aside id="sidebar">
+<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.0</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
+<label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜尋檔名或路徑" aria-label="搜尋檔名或路徑" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<div id="addRow"><button id="addNote" class="primary" aria-label="新增筆記">＋ 新增筆記</button><button id="addFolder" aria-label="新增資料夾" title="新增資料夾" data-icon="newFolder"></button></div>
+<button id="root" class="root" data-icon="book"><span>我的知識庫</span><small id="noteCount"></small></button>
+<div class="treeLabel"><span id="treeHeading">檔案總管</span><button id="foldTree" data-icon="fold" aria-label="收合所有資料夾" title="收合所有資料夾"></button></div>
+<nav id="tree" aria-label="檔案總管"></nav>
+<button id="changes" data-icon="diff"><span>變更</span><b id="dirtyN">0</b></button>
+<div class="account"><button id="repo" title="切換 GitHub 儲存庫與分支" aria-label="切換 GitHub 儲存庫與分支" aria-describedby="repoName branchName" aria-haspopup="dialog"><i data-icon="branch"></i><span><b id="repoName">GitHub</b><small id="branchName">選擇儲存庫</small></span><i data-icon="fold"></i></button><button id="accountMenu" data-icon="more" aria-label="工作區選單" title="工作區選單"></button></div>
+<div id="grip" role="separator" aria-label="調整側欄寬度" aria-orientation="vertical" title="拖曳調寬，按兩下還原" tabindex="0"></div>
+</aside>
+<main>
+<header>
+<button id="side" data-icon="side" aria-label="切換側欄" title="切換側欄"></button>
+<button id="back" data-icon="back" aria-label="上一個位置" title="上一個位置" hidden></button>
+<div id="crumb"></div>
+<button id="edit" title="編輯筆記" class="soft" hidden>編輯</button>
+<button id="refs" data-icon="links" title="雙向連結" aria-label="雙向連結" hidden></button>
+<button id="refresh" title="從 GitHub 重新整理" aria-label="從 GitHub 重新整理" data-icon="sync"></button>
+<button id="outline" data-icon="list" aria-label="筆記大綱" title="筆記大綱" hidden></button>
+<button id="menu" data-icon="more" aria-label="更多選項" title="更多選項"></button>
+</header>
+<div id="notice" role="alert" hidden></div>
+<div id="scroll"><div id="page"><div class="loading"><i class="spin" data-icon="sync"></i>正在連接 GitHub…</div></div></div>
+<div id="editorSlot" hidden></div>
+<footer><span id="status" role="status">連接中</span><button id="fastChanges" hidden></button><span id="info"></span><button id="footLink" data-icon="branch" title="切換儲存庫與分支">GitHub</button></footer>
+</main>
+<dialog id="panel" aria-labelledby="panelTitle"><div class="panelHead"><strong id="panelTitle"></strong><button id="dismiss" data-icon="close" aria-label="關閉"></button></div><div id="panelBody"></div></dialog>
+<dialog id="view"><div class="panelHead"><strong id="imageTitle"></strong><button id="closeImg" data-icon="close" aria-label="關閉圖片"></button></div><div id="zoom"></div></dialog>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="panelHead"><strong id="pickTitle">切換 GitHub 儲存庫</strong><button id="pickClose" data-icon="close" aria-label="關閉選擇器"></button></div>
+  <div id="pickFields">
+    <label for="pickRepo">儲存庫</label>
+    <select id="pickRepo" disabled></select>
+    <button id="moreRepo" hidden>載入更多儲存庫</button>
+    <label for="pickBranch">分支</label>
+    <select id="pickBranch" disabled></select>
+    <button id="moreBranch" hidden>載入更多分支</button>
+    <p id="pickHint"></p>
+  </div>
+  <div id="pickWarning" hidden><strong id="warnTitle"></strong><p id="warnBody"></p><div id="destination"></div></div>
+  <div id="pickState" role="status"></div>
+  <div class="pickActions"><button id="pickCancel">取消</button><button id="pickReview" class="soft" hidden>檢視變更</button><button id="pickOpen" class="primary" disabled>開啟</button></div>
+</dialog>
+<div id="toast"  role="status" hidden></div>
+</body></html>

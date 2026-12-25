@@ -1,0 +1,95 @@
+#addRow{display:flex;gap:6px;margin:0 0 9px}
+#addRow .primary{flex:1;font-weight:600}
+#addFolder{background:white;border:1px solid var(--line);padding-inline:10px}
+#changes{width:100%;justify-content:flex-start;margin-top:6px;padding:8px 10px;gap:10px}
+#dirtyN{margin-left:auto;background:#ebebeb;border-radius:5px;padding:0 7px;font-size:12px}
+.pending #dirtyN{color:white;background:var(--accent)}
+#changes.pending,#fastChanges{color:var(--accent);font-weight:600}
+#fastChanges{font-size:12px;min-height:26px;padding:2px 7px;background:var(--tint)}
+.treeRow{position:relative;display:flex;align-items:center;border-radius:6px}
+.treeRow.drop,#root.drop{outline:2px solid var(--accent);outline-offset:-2px}
+.treeRow:hover{background:var(--hover)}
+.treeRow .treeItem{min-width:0;flex:1}
+.treeRow .rowMore{position:absolute;right:0;opacity:0;min-height:27px;padding:2px 5px}
+.rowMore svg{width:16px}
+.treeRow:hover .rowMore,.treeRow:focus-within .rowMore{opacity:1;background:#f0f0f0}
+.treeRow.touched:before{content:"";background:#777777;width:6px;height:6px;border-radius:100%;position:absolute;left:0}
+#editorSlot{flex:1;min-height:0;overflow:hidden}
+#editorSlot iframe{display:block;width:100%;height:100%;border:0}
+#edit{min-height:31px;font-weight:580;padding-inline:13px}
+#panel{width:min(530px,95vw);overflow-wrap:anywhere}
+#panel h3{font-size:15px}
+.explain{color:#696969;line-height:1.65;font-size:14px}
+.actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:9px;margin-top:17px}
+.control{font:inherit;border:1px solid #dbdbdb;background:#ffffff;padding:9px 10px;border-radius:8px;width:100%;min-width:0;display:block}
+.captionLabel{display:block;margin-block:14px 5px;font-weight:600}
+.scanCheck{display:flex;align-items:center;gap:8px;margin-top:18px}
+.scanCheck input{accent-color:var(--accent);width:17px;height:17px}
+.danger,.danger:hover{background:#545454;color:#ffffff;padding:7px 13px}
+.remove,.failure{color:#505050}
+.pill{background:#ededed;color:#5a5a5a;padding:2px 6px;border-radius:5px;font-size:12px;white-space:nowrap}
+.pill.deleted{color:#535353;background:#eeeeee}
+.change{border-top:1px solid var(--line)}
+.change summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:11px 4px}
+.change summary:before{content:"›";font-size:20px;color:#777777;line-height:1}
+.change[open] summary:before{transform:rotate(90deg)}
+.difference{padding:0 4px 16px}
+.thumb{display:block;max-height:220px;max-width:100%;margin:auto}
+.confirmRow{font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
+.empty .explain{max-width:440px}
+.empty>a,.empty>button{margin:8px 4px}
+@container(max-width:680px){#info{display:none}header{padding:0 5px;gap:0}#edit{font-size:13px;padding:5px 9px;min-height:32px}#refs{padding-inline:5px}#panel{max-height:87dvh}footer{gap:4px}#status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (pointer:coarse),(max-width:850px){.treeRow .rowMore{position:static;opacity:1;min-height:38px;width:30px}#addFolder,#addNote,#changes{min-height:40px}.control{font-size:16px}}
+@media(max-width:460px){#panel{width:100%}#footLink{font-size:11px;padding-inline:2px}}
+
+/* Review the actual patch first, keep the destination and next step visible. */
+#panel:has(.review){width:min(690px,95vw);max-height:90dvh;padding:14px 22px 18px}
+#panel:has(.review) .panelHead{padding:0 0 8px}
+#panel:has(.review) .panelHead strong{font-size:18px}
+.review{display:flex;flex-direction:column;max-height:calc(90dvh - 80px);min-width:0}
+.reviewTarget{display:flex;align-items:center;gap:8px;font-size:14px;color:#555;padding:0 0 14px;flex:none}
+.reviewTarget .targetName{min-width:0;overflow-wrap:anywhere}
+.modeLabel{border:1px solid #dedede;border-radius:6px;background:#fafafa;color:#444;padding:2px 8px;margin-left:auto;flex:none;font-size:13px}
+.reviewFiles{overflow:auto;overscroll-behavior:contain;min-height:95px}
+.reviewFile{display:flex;flex-direction:column;min-width:0;gap:2px;overflow-wrap:anywhere}
+.reviewFile b{font-weight:600;font-size:15px}
+.reviewFile small{line-height:1.45;font-size:13px}
+.review .change summary{gap:10px;padding:13px 4px}
+.review .change summary:hover{background:#fafafa}
+.review .change summary:focus-visible{outline-offset:-2px}
+.review .pill{font-size:13px;color:#353535}
+.lineCounts{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px;color:#555;font-size:13px;font-variant-numeric:tabular-nums}
+.lineCounts span:last-child{color:#333;font-weight:550}
+.patch{border:1px solid #e3e3e3;overflow:hidden;border-radius:8px;text-align:left;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,"Microsoft JhengHei",monospace}
+.patch>div{display:flex;align-items:stretch;border-left:3px solid transparent}
+.patch .sign{width:30px;text-align:center;flex:none;padding-block:3px;font-weight:650;user-select:none;color:#333}
+.patch .lineText{padding:3px 10px 3px 0;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.patch .plus{background:#e9e9e9;border-color:#222;color:#151515}
+.patch .minus{background:#f6f6f6;border-color:#bababa;color:#575757}
+.patch .minus .lineText{text-decoration:line-through;text-decoration-color:#999}
+.patch .same,.patch .gap{color:#686868}
+.patch .gap{font-size:13px;background:#f9f9f9}
+.difference .actions{margin-top:6px}
+.difference .remove{font-size:13px;color:#606060}
+.reviewBottom{flex:none;border-top:1px solid var(--line);padding-top:12px}
+.reviewBottom .captionLabel{margin:0 0 6px}
+.reviewBottom .explain{margin:0;color:#5a5a5a;font-size:14px}
+.reviewBottom .actions{margin-top:12px}
+.reviewBottom .actions .remove{margin-right:auto}
+.reviewBottom .actions button{min-height:38px;padding:7px 14px}
+@container (max-width:220px){#home{gap:5px;font-size:21px}.brand{gap:4px}.brand .version{padding-inline:4px;font-size:12px}}
+@container (max-width:190px){.brand .version{display:none}#home{font-size:18px}.brand #home .brandMark{width:32px!important}}
+@media(max-width:510px){
+  #panel:has(.review){padding:12px 12px 15px;max-width:calc(100vw - 12px)}
+  .reviewTarget,.reviewFile small,.lineCounts{font-size:13px}
+  .review .change summary{gap:6px}
+  .reviewBottom .actions{gap:6px}
+  .reviewBottom .actions button{padding:7px 9px;min-height:42px}
+  .patch .sign{width:23px}
+}
+@media(max-height:530px){
+  .review{max-height:none}
+  .reviewFiles{max-height:none;overflow:visible}
+}
+
+@media (max-width:850px){@container (max-width:235px){.brand .version{display:none}}}

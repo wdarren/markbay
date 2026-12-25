@@ -1,0 +1,15 @@
+body,main{width:100%;max-width:100%;min-height:0;min-width:0}
+main{border:none}
+main footer{display:none}
+#bar{max-width:100%;overflow-x:auto;justify-content:safe center}
+#properties{font-size:13px;min-width:48px}
+#paper .waiting{min-height:86px;background:#f7f7f7;color:#777777;font-size:13px}
+#paper [data-local]{cursor:pointer;text-decoration:underline;color:var(--v)}
+#scroll article{padding-top:24px;padding-bottom:120px}
+#paper{min-height:37vh}
+#paper img{max-width:100%}
+#paper figure{max-width:100%}
+#paste{margin:18px auto 42px}
+#bar #code{flex:none}
+#bar #level{flex-shrink:0}
+@media(max-width:670px){#bar{justify-content:flex-start}#scroll article{padding-top:15px}#bar #properties{order:9}}

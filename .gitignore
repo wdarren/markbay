@@ -155,3 +155,11 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Markbay build and developer-only state
+.wrangler/
+.dev.vars*
+.env*
+*.pem
+*.key
+dist/
