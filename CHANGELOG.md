@@ -2,7 +2,7 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
-## 1.3.0 · Unreleased · 尚未發布
+## [1.3.0](https://github.com/wdarren/markbay/releases/tag/v1.3.0) · 2026-12-26
 
 ### English
 
