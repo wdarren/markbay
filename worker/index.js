@@ -1,6 +1,7 @@
 const hex=s=>typeof s==='string'&&/^[0-9a-f]{40}$/.test(s)
 const isText=p=>/\.md$/i.test(p)
 const isImage=p=>/\.(?:png|jpe?g|gif|webp)$/i.test(p)
+const isPDF=p=>/\.pdf$/i.test(p)
 const isDocument=p=>/\.(?:pdf|xlsx?|docx?|pptx?)$/i.test(p)
 const indexPath=p=>p==='.markbay/index.json'||p==='.markbay/search-index.json'
 const pathOK=p=>typeof p==='string'&&p.length>0&&p.length<1800&&!/[\\\u0000-\u001f\u007f]|%(?:00|25|2e|2f|5c)/i.test(p)&&p.split('/').every(x=>x&&x[0]!=='.'&&!x.startsWith(' ')&&!x.endsWith(' '))
@@ -10,9 +11,13 @@ function fail(code,status=400,extra={}){return reply({ok:false,code,...extra},st
 function staticPage(path){
   if(path==='/')path='/index.html'
   if(!Object.hasOwn(ASSETS,path))return fail('missing',404)
+  if(path.endsWith('.bcmap')){
+    const bytes=Uint8Array.from(atob(ASSETS[path]),c=>c.charCodeAt(0))
+    return new Response(bytes,{headers:{...baseHeaders,'Content-Type':'application/octet-stream'}})
+  }
   const type={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',txt:'text/plain'}[path.split('.').at(-1)]
-  const csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'; frame-ancestors 'self'"
-  return new Response(ASSETS[path],{headers:{...baseHeaders,'Content-Type':type+';charset=utf-8','Content-Security-Policy':csp}})
+  const csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors 'self'"
+  return new Response(ASSETS[path],{headers:{...baseHeaders,'Content-Type':type+';charset=utf-8','Content-Security-Policy':path==='/download.js'?"default-src 'none'; connect-src https:":csp}})
 }
 
 async function list(session,env,query){
@@ -42,11 +47,11 @@ async function list(session,env,query){
   return reply({ok:true,...selection,files,indexes,ticket,canWrite:mode==='write',protected:head.protected})
 }
 async function file(session,q,scope){
-  if(!hex(q.sha)||!indexPath(q.path)&&(!pathOK(q.path)||!isText(q.path)&&!isImage(q.path)))return fail('invalid_path')
-  const image=isImage(q.path)
-  const encoded=await getContent(session,scope,q.path,q.sha,image)
-  if(!image)return reply({ok:true,text:encoded})
-  const type=/^iVBORw0KGgo/.test(encoded)?'image/png':/^\/9j\//.test(encoded)?'image/jpeg':/^R0lGOD/.test(encoded)?'image/gif':/^UklGR/.test(encoded)?'image/webp':null
+  if(!hex(q.sha)||!indexPath(q.path)&&(!pathOK(q.path)||!isText(q.path)&&!isImage(q.path)&&!isPDF(q.path)))return fail('invalid_path')
+  const image=isImage(q.path),pdf=isPDF(q.path)
+  const encoded=await getContent(session,scope,q.path,q.sha,image||pdf)
+  if(!image&&!pdf)return reply({ok:true,text:encoded})
+  const type=pdf?(/^JVBERi0/.test(encoded)?'application/pdf':null):/^iVBORw0KGgo/.test(encoded)?'image/png':/^\/9j\//.test(encoded)?'image/jpeg':/^R0lGOD/.test(encoded)?'image/gif':/^UklGR/.test(encoded)?'image/webp':null
   if(!type||encoded.length%4!==0||/[^a-zA-Z0-9+/=]/.test(encoded))return fail('invalid_image',422)
   const decoded=atob(encoded),data=new Uint8Array(decoded.length)
   for(let i=0;i<data.length;i++)data[i]=decoded.charCodeAt(i)

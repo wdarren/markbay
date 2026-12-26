@@ -90,7 +90,7 @@ async function api(op,query,signal){
   try{
     response=await fetch('/api/vault/'+op,{method:'POST',mode:'same-origin',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),signal})
   }catch(e){if(signal.aborted)throw e;throw problem('network')}
-  if(response.ok&&response.headers.get('content-type')?.startsWith('image/'))return response.blob()
+  if(response.ok&&/^(image\/|application\/pdf)/.test(response.headers.get('content-type')))return response.blob()
   const data=await response.json().catch(()=>null)
   if(!response.ok||data?.ok!==true){
     if(data?.retryAfterMs)pausedUntil=Date.now()+data.retryAfterMs
@@ -136,6 +136,7 @@ function loading(message){
   $('page').replaceChildren(box)
 }
 function disposePage(){
+  window.Sources?.leave()
   dropEditor();serial++;pageCtrl.abort();pageCtrl=new AbortController()
   observer?.disconnect();observer=null
   queue=[];running=0
@@ -353,6 +354,7 @@ function renderImage(f,alt='',width=0){
   return outer
 }
 function followTarget(hit){
+  if(hit.file&&/\.pdf$/i.test(hit.file.path)&&window.Sources?.openPDF(hit.file,hit.head))return
   if(hit.choices){
     const box=openPanel(mbText('選擇同名筆記'))
     for(const f of hit.choices)box.append(button(f.path,()=>{$('panel').close();go(f.path,hit.head)},'note','option'))
@@ -470,6 +472,7 @@ function renderDoc(f,md){
     next.classList.add('caption')
   }
   $('page').replaceChildren(article)
+  window.Sources?.note(f)
   $('outline').hidden=!headers.length
   $('info').textContent=body.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元 · ')+kb(f.size)
   if(head)jump(head)
@@ -584,7 +587,7 @@ $('side').onclick=()=>setSidebar(document.body.classList.contains('closed'))
 window.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();changesPanel()}
-  if(e.key==='/'&&e.target!==$('query')){e.preventDefault();setSidebar(true);$('query').focus()}
+  if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();setSidebar(true);$('query').focus()}
   if(e.key==='Escape'&&mobile.matches&&e.target!==$('query'))setSidebar(false)
 })
 const grip=$('grip'),nav=$('sidebar')
@@ -610,6 +613,6 @@ grip.ondblclick=()=>width(0,true)
 grip.onkeydown=e=>{
   if(['ArrowRight','ArrowLeft','Enter'].includes(e.key))width(e.key==='Enter'?0:nav.offsetWidth+(e.key==='ArrowRight'?16:-16),true)
 }
-mobile.addEventListener('change',()=>{restored();setSidebar(!mobile.matches)})
+mobile.addEventListener('change',()=>{restored();setSidebar(!mobile.matches&&$('sourcePane').hidden)})
 window.addEventListener('resize',()=>{if(!resize)restored()})
 restored();setSidebar(!mobile.matches)

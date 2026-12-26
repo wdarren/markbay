@@ -32,3 +32,7 @@ main footer{display:none}
   :lang(en) #bar #level{width:86px}
   :lang(en) #bar [data-action="table"] span,:lang(en) #bar [data-action="pic"] span,:lang(en) #bar #code span{display:none}
 }
+#paper a[href*="youtube.com/watch?v="][href*="&t="]{display:inline-block;background:#fff0ee;color:#bf332b;border-radius:6px;padding:1px 9px;text-decoration:none;font-weight:600;font-size:.92em;cursor:pointer}
+#paper a[href*="youtube.com/watch?v="][href*="&t="]:before{content:"▶";font-size:10px;margin-right:7px}
+#paper [data-local*=".pdf#page="]{color:#37618a;background:#eef4fa;padding:2px 5px;border-radius:5px}
+@media(pointer:coarse){#bar{scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar :is(button,select){min-height:39px;min-width:38px}#paper{font-size:17px}#scroll article{padding-bottom:72px}#src{font-size:16px}}

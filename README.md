@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.6.0" src="https://img.shields.io/badge/version-1.6.0-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.3.0** · Switch between English and Traditional Chinese from the sign-in page or the workspace menu. Switching the interface keeps your current draft and the original language of your notes. [Upgrade an existing site](docs/DEPLOY.md#upgrading).
+**v1.6.0 preview** · Paste web content and tables. Open Sources for YouTube timestamps, PDF citations, text excerpts and image crops. See the [user guide](docs/USER-GUIDE.md).
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 
@@ -82,10 +82,10 @@ Filenames use the note name and Taipei time, with a suffix for collisions. Open 
 | Area | Scope |
 | --- | --- |
 | Notes | UTF-8 `.md`. Up to 2,500,000 bytes to open and 1,200,000 UTF-16 units per note to commit. Use Markdown mode for custom syntax. |
-| Images | Paste, drop or pick PNG, JPEG, WebP or GIF up to 6 MB each. Only in-repository images load. |
-| Other files | Open PDF, Word, Excel and PowerPoint files on GitHub. Arbitrary uploads, Git LFS editing and plugin execution are unsupported. |
+| Images | Paste, drop or pick PNG, JPEG, WebP or GIF up to 6 MB each. HTML paste tries to save supported images locally. Note rendering only loads images from the repository. |
+| Other files | Read a PDF in Sources. Open Word, Excel and PowerPoint files on GitHub. Arbitrary uploads, Git LFS editing and plugin execution are unsupported. |
 | Folders | Empty folders use `.gitkeep`. Hidden or unsupported items outside the file list may remain at the old path. |
-| Commit | 500 changes plus two indexes of up to 9 MB each. Up to 35 new images, 7,400,000 image bytes total and a 19,900,000-byte encoded request. These limits apply together. |
+| Commit | 500 changes plus two indexes of up to 9 MB each. Up to 35 new attachments, 7,400,000 binary bytes total and a 19,900,000-byte encoded request. These limits apply together. |
 | Scale | Up to 2,000 repositories. Markbay stops if a Git tree exceeds 40,000 entries or GitHub returns an incomplete tree. |
 
 ## Roadmap
@@ -116,7 +116,9 @@ After changing source, run `npm run build`. Workers Builds uses `dist/markbay.js
 node -e "require('node:fs').copyFileSync('dist/worker.js','worker.js')"
 ```
 
-## License
+## Preview and license
+
+From an extracted copy with Node.js 24, run `node scripts/preview.mjs` and open the printed local address. Preview drafts reset on reload. PDF.js uses Apache-2.0. The signed-in app serves PDF.js and CMap notices at `/vendor/pdf-LICENSE.txt` and `/vendor/cmaps/LICENSE.txt`.
 
 [MIT](LICENSE). Retain the copyright and permission notices when redistributing. See the separate notices for [Marked](legacy/vendor/marked-LICENSE.txt) and [js-yaml](legacy/vendor/js-yaml.js).
 

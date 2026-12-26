@@ -16,7 +16,8 @@ async function submit(session,q,scope){
   const files=new Map(tree.tree.map(f=>[f.path,f]))
   const removed=new Set(),added=new Set(),edits=[]
   for(const c of changes){
-    if(!c||typeof c!=='object'||Object.keys(c).some(k=>!['from','to','sha','text','image'].includes(k)))return fail('invalid_commit')
+    if(!c||typeof c!=='object'||Object.keys(c).some(k=>!['from','to','sha','text','image','pdf'].includes(k)))return fail('invalid_commit')
+    if(c.pdf!=null&&(!c.to||!isPDF(c.to)||c.from!==null||c.image!=null||c.text!=null||typeof c.pdf!=='string'||c.pdf.length>8266668||c.pdf.length%4||!/^JVBERi0[a-zA-Z0-9+/]*={0,2}$/.test(c.pdf)))return fail('invalid_pdf',422)
     if(!c.from&&!c.to)return fail('invalid_commit')
     const index=indexPath(c.to)
     if(index||indexPath(c.from)){
@@ -36,7 +37,10 @@ async function submit(session,q,scope){
     if((!index&&!tracked(c.to))||added.has(c.to)||/[\\:*?"<>|#\[\]]/.test(c.to))return fail('invalid_commit')
     added.add(c.to)
     if(original&&c.from.split('.').at(-1).toLowerCase()!==c.to.split('.').at(-1).toLowerCase())return fail('invalid_commit')
-    if(c.image!=null){
+    if(c.pdf!=null){
+      // Only new attachments explicitly staged by the user are accepted.
+      if(atob(c.pdf).length>6200000)return fail('too_large',413)
+    }else if(c.image!=null){
       if(c.text!=null||!isImage(c.to)||typeof c.image!=='string'||c.image.length>8500000||c.image.length%4||!/^(?:iVBORw0KGgo|\/9j\/|R0lGOD|UklGR)[a-zA-Z0-9+/]*={0,2}$/.test(c.image))return fail('invalid_image',422)
     }else if(c.text!=null&&!index){
       if(typeof c.text!=='string'||c.text.length>1200000||c.text.includes('\0')||!(isText(c.to)||keepPath(c.to)&&c.text===''))return fail('invalid_commit')
@@ -58,11 +62,12 @@ async function submit(session,q,scope){
   for(const path of removed)if(!added.has(path))ops.push({path,mode:'100644',type:'blob',sha:null})
   const send=(route,body)=>repoCall(session,REPO,'git/'+route,'POST',body)
   // Text can be created in the tree request. Binary data needs a Git blob.
-  if(edits.filter(c=>c.image!=null).length>35)return fail('too_large',413)
+  const binaries=edits.filter(c=>c.image!=null||c.pdf!=null)
+  if(binaries.length>35||binaries.reduce((sum,c)=>sum+atob(c.pdf??c.image).length,0)>7400000)return fail('too_large',413)
   for(const c of edits){
     const op={path:c.to,mode:'100644',type:'blob'}
-    if(c.image!=null){
-      const blob=await send('blobs',{encoding:'base64',content:c.image})
+    if(c.image!=null||c.pdf!=null){
+      const blob=await send('blobs',{encoding:'base64',content:c.pdf??c.image})
       if(!hex(blob.sha))return fail('tool_error',502)
       op.sha=blob.sha
     }else if(c.text!=null)op.content=c.text

@@ -134,7 +134,7 @@ try{
   assert.match(set,/HttpOnly/);assert.match(set,/Secure/);assert.equal(set.includes(githubToken),false)
   sessionCookie=set.split(';')[0]
   const page=await (await send('/',{headers:authHeaders()})).text()
-  assert.match(page,/v1\.3\.0/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
+  assert.match(page,/v1\.6\.0/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
   for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js']){
     assert.equal((await send(file,{headers:authHeaders()})).status,200)
   }
@@ -209,6 +209,18 @@ try{
   assert.equal(git(['show',joint.sha+':'+meta],null,true).toString(),linkText+'\n')
   assert.equal(git(['show',joint.sha+':合併測試.md'],null,true).toString(),text)
   assert.equal(git(['show',joint.sha+':'+image],null,true).toString('base64'),png)
+  const paper='assets/test.pdf',pdf=Buffer.from('%PDF-1.5\n%%EOF').toString('base64')
+  const checkpoint=await read()
+  for(const bad of [add(paper,{pdf:png}),add('photo.png',{pdf}),add(paper,{pdf,text:'mixed'})]){
+    assert.equal((await commit(make(checkpoint,[bad]))).status,422)
+  }
+  await json(await commit(make(checkpoint,[add(paper,{pdf})])))
+  const state=await read(),doc=state.files.find(f=>f.path===paper)
+  const download=await post('file',{path:paper,sha:doc.sha,ticket:state.ticket})
+  assert.equal(download.headers.get('Content-Type'),'application/pdf')
+  assert.equal(Buffer.from(await download.arrayBuffer()).toString('base64'),pdf)
+  assert.equal((await post('file',{path:paper,sha:'d'.repeat(40),ticket:state.ticket})).status,409)
+  console.log('PASS · staged PDF, binary response, MIME, mixed types and revision guard')
   race=true
   assert.equal((await commit(make(await read(),[add('競爭.md',{text})]))).status,409)
   assert.equal(git(['log','-1','--pretty=%s']),'other editor')

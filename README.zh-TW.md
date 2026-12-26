@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.6.0" src="https://img.shields.io/badge/version-1.6.0-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.3.0 新功能**　登入頁與工作區選單可切換英文和繁體中文。切換介面語言會保留目前的草稿，筆記內容與檔名維持原文。[現有站台升級方式](docs/DEPLOY.zh-TW.md#版本升級)
+**v1.6.0 整合試用版**　貼上網頁圖文與表格，從「參考資料」開啟 YouTube 或 PDF，在筆記內插入時間戳記、頁碼、選取文字與局部截圖。請參考[使用手冊](docs/USER-GUIDE.zh-TW.md)。
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 
@@ -87,10 +87,10 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 | 項目 | 支援範圍 |
 | --- | --- |
 | 筆記 | UTF-8 `.md`。開啟上限 2,500,000 bytes，提交每篇上限 1,200,000 個 UTF-16 單位。特殊外掛語法建議用原文模式編輯 |
-| 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。僅載入庫內圖片 |
-| 其他附件 | PDF、Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
+| 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。網頁貼上會嘗試下載圖片。閱讀時僅載入庫內圖片 |
+| 其他附件 | 可在參考資料閱讀 PDF。Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
 | 資料夾 | 空資料夾以 `.gitkeep` 追蹤。操作只涵蓋清單內的項目，隱藏檔或未支援的檔案可能留在舊路徑 |
-| 批次提交 | 上限 500 項變更及兩份索引（各 9 MB 以內）、35 張新圖，圖檔合計最多 7,400,000 bytes，編碼後請求最多 19,900,000 bytes |
+| 批次提交 | 上限 500 項變更及兩份索引（各 9 MB 以內）、35 個新附件，附件合計最多 7,400,000 bytes，編碼後請求最多 19,900,000 bytes |
 | 規模 | 最多檢索 2,000 個儲存庫。Git tree 超過 40,000 項或 GitHub 回傳不完整時停止載入 |
 
 ## 後續規劃
@@ -121,7 +121,9 @@ npm run dry-run
 node -e "require('node:fs').copyFileSync('dist/worker.js','worker.js')"
 ```
 
-## 授權
+## 試用與授權
+
+解壓縮後，在安裝 Node.js 24 的電腦執行 `node scripts/preview.mjs`，再開啟終端機顯示的本機網址。預覽使用範例筆記，重新整理即清除。PDF.js 使用 Apache-2.0 授權。已登入的站台可從 `/vendor/pdf-LICENSE.txt` 及 `/vendor/cmaps/LICENSE.txt` 查看 PDF.js 和字元對照表授權。
 
 Markbay 採用 [MIT License](LICENSE)。歡迎使用、修改及再發布，請保留版權及授權聲明。第三方元件各自的授權見 [Marked](legacy/vendor/marked-LICENSE.txt) 和 [js-yaml 檔頭](legacy/vendor/js-yaml.js)。
 

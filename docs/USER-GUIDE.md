@@ -1,4 +1,4 @@
-# Markbay v1.3.0 user guide
+# Markbay v1.6.0 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
@@ -120,3 +120,27 @@ The exclusive-file rule applies to supported files in the single note's adjacent
 | A mistake was already committed | Follow [Restore a note](DEPLOY.md#maintenance-and-rollback). Rolling back the Worker leaves your Git history alone. |
 
 With no drafts, 15 minutes of inactivity clears the workspace. On a shared device, finish the push, select **⋯ → Sign out of Markbay**, close other tabs and sign out of GitHub separately.
+
+## Paste from the web and use Sources
+
+Open a note and choose Edit. Put the caret where the reference should go. If you have not chosen a position, the first citation goes at the end. Sources opens beside your note or above it in portrait. Drag its divider to resize it or double-click to reset. YouTube and PDF share the same writing area. Switching tabs preserves the editor.
+
+### Web clips
+
+Paste a selection from a web page. Where clipboard HTML is available, headings, emphasis, lists, links, quotes and tables become Markdown. The first row becomes the table header. Spanning cells are expanded with empty cells. Use Ctrl+Shift+V or ⌘+Shift+V for plain text. If the browser supplies only text, rich content cannot be recovered.
+
+The browser requests eligible HTTPS images from their original hosts without sending login credentials. Hosts can see the request. Supported files are staged in the note’s `assets/` folder. Cross-origin blocks, login restrictions and unsupported formats can prevent saving. In that case, check the warning and any original links or alt text. A pasted screenshot can replace a blocked image. Review the Markdown and combined binary limit before committing. Scripts and web page styling are omitted.
+
+### YouTube
+
+Paste a YouTube URL or select a detected video in the note. The player connects to YouTube when you open the video. If embedding is blocked, use the original page. Once connected, jump forward or back five seconds, select playback speed and choose Pause on insert. Insert writes a standard Markdown link. Select a timestamp in the note or the list to seek. Ctrl-click or ⌘-click an external link to open it separately.
+
+On iPad mini, portrait stacks the player above the note. Landscape uses a split view. When the browser reports a smaller viewport for the keyboard, the player shrinks and a citation button appears above the keyboard. Floating or hardware keyboards may leave the view unchanged.
+
+### PDF
+
+Choose a repository PDF up to 13 MB, a local file or an HTTPS resource allowing cross-origin reads up to 26 MB. If a site blocks access, open a downloaded local copy. Encrypted documents may be unavailable.
+
+Local files are temporary. Choose Attach before citing to stage a PDF up to 6.2 MB for the next reviewed commit. Existing plain-text citations will not change. Repository files use relative paths. Remote citations retain query parameters, so avoid links containing private access tokens.
+
+Use the page field or arrows to navigate. Select the zoom percentage to fit the page. Cite writes a link with `#page=` when a file or URL exists. Select PDF text and choose Quote text to insert a Markdown quotation with its source. For scanned pages, select Crop and drag over the page to insert a PNG and page reference. The original document remains unchanged. Video position and PDF page are stored in this browser only.

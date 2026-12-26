@@ -1,4 +1,4 @@
-# Deploy Markbay v1.3.0
+# Deploy Markbay v1.6.0
 
 English · [繁體中文](DEPLOY.zh-TW.md)　|　[Home](../README.md) · [User guide](USER-GUIDE.md) · [Changelog](../CHANGELOG.md)
 
@@ -86,7 +86,7 @@ Commit valuable drafts before reloading. Record your current Worker version for 
 
 From v1.0 or v1.1, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
 
-1. Verify **v1.3.0** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
+1. Verify **v1.6.0** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
 2. Open a test repository and watch **Index**. The first run reads Markdown files. If GitHub rate-limits requests, wait and retry.
 3. To persist indexes, select **Index → Commit index only**. Review branch and visibility before confirming. Expect only `.markbay/index.json` and `.markbay/search-index.json`. Readers can see properties and search terms.
 4. Reopen the branch. Test search, tags, `[[`, and moving a note with exclusive and shared attachments. Inspect the preview. You can discard the test changes.

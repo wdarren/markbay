@@ -147,6 +147,9 @@ function mountEditor(f,raw=false){
   }
   window.FolioBridge={
     locale:mbText.locale,
+    active:()=>!signal.aborted&&!working&&editing,
+    sourceLink:(url,force)=>window.Sources?.link(url,force),
+    changedSource:()=>window.Sources?.schedule(),
     makeLink:(path,label)=>Knowledge.link(db,f.path,path,wikiDefault,label),
     current:f.path,md:f.text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),raw,
     notes:()=>work.notes.map(n=>({name:title(n),p:dirname(n.path),id:n.path,html:'',images:[]})),
@@ -196,6 +199,7 @@ function mountEditor(f,raw=false){
   }
   frame=el('iframe');frame.title=mbText('圖文與 Markdown 編輯器');frame.src='/edit/index.html'
   $('editorSlot').append(frame)
+  window.Sources?.note(f)
   status()
 }
 $('edit').onclick=()=>{
@@ -296,7 +300,7 @@ $('refs').onclick=()=>linksPanel()
 function renderDifference(box,f){
   if(f.kind!=='note'){
     box.append(hint(f.kind==='dir'?mbText('資料夾 · 使用 .gitkeep 保留空目錄。'):kb(f.size)+' · '+(f.blob?mbText('新附件'):f.kind==='image'?mbText('圖片'):mbText('附件'))))
-    if(f.blob){
+    if(f.blob&&f.kind==='image'){
       const img=el('img','thumb'),url=URL.createObjectURL(f.blob);urls.add(url)
       img.onload=img.onerror=()=>{URL.revokeObjectURL(url);urls.delete(url)}
       img.src=url;img.alt=basename(f.path);box.append(img)
@@ -471,7 +475,7 @@ async function packChange(f){
       const bytes=new Uint8Array(await f.blob.arrayBuffer())
       let data=''
       for(let i=0;i<bytes.length;i+=16384)data+=String.fromCharCode(...bytes.subarray(i,i+16384))
-      c.image=btoa(data)
+      c[f.kind==='file'?'pdf':'image']=btoa(data)
     }
   }
   return c
@@ -543,6 +547,7 @@ function switchLanguage(choice){
     $('edit').title=mbText('切換到閱讀模式')
     frame.title=mbText('圖文與 Markdown 編輯器')
     frame.contentWindow.relabelEditor?.()
+    window.Sources?.translate()
     $('info').textContent=db.exact.get(active).text.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元')
   }else{
     const top=$('scroll').scrollTop

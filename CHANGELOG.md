@@ -2,6 +2,15 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.6.0 · Integration preview · 整合試用版
+
+This preview combines three milestones. These entries do not indicate separate GitHub releases.
+本版一次整合三個開發階段，尚未個別發行。
+
+- **1.6 · PDF** — Read repository, local and CORS-enabled web PDFs. Cite a page, quote selected text or crop a page into assets. Local files are temporary unless explicitly staged. 支援庫內、本機與允許跨來源讀取的網頁 PDF，提供頁碼連結、文字摘錄、局部截圖及選擇性加入附件。
+- **1.5 · YouTube** — An optional, resizable Sources panel recognizes video links and supports timestamps, seek, speed, pause on insert and local playback progress. 可收合的參考資料面板能辨識筆記影片，插入時間戳記、快轉回跳、調速、插入時暫停及記住進度。
+- **1.4 · Paste and touch** — Convert clipboard HTML and tables into Markdown. Save supported images beside the note or retain their links. Adjust the layout for touch keyboards. 網頁圖文、清單及表格轉為 Markdown，圖片暫存至 assets，下載失敗保留連結。配合平板方向與鍵盤調整版面。
+
 ## [1.3.0](https://github.com/wdarren/markbay/releases/tag/v1.3.0) · 2026-12-26
 
 ### English
