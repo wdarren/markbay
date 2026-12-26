@@ -5,14 +5,14 @@ const source=['legacy/vendor/marked.js','legacy/vendor/js-yaml.js','reader/links
   .map(path=>readFileSync(path,'utf8')).join('\n')
 const {K,IndexSession,Drafts}=new Function(source+'\nreturn {K:Knowledge,IndexSession,Drafts:FolioModel.Drafts}')()
 const id=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex')
-const a='技術/CDU 研究.md',b='首頁.md',shared='技術/assets/共用.png',own='技術/assets/現場.png'
+const a='草稿/Bay 旅行.md',b='首頁.md',shared='草稿/assets/共用.png',own='草稿/assets/燈塔.png'
 const docs=new Map([
-  [a,'---\r\ntags: [研究, 硬體]\r\nstatus: ongoing\r\naliases: [冷卻]\r\n---\r\n# 液冷\r\n工廠測試 #AI/伺服器\r\n![](assets/共用.png)\r\n![](assets/現場.png)\r\n[表格](assets/規格.xlsx)\r\n[來源](../首頁.md)\r\n[[無此文]]'],
-  [b,'[研究](技術/CDU%20研究.md#液冷 "Title") [[CDU 研究#液冷|簡稱]] ![[共用.png]]\n`[[CDU 研究]]`\n```md\n#fake [[假]]\n```\n'],
-  ['資料/其他.md','冷卻 測試\n[[重名]]\n'],['甲/重名.md','This is A'],['乙/重名.md','This is B']
+  [a,'---\r\ntags: [旅行, 海景]\r\nstatus: ongoing\r\naliases: [小島]\r\n---\r\n# 海島\r\n渡輪測試 #遊記/海岸\r\n![](assets/共用.png)\r\n![](assets/燈塔.png)\r\n[表格](assets/船班.xlsx)\r\n[來源](../首頁.md)\r\n[[無此文]]'],
+  [b,'[旅行](草稿/Bay%20旅行.md#海島 "Title") [[Bay 旅行#海島|簡稱]] ![[共用.png]]\n`[[Bay 旅行]]`\n```md\n#fake [[假]]\n```\n'],
+  ['資料/其他.md','小島 測試\n[[重名]]\n'],['甲/重名.md','This is A'],['乙/重名.md','This is B']
 ])
 const mkFiles=()=>[...[...docs].map(([path,text])=>({path,sha:id(text),kind:'note'})),
-  ...[shared,own,'技術/assets/規格.xlsx','新/assets/現場.png'].map(path=>({path,kind:path.endsWith('xlsx')?'file':'image',sha:id(path)}))]
+  ...[shared,own,'草稿/assets/船班.xlsx','新/assets/燈塔.png'].map(path=>({path,kind:path.endsWith('xlsx')?'file':'image',sha:id(path)}))]
 const create=(entries=mkFiles(),cache=[])=>{
   const reads=[],w=new Drafts(entries)
   const s=new IndexSession(w,cache,async f=>{
@@ -31,29 +31,29 @@ assert.equal(s.ready,true,s.warning)
 assert.equal(reads.length,docs.size)
 assert.equal(w.dirty.length,0)
 const an=w.db.exact.get(a),bn=w.db.exact.get(b),row=s.rows.get(an),g=s.graph()
-assert.deepEqual(row.tags,['研究','硬體','AI/伺服器'])
-assert.deepEqual(row.aliases,['冷卻'])
+assert.deepEqual(row.tags,['旅行','海景','遊記/海岸'])
+assert.deepEqual(row.aliases,['小島'])
 assert.deepEqual(s.rows.get(bn).tags,[])
 assert.deepEqual([...g.incoming.get(a)],[b])
 assert.equal(g.broken.length,2)
 assert.equal(g.broken.find(e=>e.raw==='重名').choices.length,2)
-assert.equal(K.link(w.db,b,a,false),'[CDU 研究](技術/CDU%20研究.md)')
-assert.equal(K.link(w.db,b,a,true,'研究'),'[[CDU 研究|研究]]')
+assert.equal(K.link(w.db,b,a,false),'[Bay 旅行](草稿/Bay%20旅行.md)')
+assert.equal(K.link(w.db,b,a,true,'旅行'),'[[Bay 旅行|旅行]]')
 assert.equal(K.link(w.db,b,'甲/重名.md',true),'[[甲/重名]]')
-const query=K.query('tag:研究 path:技術 file:CDU content:測試 [status:ongoing]')
+const query=K.query('tag:旅行 path:草稿 file:Bay content:測試 [status:ongoing]')
 assert.deepEqual(K.match(an,row,query).needs,['測試'])
 assert.equal(K.match(an,row,K.query('tag:其他')),null)
 assert.equal(K.match(an,row,K.query('[status:done]')),null)
-assert.equal(K.possible(await s.chunks(an),'工廠'),true)
+assert.equal(K.possible(await s.chunks(an),'渡輪'),true)
 assert.equal(K.possible(await s.chunks(an),'火焰'),false)
-assert.ok(K.possible(K.postings(' '.repeat(382)+'CPU'),'cpu'))
+assert.ok(K.possible(K.postings(' '.repeat(382)+'MAP'),'map'))
 assert.equal(K.meta('```markdown\n[[不存在]]').links.length,0)
 assert.equal(K.meta('````note\n```\n[[不存在]]\n````').links.length,0)
-const masked='---\r\naliases: [冷卻]\r\n---\r\n😀冷卻 [冷卻](a.md) [[冷卻]] `冷卻`\r\n```md\r\n冷卻\r\n```\r\n<!--冷卻-->\r\nhttps://example.org/冷卻\r\nCDU CDUX'
-assert.deepEqual(K.mentions(masked,['CDU','冷卻']).map(x=>masked.slice(x.at,x.at+x.label.length)),['冷卻','CDU'])
+const masked='---\r\naliases: [小島]\r\n---\r\n😀小島 [小島](a.md) [[小島]] `小島`\r\n```md\r\n小島\r\n```\r\n<!--小島-->\r\nhttps://example.org/小島\r\nBay BayX'
+assert.deepEqual(K.mentions(masked,['Bay','小島']).map(x=>masked.slice(x.at,x.at+x.label.length)),['小島','Bay'])
 const cache=(await s.pack()).map(c=>({text:c.text,path:c.to,sha:id(c.text)}))
 assert.equal(cache.length,2)
-assert.ok(!cache.some(c=>c.text.includes('工廠測試 #AI')))
+assert.ok(!cache.some(c=>c.text.includes('渡輪測試 #遊記')))
 assert.equal(await K.blobId(an.text),an.sha)
 assert.equal(await K.blobId(new Blob(['圖片'])),id('圖片'))
 const warm=create()
@@ -71,18 +71,18 @@ await bad.s.start()
 assert.equal(bad.s.ready,true)
 assert.match(bad.s.warning,/重建/)
 assert.throws(()=>K.unpack('{"version":1,"files":[{}]}','links'))
-const dst='新/製程.md',plan=K.plan(w,g,a,dst)
-assert.equal(plan.map.get(own),'新/assets/現場 (2).png')
-assert.equal(plan.map.get('技術/assets/規格.xlsx'),'新/assets/規格.xlsx')
+const dst='新/航線.md',plan=K.plan(w,g,a,dst)
+assert.equal(plan.map.get(own),'新/assets/燈塔 (2).png')
+assert.equal(plan.map.get('草稿/assets/船班.xlsx'),'新/assets/船班.xlsx')
 assert.deepEqual([...plan.kept],[shared])
 assert.ok(plan.affected.has(b))
 assert.equal(w.dirty.length,0)
 w.moveMany(plan.map)
-assert.ok(an.text.includes('![](../技術/assets/共用.png)'))
-assert.ok(an.text.includes('![](assets/現場%20%282%29.png)'))
-assert.ok(bn.text.includes('[[製程#液冷|簡稱]]'))
-assert.ok(bn.text.includes('[研究](新/製程.md#液冷 "Title")'))
-assert.ok(bn.text.includes('`[[CDU 研究]]`'))
+assert.ok(an.text.includes('![](../草稿/assets/共用.png)'))
+assert.ok(an.text.includes('![](assets/燈塔%20%282%29.png)'))
+assert.ok(bn.text.includes('[[航線#海島|簡稱]]'))
+assert.ok(bn.text.includes('[旅行](新/航線.md#海島 "Title")'))
+assert.ok(bn.text.includes('`[[Bay 旅行]]`'))
 assert.deepEqual([...s.graph().incoming.get(dst)],[b])
 const changed=JSON.parse((await s.pack())[0].text)
 assert.equal(changed.files.find(f=>f.path===dst).sha,id(an.text))
@@ -108,7 +108,7 @@ await moved.s.start()
 assert.deepEqual(moved.reads,[K.paths.links,'乙/重名.md'])
 const edge=moved.s.graph().broken.find(e=>e.source===b&&!e.wiki)
 assert.equal(edge.suggest,dst)
-assert.ok(K.retarget(docs.get(b),edge,dst,moved.w.db).includes('新/製程.md#液冷'))
+assert.ok(K.retarget(docs.get(b),edge,dst,moved.w.db).includes('新/航線.md#海島'))
 const c=create(rows)
 c.s.start();c.s.close();await c.s.loading
 assert.equal(c.s.ready,false)
@@ -116,7 +116,7 @@ console.log('PASS · incremental and lazy indexes, mixed links, aliases, filteri
 
 // A larger vault: one external edit, one removal, one addition, one rename.
 const vault=Array.from({length:300},(_,i)=>{
-  const path='筆記/'+i+'.md',text='# 專題 '+i+'\n\n驗證索引與測試 #研究'
+  const path='筆記/'+i+'.md',text='# 專題 '+i+'\n\n驗證索引與測試 #旅行'
   docs.set(path,text)
   return {kind:'note',path,sha:id(text)}
 })
