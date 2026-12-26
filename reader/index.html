@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f8f8">
 <meta name="referrer" content="no-referrer">
-<title>Markbay · v1.0</title>
+<title>Markbay · v1.1</title>
 <link rel="stylesheet" href="/reader.css">
 <script src="/vendor/marked.js" defer></script>
 <script src="/vendor/js-yaml.js" defer></script>
@@ -16,17 +16,24 @@
 <script src="/reader.js" defer></script>
 <script src="/studio.js" defer></script>
 <link rel="icon" type="image/webp" href="FOLIO_MARK">
+<link rel="stylesheet" href="/knowledge.css">
+<script src="/knowledge.js" defer></script>
+<script src="/index-session.js" defer></script>
+<script src="/knowledge-ui.js" defer></script>
+<script src="/search.js" defer></script>
 <script src="/switch.js" defer></script>
 </head>
 <body>
 <div id="shade" hidden></div>
 <aside id="sidebar">
-<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.0</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
-<label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜尋檔名或路徑" aria-label="搜尋檔名或路徑" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.1</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
+<label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜尋筆記、標籤、屬性" aria-label="搜尋筆記、標籤、屬性" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+<div id="scopes" class="scopes" hidden></div>
 <div id="addRow"><button id="addNote" class="primary" aria-label="新增筆記">＋ 新增筆記</button><button id="addFolder" aria-label="新增資料夾" title="新增資料夾" data-icon="newFolder"></button></div>
 <button id="root" class="root" data-icon="book"><span>我的知識庫</span><small id="noteCount"></small></button>
-<div class="treeLabel"><span id="treeHeading">檔案總管</span><button id="foldTree" data-icon="fold" aria-label="收合所有資料夾" title="收合所有資料夾"></button></div>
+<div class="treeLabel"><div id="facets" class="scopes"></div><span id="treeHeading" hidden>檔案總管</span><button id="foldTree" data-icon="fold" aria-label="收合所有資料夾" title="收合所有資料夾"></button></div>
 <nav id="tree" aria-label="檔案總管"></nav>
+<button id="indexStatus" title="管理索引與連結格式" disabled>索引</button>
 <button id="changes" data-icon="diff"><span>變更</span><b id="dirtyN">0</b></button>
 <div class="account"><button id="repo" title="切換 GitHub 儲存庫與分支" aria-label="切換 GitHub 儲存庫與分支" aria-describedby="repoName branchName" aria-haspopup="dialog"><i data-icon="branch"></i><span><b id="repoName">GitHub</b><small id="branchName">選擇儲存庫</small></span><i data-icon="fold"></i></button><button id="accountMenu" data-icon="more" aria-label="工作區選單" title="工作區選單"></button></div>
 <div id="grip" role="separator" aria-label="調整側欄寬度" aria-orientation="vertical" title="拖曳調寬，按兩下還原" tabindex="0"></div>

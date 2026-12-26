@@ -19,7 +19,9 @@
 
 Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機編輯的人。部署一次，之後用瀏覽器登入就能繼續寫。筆記仍是普通的 `.md` 檔，圖片保留在儲存庫裡，在本機同步後也能用 Obsidian 開啟。
 
-**v1.0.0 是單人自架版。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
+**v1.1.0 是單人自架版。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
+
+**[v1.1 使用與驗收清單](docs/V1.1.md)**　新增全文搜尋、自動反向連結、標籤與屬性篩選、智慧搬移及 Markdown 輸入捷徑。沿用原本的站台設定，詳見[升級說明](docs/DEPLOY.md#從-v10-升級)。
 
 ## 快速開始
 
@@ -61,8 +63,8 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 | --- | --- |
 | 寫筆記 | 切換圖文與 Markdown 原文模式。檔名獨立於 H1，可編輯 YAML 屬性、表格和圖片說明 |
 | 閱讀長文 | 使用大綱跳至段落，依 H1、H2 或 H3 收合標題。拖曳調整側欄寬度，手機上可收起側欄 |
-| 找筆記 | 按 `/` 搜尋檔名或路徑。支援 Markdown 連結與 `[[Wiki 連結]]`，在雙向連結面板掃描其餘筆記可補齊反向連結 |
-| 移動資料夾 | 建立、拖曳、改名或刪除。移動前可掃描整個筆記庫並更新能解析的連結，提交前可逐項核對 |
+| 找筆記 | 按 `/` 搜尋檔名、內文、標籤或屬性。例 `tag:研究 path:技術 [status:ongoing]`。雙向連結面板可列出引用來源及未連結提及 |
+| 移動資料夾 | 拖曳或改名時預覽連結更新。移動筆記時可帶走其專屬附件，共用附件留在原處 |
 | 處理遠端更新 | 遠端版本變動時會停止推送。重新整理後檢查衝突，必要時將草稿保留為另一篇筆記 |
 
 ## 權限與資料
@@ -70,6 +72,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 - **登入**　`GITHUB_OWNER_ID` 指定唯一可登入的個人帳號。每位自架者都要使用自己的數字 ID 和自己的 GitHub App。請將 `GITHUB_CLIENT_SECRET`、`SESSION_SECRET` 存為 Cloudflare Secrets，勿寫入程式碼或提交到 GitHub。
 - **儲存庫**　只列出站主個人擁有、已授權的儲存庫。GitHub App 的 Contents 權限、使用者推送權限及分支保護共同決定是否可編輯。受保護的分支一律唯讀。
 - **資料流向**　瀏覽器透過自架的 Worker 讀取 GitHub 檔案與提交變更。Worker 會處理權杖及傳送的內容，登入資訊保存在加密的 HttpOnly Cookie。無需另建筆記資料庫。
+- **索引**　依分支比對檔案路徑與 Git blob SHA。首次開啟會在分頁建立索引。確認提交時可一起寫入 `.markbay/`，也能在「索引」單獨提交。請依筆記內容的敏感程度設定整個庫的存取權限。
 - **離開工作區**　切換庫或分支前若有草稿，會先提醒。沒有草稿時，閒置 15 分鐘會清除工作區。共用裝置用完請按「登出 Markbay」並關閉其他分頁。
 
 ## 目前範圍
@@ -80,7 +83,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 | 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。僅載入庫內圖片 |
 | 其他附件 | PDF、Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
 | 資料夾 | 空資料夾以 `.gitkeep` 追蹤。操作只涵蓋清單內的項目，隱藏檔或未支援的檔案可能留在舊路徑 |
-| 批次提交 | 上限 60 項變更、35 張新圖，圖檔合計最多 7,400,000 bytes，編碼後請求最多 9,900,000 bytes |
+| 批次提交 | 上限 500 項變更及兩份索引（各 9 MB 以內）、35 張新圖，圖檔合計最多 7,400,000 bytes，編碼後請求最多 19,900,000 bytes |
 | 規模 | 最多檢索 2,000 個儲存庫。Git tree 超過 40,000 項或 GitHub 回傳不完整時停止載入 |
 
 ## 參與開發
@@ -98,12 +101,13 @@ npm run dry-run
 
 - `npm test` 建置程式，測試 Markdown、連結、草稿、切換保護、模擬介面和 Git 提交。Git 測試使用獨立的暫存儲存庫。
 - `npm run test:runtime` 在 Miniflare / workerd 中模擬 GitHub 登入與讀取。`npm run dry-run` 驗證 Wrangler 打包，不會部署。
+- `npm run test:browser` 是選用的 Chromium 測試。開發環境需另備 `playwright-core` 與 Chromium，可用 `CHROME_PATH` 指定執行檔。測試使用虛構資料，不連線至真實 GitHub。
 - `reader/` 負責工作區，`editor/` 負責編輯器，`legacy/` 放共用元件和第三方函式庫，`worker/` 負責驗證與 GitHub API。
 
 **更新單檔發行版**　請修改各目錄的原始碼。`npm run build` 會產生 `dist/markbay.js`，根目錄的 `worker.js` 是另附 MIT 聲明的發行檔。發布前在專案根目錄執行下列指令同步兩者。
 
 ```sh
-node -e "const fs=require('node:fs'); fs.writeFileSync('worker.js','/*\n'+fs.readFileSync('LICENSE','utf8')+'*/\n'+fs.readFileSync('dist/markbay.js','utf8'))"
+node -e "require('node:fs').copyFileSync('dist/worker.js','worker.js')"
 ```
 
 ## 授權

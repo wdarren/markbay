@@ -24,6 +24,7 @@ function acceptTree(data){
   checkIdentity(data)
   if(!receiveTree(data))return false
   setSelection(data)
+  startIndex(data)
   sync()
   return true
 }

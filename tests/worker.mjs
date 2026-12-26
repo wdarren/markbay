@@ -126,7 +126,7 @@ try{
   assert.match(set,/HttpOnly/);assert.match(set,/Secure/);assert.equal(set.includes(githubToken),false)
   sessionCookie=set.split(';')[0]
   const page=await (await send('/',{headers:authHeaders()})).text()
-  assert.match(page,/v1\.0/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
+  assert.match(page,/v1\.1/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
   for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js']){
     assert.equal((await send(file,{headers:authHeaders()})).status,200)
   }
@@ -176,13 +176,38 @@ try{
   await json(await commit(make(next,[{from:note,to:'改名.md',sha:file.sha,text:'[[筆記]]'}, {from:image,to:null,sha:pic.sha}])))
   assert.equal(git(['show',branch+':改名.md']),'[[筆記]]')
   assert.equal(entries().length,2)
-  hidden=false;race=true
+  hidden=false
+  const changed=await read()
+  const meta='.markbay/index.json',search='.markbay/search-index.json'
+  const linkText=JSON.stringify({version:1,type:'links',updated:new Date().toISOString(),files:[]})
+  const words=linkText.replace('links','search')
+  for(const op of [add('.markbay/settings.json',{text:linkText}),add(meta,{text:'broken'}),add(meta,{text:words})]){
+    assert.equal((await commit(make(changed,[op]))).status,400)
+  }
+  await json(await commit(make(changed,[add(meta,{text:linkText}),add(search,{text:words})])))
+  const indexed=await read()
+  assert.equal(indexed.indexes.length,2)
+  assert.equal(indexed.files.some(f=>f.path.startsWith('.markbay/')),false)
+  const saved=indexed.indexes.find(f=>f.path===meta)
+  const indexRead=await json(await post('file',{ticket:indexed.ticket,path:meta,sha:saved.sha}))
+  assert.equal(indexRead.text,linkText)
+  assert.equal((await post('file',{ticket:indexed.ticket,path:'.markbay/secret.json',sha:saved.sha})).status,400)
+  for(const to of [null,search,'note.md']){
+    assert.equal((await commit(make(indexed,[{from:meta,sha:saved.sha,to}]))).status,400)
+  }
+  const editIndex=indexed.indexes.map(({path,sha})=>({from:path,to:path,sha,text:(path===meta?linkText:words)+'\n'}))
+  const joint=await json(await commit(make(indexed,[...editIndex,add('合併測試.md',{text}),add(image,{image:png})])))
+  assert.equal(git(['rev-parse',joint.sha+'^']),indexed.sha)
+  assert.equal(git(['show',joint.sha+':'+meta],null,true).toString(),linkText+'\n')
+  assert.equal(git(['show',joint.sha+':合併測試.md'],null,true).toString(),text)
+  assert.equal(git(['show',joint.sha+':'+image],null,true).toString('base64'),png)
+  race=true
   assert.equal((await commit(make(await read(),[add('競爭.md',{text})]))).status,409)
   assert.equal(git(['log','-1','--pretty=%s']),'other editor')
   assert.equal(git(['rev-parse','main']),baseline.sha)
   const logout=await send('/auth/logout',{method:'POST',headers:{...authHeaders(),origin}})
   assert.ok(logout.headers.getSetCookie().every(c=>c.includes('Max-Age=0')))
-  console.log('PASS · GitHub App login, PKCE, owner, automatic permissions, HTML, media, single Git commit, protected branch, failed push, conflict, logout')
+  console.log('PASS · GitHub App login, PKCE, owner, automatic permissions, HTML, media, single Git commit, index-only and joint commits, restricted paths, protected branch, failed push, conflict, logout')
 }finally{
   globalThis.fetch=originalFetch
   rmSync(dir,{recursive:true,force:true})

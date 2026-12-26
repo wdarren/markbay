@@ -1,7 +1,7 @@
 'use strict'
 const {Drafts,change,join,inside,diff}=FolioModel
 let work,editing=false,working=false,sample=false,blocking=false,dragging='',message='',checkAfter='',pendingHead='',conflicts=[]
-let scanController,frame,submitted=[]
+let frame,submitted=[]
 const snapshot=()=>work.dirty.map(f=>[f,f.path,f.text,f.deleted,f.blob])
 const unchanged=()=>submitted.length===work.dirty.length&&snapshot().every((a,i)=>a.every((v,j)=>submitted[i]?.[j]===v))
 const canEdit=()=>sample||writable()
@@ -19,6 +19,7 @@ function block(msg){
 }
 function sync(){
   files=work.visible;db=work.db
+  indexSession?.sync();indexLabel()
   $('noteCount').textContent=work.notes.length
   layoutTree();status()
 }
@@ -29,12 +30,12 @@ function status(){
   $('fastChanges').hidden=!count
   $('fastChanges').textContent=count+' 個變更'
   $('addNote').disabled=$('addFolder').disabled=!canEdit()||!work||working
-  renderSelection()
+  renderSelection();indexLabel()
   if(!work||working||updating)return
   $('status').textContent=blocking?'需處理衝突':count?'暫存於此分頁':sample?'離線範例':'已讀取 · '+lastSync
 }
 function resetWorking(){
-  scanController?.abort();work=null;working=sample=blocking=false
+  stopIndex();work=null;working=sample=blocking=false
   submitted=[];conflicts=[];message=checkAfter=pendingHead='';dragging=''
   $('dismiss').disabled=false
   status()
@@ -88,7 +89,7 @@ function startSample(){
   $('footLink').lastChild.textContent='範例'
   $('notice').hidden=false
   $('notice').replaceChildren(el('span','','離線範例 · 無法提交至 GitHub'),action('重新連線',refresh))
-  sync();go(demo[0][0],'',false)
+  startIndex({});sync();go(demo[0][0],'',false)
 }
 function dropEditor(){
   window.FolioBridge=null
@@ -117,6 +118,7 @@ function mountEditor(f,raw=false){
     }
   }
   window.FolioBridge={
+    makeLink:(path,label)=>Knowledge.link(db,f.path,path,wikiDefault,label),
     current:f.path,md:f.text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),raw,
     notes:()=>work.notes.map(n=>({name:title(n),p:dirname(n.path),id:n.path,html:'',images:[]})),
     names:files.filter(x=>dirname(x.path)===assetDir).map(x=>basename(x.path)),
@@ -126,7 +128,7 @@ function mountEditor(f,raw=false){
     update(md){
       if(signal.aborted||working)return
       const was=change(f)
-      work.update(f,md)
+      work.update(f,md);noteChanged(f)
       if(was!==change(f))layoutTree()
       $('info').textContent=md.replace(/\s/g,'').length.toLocaleString()+' 字元'
       status()
@@ -261,80 +263,7 @@ function reopen(target=active){
   const p=db.dirs.has(target)||db.exact.has(target)?target:''
   go(p,'',false)
 }
-function unindexed(){return work.notes.filter(n=>n.text===undefined)}
-async function scan(box){
-  if(working)throw Error('正在掃描')
-  const todo=unindexed(),total=todo.length
-  if(!todo.length)return
-  const abort=scanController=new AbortController()
-  const progress=hint(''),cancel=action('取消掃描',()=>abort.abort())
-  box.replaceChildren(progress,cancel)
-  working=true;status()
-  let done=0
-  const worker=async()=>{
-    while(todo.length&&!abort.signal.aborted){
-      const f=todo.shift()
-      progress.textContent='檢查筆記連結 '+done+' / '+total
-      await getFile(f,abort.signal)
-      done++
-    }
-  }
-  try{
-    await Promise.all([worker(),worker(),worker()])
-    if(abort.signal.aborted)throw Error()
-  }catch(e){
-    const cancelled=abort.signal.aborted;abort.abort()
-    throw Error(cancelled?'掃描已取消，未移動檔案。':'掃描未完成。'+e.message+' 已讀取的筆記會保留，可繼續掃描。')
-  }finally{working=false;scanController=null;status()}
-}
-function editPath(path,parent=dirname(path)){
-  if(!canEdit())return
-  const box=modal('重新命名或移動'),dir=db.dirs.has(path)
-  const [input,select]=pathFields(box,parent,basename(path),dir?path:null)
-  const check=el('input');check.type='checkbox';check.checked=true
-  const label=el('label','scanCheck')
-  label.append(check,el('span','','掃描所有筆記並更新連結（尚有 '+unindexed().length+' 篇未讀取）'))
-  box.append(label,hint('取消勾選只會更新已讀取的筆記。未載入的筆記可能留下舊連結。'))
-  applyBox(box,'套用',input,async()=>{
-    let name=input.value.trim()
-    if(!name||name.includes('/'))throw Error('請輸入有效名稱。')
-    if(!dir&&/\.md$/i.test(path)&&!name.toLowerCase().endsWith('.md'))name+='.md'
-    if(!dir&&name.split('.').at(-1).toLowerCase()!==path.split('.').at(-1).toLowerCase())throw Error('請保留原副檔名。')
-    const to=join(select.value,name)
-    if(to===path){$('panel').close();return}
-    if(check.checked){
-      try{await scan(box)}catch(e){
-        if($('panel').open){editPath(path,select.value);$('panelBody').querySelector('input').value=name}
-        throw e
-      }
-    }
-    const n=work.move(path,to)
-    $('panel').close()
-    sync();reopen(inside(active,path)?to+active.slice(path.length):active)
-    toast('已暫存移動，更新 '+n+' 篇筆記的連結')
-  })
-}
-function linksPanel(){
-  const note=db.exact.get(active)
-  if(note?.kind!=='note')return
-  if(updating||working)return
-  const box=modal('雙向連結'),left=unindexed().length
-  const {targets,missing}=work.refs(note)
-  const backlinks=work.notes.filter(f=>f!==note&&f.text!==undefined&&work.refs(f).targets.has(active))
-  if(left){
-    box.append(hint('目前已檢查 '+(work.notes.length-left)+' / '+work.notes.length+' 篇。掃描其餘筆記可補齊反向連結。'))
-    box.append(action('掃描其餘 '+left+' 篇',async()=>{
-      try{await scan(box);linksPanel()}catch(e){if($('panel').open){linksPanel();block(e.message)}}
-    }))
-  }
-  function group(name,paths){
-    box.append(el('h3','',name+' · '+paths.length))
-    for(const path of paths)box.append(button(path,()=>{$('panel').close();go(path)},'note','option'))
-  }
-  group('連到此筆記',backlinks.map(f=>f.path));group('此筆記連到',[...targets])
-  if(missing.size)box.append(hint('未解析的連結　'+[...missing].join('、')))
-}
-$('refs').onclick=linksPanel
+$('refs').onclick=()=>linksPanel()
 function renderDifference(box,f){
   if(f.kind!=='note'){
     box.append(hint(f.kind==='dir'?'資料夾 · 使用 .gitkeep 保留空目錄。':kb(f.size)+' · '+(f.blob?'新附件':f.kind==='image'?'圖片':'附件')))
@@ -421,6 +350,10 @@ function changesPanel(){
   review.append(where)
   if(!dirty.length){review.append(hint('目前沒有未提交的變更。'));return}
   if(blocking)review.append(action('處理遠端衝突',conflictPanel))
+  if(work.lastMove&&!pendingHead&&!blocking)review.append(action('復原上次搬移與連結更新',()=>{
+    const currentFile=db.exact.get(active)
+    work.undoMove();sync();$('panel').close();reopen(currentFile?.path||active)
+  }))
   const chosen=dirty.find(f=>f.path===active)||dirty.find(f=>f.kind==='note'&&!f.deleted)||dirty[0]
   const list=el('div','reviewFiles')
   review.append(list)
@@ -482,15 +415,19 @@ function conflictPanel(){
   }
   addActions(box,action('查看全部變更',changesPanel),action('稍後處理',()=>$('panel').close()))
 }
-function confirmPush(){
-  if(!writable()||working||blocking||pendingHead||!work.dirty.length)return
+function confirmPush(only=false){
+  only=only===true
+  if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length))return
   if(!message.trim())return block('請填寫提交訊息。')
-  if(work.dirty.length>60)return block('單次最多 60 項變更。')
+  if(work.dirty.length>500)return block('單次最多 500 項變更。')
   const box=modal('確認提交至 GitHub')
-  box.append(el('h3','',target()),hint(message),hint('共 '+work.dirty.length+' 項，包含 '+work.dirty.filter(f=>f.deleted).length+' 項刪除。將建立一次 Git 提交並更新 '+current.branch+'。'))
+  box.append(el('h3','',target()),hint(message),hint(only?'只提交連結與全文索引。':'共 '+work.dirty.length+' 項，包含 '+work.dirty.filter(f=>f.deleted).length+' 項刪除。將建立一次 Git 提交並更新 '+current.branch+'。'))
   if(identity.visibility!=='private')box.append(hint('請留意此儲存庫的可見範圍。'))
   for(const f of work.dirty)box.append(el('div','confirmRow',change(f)+'　'+f.path))
-  addActions(box,action('返回',changesPanel),action('確認提交並推送',push,'primary'))
+  const include=choiceBox(box,'一併儲存索引與全文詞彙至 .markbay/（同一筆提交）',true)
+  include.disabled=only
+  box.append(hint('索引包含檔名、連結、標籤、屬性與搜尋詞彙。能讀取此分支的人也能讀取索引。'))
+  addActions(box,action('返回',only?indexPanel:changesPanel),action('確認提交並推送',()=>push(only,include.checked),'primary'))
 }
 function unlock(){
   working=false;$('dismiss').disabled=false;status()
@@ -510,22 +447,25 @@ async function packChange(f){
   }
   return c
 }
-async function push(){
-  if(!writable()||working||blocking||pendingHead||!work.dirty.length||!message.trim()||!$('panel').open)return
+async function push(only,include){
+  if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length)||!message.trim()||!$('panel').open)return
   const box=modal('提交至 GitHub'),signal=controller.signal
   working=true;status();$('dismiss').disabled=true
   box.append(hint('正在檢查遠端版本並提交，請保持分頁開啟。'))
   try{
     if(work.dirty.reduce((sum,f)=>sum+(f.blob?.size||0),0)>7400000)throw problem('too_large')
     const changes=await Promise.all(work.dirty.map(packChange))
+    if(include)changes.push(...await indexSession.pack())
+    if(signal.aborted)return
     const data={base:sha,message,changes,confirm:current.repo+'@'+current.branch}
-    if(new TextEncoder().encode(JSON.stringify(data)).length>9900000)throw problem('too_large')
+    if(new TextEncoder().encode(JSON.stringify(data)).length>19900000)throw problem('too_large')
     submitted=snapshot();pendingHead=sha
     const result=await api('commit',data,signal)
     if(signal.aborted)return
     checkAfter=result.sha
     unlock()
     $('panel').close();await refresh()
+    if(only&&sha===result.sha){checkAfter='';message='';toast('索引已提交')}
     if(checkAfter)toast('已推送，請重新整理確認版本。')
   }catch(e){
     if(signal.aborted)return
@@ -541,11 +481,12 @@ async function push(){
     }
     const error=el('div','error')
     box.append(error)
-    showError(error,e,()=>{$('panel').close();refresh()})
+    if(!e.code)error.textContent=e.message
+    else showError(error,e,()=>{$('panel').close();refresh()})
     addActions(box,action('查看變更',changesPanel))
   }
 }
 $('panel').addEventListener('cancel',e=>{if(working)e.preventDefault()})
 $('panel').addEventListener('click',e=>{if(working&&e.target===$('panel'))e.stopImmediatePropagation()},true)
-$('panel').addEventListener('close',()=>scanController?.abort())
+$('panel').addEventListener('close',()=>{panelJob?.abort();panelJob=null})
 $('changes').onclick=$('fastChanges').onclick=changesPanel

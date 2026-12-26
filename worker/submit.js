@@ -4,7 +4,8 @@ const tracked=p=>keepPath(p)||pathOK(p)&&(isImage(p)||isText(p)||isDocument(p))
 async function submit(session,q,scope){
   const {repo:REPO,branch}=scope
   const {base,message,changes}=q
-  if(scope.mode!=='write'||q.confirm!==REPO+'@'+branch||base!==scope.sha||!hex(base)||typeof message!=='string'||!message.trim()||message.length>240||!Array.isArray(changes)||!changes.length||changes.length>60)return fail('invalid_commit')
+  if(scope.mode!=='write'||q.confirm!==REPO+'@'+branch||base!==scope.sha||!hex(base)||typeof message!=='string'||!message.trim()||message.length>240||!Array.isArray(changes)||!changes.length||changes.length>502)return fail('invalid_commit')
+  if(changes.filter(c=>!indexPath(c?.to)).length>500)return fail('invalid_commit')
   const repo=await metadata(session,REPO,true)
   if(repo.repo!==REPO||repo.id!==scope.repoId||repo.visibility!==scope.visibility)return fail('target_changed',409)
   const readHead=()=>branchHead(session,REPO,branch)
@@ -17,20 +18,29 @@ async function submit(session,q,scope){
   for(const c of changes){
     if(!c||typeof c!=='object'||Object.keys(c).some(k=>!['from','to','sha','text','image'].includes(k)))return fail('invalid_commit')
     if(!c.from&&!c.to)return fail('invalid_commit')
+    const index=indexPath(c.to)
+    if(index||indexPath(c.from)){
+      // Never rename, remove or repurpose an index as a regular file.
+      if(!index||c.from!==null&&c.from!==c.to||typeof c.text!=='string'||c.image!=null||bytesFor(c.text).length>9000000)return fail('invalid_commit')
+      try{
+        const data=JSON.parse(c.text)
+        if(data.version!==1||data.type!==(c.to.endsWith('/index.json')?'links':'search')||!Array.isArray(data.files))return fail('invalid_commit')
+      }catch{return fail('invalid_commit')}
+    }
     const original=files.get(c.from)
     if(c.from!==null){
-      if(!tracked(c.from)||removed.has(c.from)||!hex(c.sha)||original?.sha!==c.sha||original.type!=='blob'||original.mode!=='100644')return fail('invalid_commit')
+      if((!index&&!tracked(c.from))||removed.has(c.from)||!hex(c.sha)||original?.sha!==c.sha||original.type!=='blob'||original.mode!=='100644')return fail('invalid_commit')
       removed.add(c.from)
     }else if(c.sha!==null)return fail('invalid_commit')
     if(c.to===null){if(c.text!=null||c.image!=null)return fail('invalid_commit');continue}
-    if(!tracked(c.to)||added.has(c.to)||/[\\:*?"<>|#\[\]]/.test(c.to))return fail('invalid_commit')
+    if((!index&&!tracked(c.to))||added.has(c.to)||/[\\:*?"<>|#\[\]]/.test(c.to))return fail('invalid_commit')
     added.add(c.to)
     if(original&&c.from.split('.').at(-1).toLowerCase()!==c.to.split('.').at(-1).toLowerCase())return fail('invalid_commit')
     if(c.image!=null){
       if(c.text!=null||!isImage(c.to)||typeof c.image!=='string'||c.image.length>8500000||c.image.length%4||!/^(?:iVBORw0KGgo|\/9j\/|R0lGOD|UklGR)[a-zA-Z0-9+/]*={0,2}$/.test(c.image))return fail('invalid_image',422)
-    }else if(c.text!=null){
+    }else if(c.text!=null&&!index){
       if(typeof c.text!=='string'||c.text.length>1200000||c.text.includes('\0')||!(isText(c.to)||keepPath(c.to)&&c.text===''))return fail('invalid_commit')
-    }else if(!original||c.to===c.from)return fail('invalid_commit')
+    }else if(!index&&(!original||c.to===c.from))return fail('invalid_commit')
     edits.push(c)
   }
   const occupied=new Set([...files.values()].filter(f=>f.type!=='tree'&&!removed.has(f.path)).map(f=>f.path.toLowerCase()))

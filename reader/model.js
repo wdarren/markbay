@@ -12,15 +12,16 @@ const FolioModel=(()=>{
   }
   function escapePath(p){return p.replace(/[\s%#()[\]<>"&`]/gu,c=>encodeURIComponent(c).replace('(','%28').replace(')','%29'))}
   // Leave escaped text, fenced examples, inline code and remote URLs alone.
-  function visit(md,fn){
-    const expr=/^ {0,3}(?:`{3,}[^\n]*\n[\s\S]*?^ {0,3}`{3,}[ \t]*$|~{3,}[^\n]*\n[\s\S]*?^ {0,3}~{3,}[ \t]*$)|<!--[\s\S]*?-->|(`+)[^`\n]*?\1|\\.|!?\[\[([^\]\n]+)\]\]|!?\[(?:\\.|[^\[\]\n])*\]\(\s*(<[^>\n]+>|(?:\\.|[^\s()\\]|\([^()\n]*\))+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)|^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^>\n]+>|\S+)/gm
-    return md.replace(expr,(all,code,wiki,normal,ref)=>{
+  function visit(md,fn,skip){
+    const expr=/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|<!--[\s\S]*?-->|(`+)[^`\n]*?\2|\\.|!?\[\[([^\]\n]+)\]\]|!?\[(?:\\.|[^\[\]\\\n])*\]\(\s*(<[^>\n]+>|(?:\\.|[^\s()\\]|\([^()\n]*\))+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)|^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^>\n]+>|\S+)/gm
+    return md.replace(expr,(all,fence,code,wiki,normal,ref,offset)=>{
+      skip?.(offset,all.length)
       const token=normal||ref
       if(!wiki&&!token)return all
       const raw=wiki?wiki.split('|')[0].trim():token.replace(/^<|>$/g,'')
       const pos=wiki?all.indexOf(raw,all.indexOf('[[')+2):all.indexOf(token,ref?all.indexOf(']:')+2:all.indexOf('](')+2)+(token.startsWith('<')?1:0)
       if(!raw||pos<0||raw.startsWith('#')||/^(?:[a-z][\w+.-]*:|\/\/)/i.test(raw))return all
-      const replacement=fn(raw,!!wiki,all.startsWith('!'))
+      const replacement=fn(raw,!!wiki,all.startsWith('!'),offset+pos)
       return replacement==null?all:all.slice(0,pos)+replacement+all.slice(pos+raw.length)
     })
   }
@@ -34,7 +35,8 @@ const FolioModel=(()=>{
       if(wiki){
         const next=dest.endsWith('.md')&&!/\.md(?:#|$)/i.test(raw)?dest.slice(0,-3):dest
         const short=basename(next)
-        return (!raw.split('#')[0].includes('/')&&resolve(after,newPath,short,true)?.file?.path===dest?short:next)+suffix
+        const updated=!raw.split('#')[0].includes('/')&&resolve(after,newPath,short,true)?.file?.path===dest?short:next
+        return (resolve(after,newPath,updated,true)?.file?.path===dest?updated:'/'+next)+suffix
       }
       return escapePath(raw.startsWith('/')?'/'+dest:relative(newPath,dest))+suffix
     })
@@ -52,14 +54,18 @@ const FolioModel=(()=>{
     rebuild(){this.visible=this.entries.filter(f=>!f.deleted);this.db=build(this.entries)}
     get dirty(){return this.entries.filter(change)}
     get notes(){return this.visible.filter(x=>x.kind==='note')}
-    update(f,text){f.text=denormalize(f,text);f.size=bytes(f.text)}
+    update(f,text){
+      const next=denormalize(f,text)
+      if(f.text!==next)this.lastMove=null
+      f.text=next;f.size=bytes(next)
+    }
     create(path,kind,blob){
       if(!safe(path))throw Error('名稱無效，請移除特殊符號或過長文字。')
       if(this.taken(path))throw Error('已經有同名項目。')
       const f={path,kind,size:blob?.size||0}
       if(kind==='note')f.text=''
       if(blob)f.blob=blob
-      this.entries.push(f);this.rebuild()
+      this.lastMove=null;this.entries.push(f);this.rebuild()
       return f
     }
     taken(path,except=[]){
@@ -67,6 +73,7 @@ const FolioModel=(()=>{
       return this.visible.some(f=>!except.includes(f)&&(key(f.path)===k||key(f.path).startsWith(k+'/')||f.kind!=='dir'&&k.startsWith(key(f.path)+'/')))
     }
     remove(path){
+      this.lastMove=null
       for(const f of this.visible)if(inside(f.path,path))f.deleted=true
       this.entries=this.entries.filter(f=>!f.deleted||f.base)
       this.rebuild()
@@ -77,18 +84,30 @@ const FolioModel=(()=>{
       const group=only?[only]:this.visible.filter(f=>inside(f.path,path))
       if(!group.length||this.taken(target,group)&&!only)throw Error('目標已存在或找不到來源。')
       const map=new Map(group.map(f=>[f.path,target+f.path.slice(path.length)]))
+      return this.moveMany(map)
+    }
+    moveMany(map,updateLinks=true){
+      const group=this.visible.filter(f=>map.has(f.path))
+      if(!group.length||group.length!==map.size||new Set([...map.values()].map(key)).size!==map.size)throw Error('移動清單已變動或目的地重複。')
       for(const next of map.values())if(!safe(next)||this.taken(next,group))throw Error('檔名或位置衝突，請先調整目的地。')
       const after=build(this.visible.map(f=>({...f,path:map.get(f.path)||f.path})))
       const edits=[]
       for(const n of this.notes){
-        if(n.text===undefined)continue
+        if(!updateLinks||n.text===undefined)continue
         const val=rewrite(n.text,n.path,map.get(n.path)||n.path,this.db,after,map)
         if(val!==n.text)edits.push([n,val])
       }
+      const snapshot=[...new Set([...group,...edits.map(([f])=>f)])].map(f=>({f,path:f.path,text:f.text,size:f.size}))
       for(const f of group)f.path=map.get(f.path)
       for(const [n,md] of edits)this.update(n,md)
+      this.lastMove=snapshot
       this.rebuild()
       return edits.length
+    }
+    undoMove(){
+      if(!this.lastMove)return
+      for(const {f,path,text,size} of this.lastMove)Object.assign(f,{path,text:text??f.original,size})
+      this.lastMove=null;this.rebuild()
     }
     discard(f){
       if(!f.base){
@@ -99,9 +118,10 @@ const FolioModel=(()=>{
         if(!f.deleted&&f.path!==f.base.path)this.move(f.path,f.base.path,f)
         Object.assign(f,f.base,{text:f.original,deleted:false})
       }
-      this.rebuild()
+      this.lastMove=null;this.rebuild()
     }
     reset(){
+      this.lastMove=null
       this.entries=this.entries.filter(f=>f.base).map(f=>({...rawFile(f.base),original:f.original,text:f.original}))
       this.rebuild()
     }
@@ -115,6 +135,7 @@ const FolioModel=(()=>{
       return {targets,missing}
     }
     reconcile(rows){
+      this.lastMove=null
       // A remote edit of an original, or a new occupant of the destination,
       // must be resolved before replacing the baseline.
       const remote=new Map(rows.map(f=>[f.path,f]))
@@ -155,5 +176,5 @@ const FolioModel=(()=>{
     for(let r=sx;r<Math.min(x.length,sx+2);r++)out(' ',x[r])
     return lines
   }
-  return {Drafts,change,join,inside,relative,visit,diff,escapePath}
+  return {Drafts,change,join,inside,relative,visit,diff,escapePath,rewrite,safe}
 })()

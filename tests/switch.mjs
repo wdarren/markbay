@@ -18,7 +18,7 @@ const env={
   document:{},current:{repo:'test/one',branch:'main',mode:'read'},
   controller:new AbortController(),ticket:{},work:{dirty:[dirty]},
   mobile:{matches:false},db:{exact:new Map(),dirs:new Map()},openDirs:new Set(),
-  status(){},sync(){},refresh(){},changesPanel(){},resetIdle(){},renderSelection(){},disposePage(){},
+  status(){},startIndex(){},sync(){},refresh(){},changesPanel(){},resetIdle(){},renderSelection(){},disposePage(){},
   el(){},repoName(){return 'one'},target(){return 'test/one'},writable(){return false},
   hasDrafts(){return env.work.dirty.length>0},snapshot(){return env.work.dirty.map(f=>[f,f.text])},
   api:()=>new Promise((yes,no)=>{resolve=yes;reject=no}),
