@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**v1.6.0 preview** · Paste web content and tables. Open Sources for YouTube timestamps, PDF citations, text excerpts and image crops. See the [user guide](docs/USER-GUIDE.md).
+**New in v1.6.0** · Paste web content and tables. Open Sources for YouTube timestamps, PDF citations, text excerpts and image crops. See the [user guide](docs/USER-GUIDE.md).
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 

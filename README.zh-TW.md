@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.6.0 整合試用版**　貼上網頁圖文與表格，從「參考資料」開啟 YouTube 或 PDF，在筆記內插入時間戳記、頁碼、選取文字與局部截圖。請參考[使用手冊](docs/USER-GUIDE.zh-TW.md)。
+**v1.6.0 新功能**　貼上網頁圖文與表格，從「參考資料」開啟 YouTube 或 PDF，在筆記內插入時間戳記、頁碼、選取文字與局部截圖。請參考[使用手冊](docs/USER-GUIDE.zh-TW.md)。
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 

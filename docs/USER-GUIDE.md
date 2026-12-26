@@ -4,7 +4,7 @@ English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [De
 
 This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
 
-[First note](#your-first-note) · [Editing](#editing) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
+[First note](#your-first-note) · [Editing](#editing) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
 
 ![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
 
