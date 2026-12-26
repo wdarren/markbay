@@ -1,4 +1,5 @@
 'use strict'
+mbText.prepare(mbText.preference())
 const $=id=>document.getElementById(id)
 const {dirname,basename,key,resolve,catalog,split}=VaultLinks
 const icons={
@@ -52,7 +53,7 @@ const defaultSelection=()=>({repo:'',branch:'',mode:'read'})
 let current=defaultSelection(),ticket=null,identity=null
 const writable=()=>!sample&&current.mode==='write'&&!!ticket
 const rootURL=()=>'https://github.com/'+current.repo
-const repoName=()=>sample?'離線範例':current.repo.split('/')[1]||'GitHub'
+const repoName=()=>sample?mbText('離線範例'):current.repo.split('/')[1]||'GitHub'
 const target=()=>current.repo+' · '+current.branch
 const repoURL=f=>rootURL()+'/blob/'+sha+'/'+(f.base?.path||f.path).split('/').map(encodeURIComponent).join('/')
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.ceil(n/1024)+' KB':n+' B'
@@ -79,7 +80,7 @@ const messages={
   request_context_expired:'本次連線已逾時，請重新整理。'
 }
 function problem(code,extra={}){
-  return Object.assign(new Error(messages[code]||'讀取失敗，請稍後再試。'),{code,signIn:extra.signIn,requestId:extra.requestId,candidate:extra.candidate})
+  return Object.assign(new Error(mbText(messages[code])||mbText('讀取失敗，請稍後再試。')),{code,signIn:extra.signIn,requestId:extra.requestId,candidate:extra.candidate})
 }
 async function api(op,query,signal){
   if(Date.now()<pausedUntil)throw problem('rate_limited')
@@ -111,20 +112,20 @@ async function getFile(f,s){
 }
 function showError(where,e,cb,stale=false){
   where.hidden=false
-  where.replaceChildren(icon('alert'),el('span','',(stale?'仍顯示上次的版本。':'')+e.message))
-  if(e.requestId)where.append(el('small','','請求編號 '+e.requestId))
+  where.replaceChildren(icon('alert'),el('span','',(stale?mbText('仍顯示上次的版本。'):'')+e.message))
+  if(e.requestId)where.append(el('small','',mbText('請求編號 ')+e.requestId))
   if(e.code==='reauthentication_required'||e.code==='login'){
     const draft=hasDrafts()
-    const a=el('a','primary',draft?'在新分頁重新登入':'重新登入')
+    const a=el('a','primary',draft?mbText('在新分頁重新登入'):mbText('重新登入'))
     a.href='/auth/login';a.target=draft?'_blank':'_top';a.rel='noopener';where.append(a)
-    if(draft)where.append(button('登入後重新整理',()=>{$('panel').close();refresh()},'sync','soft'))
+    if(draft)where.append(button(mbText('登入後重新整理'),()=>{$('panel').close();refresh()},'sync','soft'))
   }else{
-    const retry=button(e.code==='revision_changed'?'重新整理':'重試',e.code==='revision_changed'?refresh:cb,'sync','soft')
+    const retry=button(e.code==='revision_changed'?mbText('重新整理'):mbText('重試'),e.code==='revision_changed'?refresh:cb,'sync','soft')
     where.append(retry)
     if(pausedUntil>Date.now()){
       retry.disabled=true;const delay=pausedUntil-Date.now()
-      retry.lastChild.textContent=Math.ceil(delay/1000)+' 秒後可重試'
-      const retryTimer=setTimeout(()=>{retryTimers.delete(retryTimer);retry.disabled=false;retry.lastChild.textContent='重試'},delay)
+      retry.lastChild.textContent=mbText('{0} 秒後可重試',Math.ceil(delay/1000))
+      const retryTimer=setTimeout(()=>{retryTimers.delete(retryTimer);retry.disabled=false;retry.lastChild.textContent=mbText('重試')},delay)
       retryTimers.add(retryTimer)
     }
   }
@@ -145,7 +146,7 @@ function disposePage(){
   $('page').replaceChildren()
   $('scroll').scrollTop=0
 }
-function closeSession(reason='已結束本次閱讀'){
+function closeSession(reason=mbText('已結束本次閱讀')){
   clearSelection();resetWorking();disconnected=true;controller.abort();clearTimeout(timer);updating=false
   for(const retryTimer of retryTimers)clearTimeout(retryTimer)
   retryTimers.clear()
@@ -153,15 +154,15 @@ function closeSession(reason='已結束本次閱讀'){
   files=[];db=null;sha='';lastSync='';active='';head='';stack=[];openDirs.clear()
   $('query').value='';$('tree').replaceChildren();$('crumb').replaceChildren()
   $('crumb').removeAttribute('title');$('panelTitle').textContent=''
-  $('treeHeading').textContent='檔案總管';$('foldTree').hidden=false
+  $('treeHeading').textContent=mbText('檔案總管');$('foldTree').hidden=false
   clearTimeout(noticeTimer);$('toast').textContent='';$('toast').hidden=true
   if(mobile.matches)setSidebar(false)
   $('notice').replaceChildren();$('notice').hidden=true
-  $('back').hidden=true;$('noteCount').textContent='';$('status').textContent='未連線'
+  $('back').hidden=true;$('noteCount').textContent='';$('status').textContent=mbText('未連線')
   $('footLink').lastChild.textContent='GitHub';$('info').textContent=''
   $('refresh').disabled=false;$('refresh').classList.remove('busy')
   const box=el('section','empty')
-  box.append(icon('shield'),el('h2','',reason),el('p','','已清除本頁的筆記、檔案清單及圖片。'),button('重新連線',refresh,'sync','primary'))
+  box.append(icon('shield'),el('h2','',reason),el('p','',mbText('已清除本頁的筆記、檔案清單及圖片。')),button(mbText('重新連線'),refresh,'sync','primary'))
   $('page').append(box)
 }
 function resetIdle(){
@@ -171,7 +172,7 @@ function resetIdle(){
 }
 function checkIdle(){
   if(disconnected)return
-  if(Date.now()>=idleTime){if(hasDrafts()){resetIdle();return}closeSession('閒置 15 分鐘，已結束閱讀')}
+  if(Date.now()>=idleTime){if(hasDrafts()){resetIdle();return}closeSession(mbText('閒置 15 分鐘，已結束閱讀'))}
   else{clearTimeout(timer);timer=setTimeout(checkIdle,idleTime-Date.now())}
 }
 for(const event of ['pointerdown','keydown','wheel','touchmove'])document.addEventListener(event,()=>{if(!disconnected&&Date.now()>=idleTime)checkIdle();else resetIdle()},{passive:true})
@@ -180,7 +181,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIdle(
 function layoutTree(){
   const root=$('tree'),q=key($('query').value.trim()),list=document.createDocumentFragment()
   root.replaceChildren()
-  $('treeHeading').textContent=q?'搜尋結果':'檔案總管'
+  $('treeHeading').textContent=q?mbText('搜尋結果'):mbText('檔案總管')
   $('foldTree').hidden=!!q
   $('root').classList.toggle('selected',active==='')
   if(!db)return
@@ -200,7 +201,7 @@ function layoutTree(){
     }
     b.append(icon(f.kind))
     const body=el('span','treeName',title(f))
-    if(q)body.append(el('small','',dirname(f.path)||'根目錄'))
+    if(q)body.append(el('small','',dirname(f.path)||mbText('根目錄')))
     b.append(body)
     if(f.path===active)b.setAttribute('aria-current','page')
     list.append(treeActions(b,f))
@@ -208,7 +209,7 @@ function layoutTree(){
   }
   const entries=q?files.filter(f=>key(f.path).includes(q)):db.dirs.get('')
   for(const f of entries)row(f,0)
-  if(q&&!entries.length)list.append(el('p','none','找不到符合的檔案'))
+  if(q&&!entries.length)list.append(el('p','none',mbText('找不到符合的檔案')))
   root.append(list)
 }
 function reveal(path){
@@ -219,7 +220,7 @@ function crumb(){
   $('back').hidden=!stack.length
   const line=$('crumb')
   line.replaceChildren();line.removeAttribute('title')
-  if(!active){line.append(el('span','filename','我的知識庫'));return}
+  if(!active){line.append(el('span','filename',mbText('我的知識庫')));return}
   const parts=active.split('/'),name=parts.pop()
   const folders=el('div','parents')
   for(const [i,p] of parts.entries()){
@@ -235,11 +236,11 @@ function directory(dir){
   const list=dir?files.filter(f=>f.path.startsWith(dir+'/')):files
   const [notes,images,docs]=counts(list)
   const wrap=el('section','directory')
-  const label=el('div','kicker',dir?'資料夾':sample?'Markbay':current.repo.split('/')[0]+' / GitHub')
+  const label=el('div','kicker',dir?mbText('資料夾'):sample?'Markbay':current.repo.split('/')[0]+' / GitHub')
   label.prepend(icon(dir?'dir':'branch'))
   wrap.append(label,el('h1','',dir?basename(dir):repoName()))
   const facts=el('div','facts')
-  for(const [label,type] of [[notes+' 篇筆記','note'],[images+' 張圖片','image'],[docs+' 份附件','file']]){
+  for(const [label,type] of [[mbText.count(notes,' 篇筆記'),'note'],[mbText.count(images,' 張圖片'),'image'],[mbText.count(docs,' 份附件'),'file']]){
     const item=el('span','',label);item.prepend(icon(type));facts.append(item)
   }
   wrap.append(facts)
@@ -254,32 +255,32 @@ function directory(dir){
       b.title=f.path
       if(folder){
         const [n,i,d]=counts(files.filter(x=>x.path.startsWith(f.path+'/')))
-        b.append(el('small','',n?n+' 篇':i+d+' 個檔案'))
+        b.append(el('small','',n?mbText.count(n,' 篇'):mbText.count(i+d,' 個檔案')))
       }else b.append(el('small','',kb(f.size)))
       grid.append(b)
     }
     wrap.append(grid)
   }
-  group('資料夾',folders,true);group('檔案',loose,false)
-  if(!items.length)wrap.append(el('p','none','這個目錄目前沒有可顯示的檔案。'))
+  group(mbText('資料夾'),folders,true);group(mbText('檔案'),loose,false)
+  if(!items.length)wrap.append(el('p','none',mbText('這個目錄目前沒有可顯示的檔案。')))
   $('page').replaceChildren(wrap)
-  $('info').textContent=notes+' 篇筆記'
+  $('info').textContent=mbText.count(notes,' 篇筆記')
 }
 async function refresh(){
   if(updating||working)return
-  if(sample&&hasDrafts())return toast('請先捨棄離線範例的變更。')
+  if(sample&&hasDrafts())return toast(mbText('請先捨棄離線範例的變更。'))
   updating=true;disconnected=false;resetIdle()
   controller.abort();controller=new AbortController()
   const signal=controller.signal
   $('refresh').disabled=true;$('refresh').classList.add('busy')
-  $('notice').hidden=true;$('status').textContent='正在讀取 GitHub…'
-  if(!db){crumb();loading('正在讀取知識庫…')}
+  $('notice').hidden=true;$('status').textContent=mbText('正在讀取 GitHub…')
+  if(!db){crumb();loading(mbText('正在讀取知識庫…'))}
   try{
     const data=await api('tree',{},signal)
     if(signal.aborted)return
     if(!acceptTree(data))return
-    lastSync=new Date().toLocaleTimeString('zh-TW',{hour12:false})
-    $('status').textContent='已讀取 · '+lastSync
+    lastSync=new Date().toLocaleTimeString(mbText.locale(),{hour12:false})
+    $('status').textContent=mbText('已讀取 · ')+lastSync
     $('noteCount').textContent=counts(files)[0]
     renderSelection()
     if(active&&!db.exact.has(active)&&!db.dirs.has(active))active=''
@@ -287,10 +288,10 @@ async function refresh(){
     await go(active,head,false,true)
   }catch(e){
     if(signal.aborted)return
-    $('status').textContent=db?'上次讀取 · '+lastSync:'連線失敗'
+    $('status').textContent=db?mbText('上次讀取 · ')+lastSync:mbText('連線失敗')
     if(!db){
       const box=el('section','empty')
-      box.append(icon('lock'),el('h2','',repoName()),el('p','',(current.branch?current.branch+' · ':'')+'可改選其他儲存庫或分支。'))
+      box.append(icon('lock'),el('h2','',repoName()),el('p','',(current.branch?current.branch+' · ':'')+mbText('可改選其他儲存庫或分支。')))
       const err=el('div','error');box.append(err);$('page').replaceChildren(box)
       showError(err,e,refresh);setupHelp(box,e)
     }else showError($('notice'),e,refresh,true)
@@ -327,7 +328,7 @@ function renderImage(f,alt='',width=0){
       img.decoding='async'
       if(width>0&&width<4096)img.style.maxWidth='min(100%, '+width+'px)'
       const b=button('',()=>openZoom(src,img.alt),null,'showImg')
-      b.title='放大圖片';b.append(img)
+      b.title=mbText('放大圖片');b.append(img)
       img.onerror=()=>{if(!signal.aborted)failed(problem('invalid_image'))}
       outer.replaceChildren(b)
     }catch(e){if(!signal.aborted)failed(e)}
@@ -335,7 +336,7 @@ function renderImage(f,alt='',width=0){
   function failed(e){
     const box=el('span','imageError')
     showError(box,e,()=>{queue.push(load);runImages()})
-    box.prepend(el('strong','',basename(f.path)));box.append(link('在 GitHub 開啟',repoURL(f)))
+    box.prepend(el('strong','',basename(f.path)));box.append(link(mbText('在 GitHub 開啟'),repoURL(f)))
     outer.replaceChildren(box)
   }
   if(!observer){
@@ -353,7 +354,7 @@ function renderImage(f,alt='',width=0){
 }
 function followTarget(hit){
   if(hit.choices){
-    const box=openPanel('選擇同名筆記')
+    const box=openPanel(mbText('選擇同名筆記'))
     for(const f of hit.choices)box.append(button(f.path,()=>{$('panel').close();go(f.path,hit.head)},'note','option'))
   }else if(hit.file.path===active&&hit.head)jump(hit.head)
   else go(hit.file.path,hit.head)
@@ -368,13 +369,13 @@ function externalURL(raw){
 function resolveNode(raw,label,embed,wiki=false,width){
   const url=externalURL(raw)
   if(url){
-    const a=link(label||(embed?'外部圖片':raw),url,'outLink')
-    a.append(icon('external'));a.title='另開外部連結';return a
+    const a=link(label||(embed?mbText('外部圖片'):raw),url,'outLink')
+    a.append(icon('external'));a.title=mbText('另開外部連結');return a
   }
   const hit=resolve(db,active,raw,wiki)
   if(!hit||(!hit.file&&!hit.choices)){
-    const x=el('span','missing',label||raw||'找不到連結')
-    x.title='找不到目標 · '+raw;return x
+    const x=el('span','missing',label||raw||mbText('找不到連結'))
+    x.title=mbText('找不到目標 · ')+raw;return x
   }
   if(embed&&hit.file?.kind==='image')return renderImage(hit.file,label,width)
   const btn=button(label||(hit.file?title(hit.file):raw),()=>followTarget(hit),null,'internalLink')
@@ -417,7 +418,7 @@ function clean(n){
   return out
 }
 function properties(yaml){
-  const d=el('details','properties'),summary=el('summary','', '屬性')
+  const d=el('details','properties'),summary=el('summary','', mbText('屬性'))
   summary.append(el('small','','YAML'));d.append(summary)
   try{
     if(yaml.length>40000||/(?:^|\s)[&*][\w-]+/.test(yaml))throw Error()
@@ -437,7 +438,7 @@ function properties(yaml){
 function jump(name){
   const norm=t=>key(t).trim().replace(/[\s-]+/g,'-')
   const entry=headers.find(t=>norm(t.label)===norm(name))
-  if(!entry)return toast('找不到指定的標題')
+  if(!entry)return toast(mbText('找不到指定的標題'))
   for(let parent=entry.node.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true
   entry.node.open=true;entry.node.scrollIntoView({block:'start'})
 }
@@ -445,7 +446,7 @@ function renderDoc(f,md){
   const article=el('article','noteBody')
   const {body,yaml}=split(md)
   if(yaml)article.append(properties(yaml))
-  if(!body.trim())article.append(el('p','none','這篇筆記目前沒有內文。'))
+  if(!body.trim())article.append(el('p','none',mbText('這篇筆記目前沒有內文。')))
   const tmp=el('template')
   tmp.innerHTML=marked.parse(body,{renderer,gfm:true,breaks:true})
   const groups=[{rank:0,node:article}]
@@ -470,7 +471,7 @@ function renderDoc(f,md){
   }
   $('page').replaceChildren(article)
   $('outline').hidden=!headers.length
-  $('info').textContent=body.replace(/\s/g,'').length.toLocaleString()+' 字元 · '+kb(f.size)
+  $('info').textContent=body.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元 · ')+kb(f.size)
   if(head)jump(head)
 }
 async function go(path='',anchor='',push=true,keepShell=false){
@@ -494,12 +495,12 @@ async function go(path='',anchor='',push=true,keepShell=false){
     const wrap=el('section','attachment')
     wrap.append(el('h1','',basename(f.path)),el('small','',kb(f.size)))
     if(f.kind==='image')wrap.append(renderImage(f))
-    else wrap.append(el('p','none','此附件可在 GitHub 檢視或下載。'))
-    const a=link('在 GitHub 開啟',repoURL(f),'soft')
+    else wrap.append(el('p','none',mbText('此附件可在 GitHub 檢視或下載。')))
+    const a=link(mbText('在 GitHub 開啟'),repoURL(f),'soft')
     a.prepend(icon('external'));if(f.base&&!sample)wrap.append(a);$('page').append(wrap)
     return
   }
-  loading('讀取筆記…')
+  loading(mbText('讀取筆記…'))
   try{
     const data=await getFile(f,signal)
     if(signal.aborted)return
@@ -510,7 +511,7 @@ async function go(path='',anchor='',push=true,keepShell=false){
     if(signal.aborted)return
     const wrap=el('section','empty')
     const err=el('div','error')
-    wrap.append(el('h2','',title(f)),err,link('在 GitHub 開啟',repoURL(f)))
+    wrap.append(el('h2','',title(f)),err,link(mbText('在 GitHub 開啟'),repoURL(f)))
     $('page').replaceChildren(wrap)
     showError(err,e.code?e:problem('upstream_error'),()=>go(f.path,anchor,false))
   }
@@ -522,21 +523,32 @@ function openPanel(label){
   return $('panelBody')
 }
 function options(){
-  const box=openPanel('工作區')
+  const box=openPanel(mbText('工作區'))
   const intro=el('div','intro')
   if(db&&active&&!updating)fileButtons(box,active)
-  intro.append(el('b','',sample?'離線範例':current.repo),el('p','', (sample?'分頁暫存':current.branch+' · '+(writable()?'讀寫':'唯讀'))+(sha?' · '+sha.slice(0,7):'')),el('p','','修改只暫存在分頁中。沒有草稿時，閒置 15 分鐘會清除資料。'))
-  box.append(intro,button("切換儲存庫與分支",openPicker,"branch","option"))
-  const repo=link('在 GitHub 開啟儲存庫',rootURL(),'option');repo.prepend(icon('external'))
+  intro.append(el('b','',sample?mbText('離線範例'):current.repo),el('p','', (sample?mbText('分頁暫存'):current.branch+' · '+(writable()?mbText('讀寫'):mbText('唯讀')))+(sha?' · '+sha.slice(0,7):'')),el('p','',mbText('修改只暫存在分頁中。沒有草稿時，閒置 15 分鐘會清除資料。')))
+  const language=el('label','language')
+  const select=el('select','control')
+  select.id='language'
+  select.add(new Option(mbText('自動偵測'),'auto'))
+  select.add(new Option('English','en'))
+  select.add(new Option('繁體中文','zh-TW'))
+  select.value=mbText.preference()
+  select.disabled=working||updating
+  select.onchange=()=>switchLanguage(select.value)
+  language.append(el('span','','Language · 語言'),select)
+  box.append(language)
+  box.append(intro,button(mbText("切換儲存庫與分支"),openPicker,"branch","option"))
+  const repo=link(mbText('在 GitHub 開啟儲存庫'),rootURL(),'option');repo.prepend(icon('external'))
   if(!sample&&current.repo)box.append(repo)
-  if(work)box.append(button('索引與連結設定',indexPanel,'links','option'))
-  box.append(button('檢視變更',changesPanel,'diff','option'))
-  box.append(button('結束工作階段',()=>requestClose(false),'shield','option'))
-  box.append(button('登出 Markbay',()=>requestClose(true),'exit','option'))
+  if(work)box.append(button(mbText('索引與連結設定'),indexPanel,'links','option'))
+  box.append(button(mbText('檢視變更'),changesPanel,'diff','option'))
+  box.append(button(mbText('結束工作階段'),()=>requestClose(false),'shield','option'))
+  box.append(button(mbText('登出 Markbay'),()=>requestClose(true),'exit','option'))
 }
 $('outline').onclick=()=>{
-  const panel=openPanel('筆記大綱'),tools=el('div','foldActions')
-  for(const [label,depth] of [['全部展開',0],['收合 H1',1],['收合 H2',2],['收合 H3',3]]){
+  const panel=openPanel(mbText('筆記大綱')),tools=el('div','foldActions')
+  for(const [label,depth] of [[mbText('全部展開'),0],[mbText('收合 H1'),1],[mbText('收合 H2'),2],[mbText('收合 H3'),3]]){
     const b=button(label,()=>{for(const h of headers)h.node.open=h.rank!==depth;$('panel').close()},null,'soft')
     b.disabled=!!depth&&!headers.some(h=>h.rank===depth);tools.append(b)
   }

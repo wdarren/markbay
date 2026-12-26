@@ -24,3 +24,11 @@ main footer{display:none}
 #paper li:has(>input:checked){color:#707070}
 #paper li li{color:#333}
 @media(pointer:coarse){#paper input[type=checkbox]{width:21px;height:21px}#suggestions button{min-height:48px}#src{font-size:16px}}
+
+:lang(en) #bar #level{width:104px}
+:lang(en) #paste{max-width:100%;white-space:normal;flex-wrap:wrap}
+:lang(en) #dlg .line{flex-wrap:wrap}
+@media(max-width:950px){
+  :lang(en) #bar #level{width:86px}
+  :lang(en) #bar [data-action="table"] span,:lang(en) #bar [data-action="pic"] span,:lang(en) #bar #code span{display:none}
+}

@@ -1,15 +1,16 @@
 icons.grid='M3 4h18v16H3zM3 9h18M3 14h18M9 9v11m6-11v11'
-const tableBtn=btn('bar','插入表格',icon('grid')+'<span>表格</span>',insertTable)
+const tableBtn=btn('bar',mbText('插入表格'),icon('grid')+'<span>'+mbText('表格')+'</span>',insertTable)
 $('code').before(tableBtn)
 let cell=null
 const tablePanel=$('cellTools')
+tableBtn.dataset.action='table'
 function insertTable(){
-  if(!source&&cell&&P.contains(cell))return toast('請在表格外選擇插入位置')
+  if(!source&&cell&&P.contains(cell))return toast(mbText('請在表格外選擇插入位置'))
   const keep=range?.cloneRange()
-  ask('插入表格','<div class="line table-size"><label>欄數<input type="number" id="cols" min="1" max="20" value="3" required></label><label>資料列數<input type="number" id="rows" min="1" max="100" value="2" required></label></div><p class="small">另加一列欄位標題。用 Tab 移到下一格。</p>',()=>{
+  ask(mbText('插入表格'),'<div class="line table-size"><label>'+mbText('欄數')+'<input type="number" id="cols" min="1" max="20" value="3" required></label><label>'+mbText('資料列數')+'<input type="number" id="rows" min="1" max="100" value="2" required></label></div><p class="small">'+mbText('另加一列欄位標題。用 Tab 移到下一格。')+'</p>',()=>{
     const cols=+$('cols').value,rows=+$('rows').value
     const line=f=>'| '+Array.from({length:cols},(_,i)=>f(i)).join(' | ')+' |'
-    const md=[line(i=>'欄位 '+(i+1)),line(()=>'---'),...Array(rows).fill(line(()=>''))].join('\n')
+    const md=[line(i=>mbText('欄位 ')+(i+1)),line(()=>'---'),...Array(rows).fill(line(()=>''))].join('\n')
     $('dlg').close()
     if(source)return insertBlock(md)
     range=keep;restore()
@@ -33,7 +34,7 @@ function displayCell(c){
   cell=c
   tablePanel.hidden=!cell||source
   if(!cell)return
-  $('location').textContent='第 '+(c.parentElement.rowIndex+1)+' 列 · 第 '+(c.cellIndex+1)+' 欄'
+  $('location').textContent=mbText('第 {0} 列 · 第 {1} 欄',c.parentElement.rowIndex+1,c.cellIndex+1)
   $('removeCol').disabled=c.parentElement.cells.length<=1
   $('removeRow').disabled=c.parentElement.rowIndex===0||c.closest('table').rows.length<=2
 }
@@ -67,7 +68,7 @@ function editGrid(op){
     case 'removeCol':for(const r of t.rows)r.deleteCell(col);col=Math.min(t.rows[0].cells.length-1,col);break
     case 'removeRow':t.deleteRow(row);row=Math.min(t.rows.length-1,row);break
     case 'removeTable':{
-      ask('刪除表格？','<p>這個表格的所有內容都會移除。</p>',()=>{
+      ask(mbText('刪除表格？'),'<p>'+mbText('這個表格的所有內容都會移除。')+'</p>',()=>{
         const p=document.createElement('p');p.innerHTML='<br>'
         t.replaceWith(p);$('dlg').close();displayCell(null);change();focusCell(p)
       });return
@@ -76,7 +77,7 @@ function editGrid(op){
   change();focusCell(t.rows[row].cells[col])
 }
 tablePanel.innerHTML='<span id="location"></span>'
-for(const [key,title] of [['down','下方加列'],['right','右側加欄'],['removeRow','刪除列'],['removeCol','刪除欄'],['removeTable','刪除表格']]){
+for(const [key,title] of [['down',mbText('下方加列')],['right',mbText('右側加欄')],['removeRow',mbText('刪除列')],['removeCol',mbText('刪除欄')],['removeTable',mbText('刪除表格')]]){
   const b=btn('cellTools',title,(key==='removeTable'?icon('trash'):key.startsWith('remove')?'− ':icon('plus'))+title,()=>editGrid(key))
   b.id=key
 }
@@ -105,7 +106,7 @@ function pasteCells(text){
   const t=c.closest('table'),a=c.parentElement.rowIndex,b=c.cellIndex
   const rows=text.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'))
   const w=b+Math.max(...rows.map(r=>r.length))
-  if(w>100||rows.length>2000){toast('請分批貼上較小範圍的表格');return true}
+  if(w>100||rows.length>2000){toast(mbText('請分批貼上較小範圍的表格'));return true}
   while(t.rows[0].cells.length<w)addCol(t,t.rows[0].cells.length)
   while(t.rows.length<a+rows.length)addRow(t,-1)
   rows.forEach((r,i)=>r.forEach((v,j)=>{

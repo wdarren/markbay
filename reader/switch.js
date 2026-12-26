@@ -4,11 +4,11 @@ const picker=$('picker'), repoInput=$('pickRepo'), branchInput=$('pickBranch')
 let pickerRun=null,branchRun=null,repoChoices=new Map(),branchChoices=new Map()
 let switchBusy=false,warning=false
 function renderSelection(){
-  const mode=sample?'範例':writable()?'讀寫':'唯讀'
+  const mode=sample?mbText('範例'):writable()?mbText('讀寫'):mbText('唯讀')
   $('repoName').textContent=repoName()
-  $('branchName').replaceChildren(el('span','',sample?'僅此分頁':current.branch||'選擇儲存庫'),el('em','',sample||!current.repo?'':mode))
-  $('repo').title=sample||!current.repo?'選擇 GitHub 儲存庫':target()+' · '+mode+'　切換儲存庫與分支'
-  $('footLink').lastChild.textContent=sample?'離線範例':!current.repo?'GitHub':current.branch+(sha?' · '+sha.slice(0,7):'')
+  $('branchName').replaceChildren(el('span','',sample?mbText('僅此分頁'):current.branch||mbText('選擇儲存庫')),el('em','',sample||!current.repo?'':mode))
+  $('repo').title=sample||!current.repo?mbText('選擇 GitHub 儲存庫'):target()+' · '+mode+mbText('　切換儲存庫與分支')
+  $('footLink').lastChild.textContent=sample?mbText('離線範例'):!current.repo?'GitHub':current.branch+(sha?' · '+sha.slice(0,7):'')
   $('footLink').title=$('repo').title
   document.title='Markbay · '+repoName()+' · '+mode
 }
@@ -36,7 +36,7 @@ function setSelection(data){
 function stopPicking(){
   pickerRun?.abort();branchRun?.abort()
   pickerRun=branchRun=null;switchBusy=warning=false
-  $('pickTitle').textContent='切換 GitHub 儲存庫'
+  $('pickTitle').textContent=mbText('切換 GitHub 儲存庫')
   repoChoices.clear();branchChoices.clear()
   repoInput.replaceChildren();branchInput.replaceChildren()
   for(const id of ['destination','pickState','warnBody','warnTitle','pickHint'])$(id).replaceChildren()
@@ -56,13 +56,13 @@ function pickControls(){
   $('pickOpen').disabled=switchBusy||!r||!b
   repoInput.disabled=switchBusy||!r;branchInput.disabled=switchBusy||!b
   const selected=choice()
-  $('pickHint').textContent=!r||!b?'':(r.visibility==='public'?'公開儲存庫。':'')+
-    (b.protected?'此分支受保護，在 Markbay 中以唯讀開啟。':
-      r.canWrite?'可編輯，檢視並確認提交後才會更新 GitHub。':'GitHub 權限僅允許閱讀。')
+  $('pickHint').textContent=!r||!b?'':(r.visibility==='public'?mbText('公開儲存庫。'):'')+
+    (b.protected?mbText('此分支受保護，在 Markbay 中以唯讀開啟。'):
+      r.canWrite?mbText('可編輯，檢視並確認提交後才會更新 GitHub。'):mbText('GitHub 權限僅允許閱讀。'))
   $('pickFields').hidden=warning
   $('pickWarning').hidden=!warning;$('pickReview').hidden=!warning||switchBusy
-  $('pickCancel').textContent=warning&&!switchBusy?'保留並返回':'取消'
-  $('pickOpen').textContent=switchBusy?'開啟中…':warning?'捨棄並切換':'開啟'
+  $('pickCancel').textContent=warning&&!switchBusy?mbText('保留並返回'):mbText('取消')
+  $('pickOpen').textContent=switchBusy?mbText('開啟中…'):warning?mbText('捨棄並切換'):mbText('開啟')
   $('moreRepo').disabled=$('moreBranch').disabled=switchBusy
   $('pickOpen').title=selected.repo&&selected.branch?selected.repo+' · '+selected.branch:''
 }
@@ -75,16 +75,16 @@ async function loadBranches(page=1){
   }
   pickControls()
   if(!r)return
-  pickState('讀取分支中…')
+  pickState(mbText('讀取分支中…'))
   try{
     const result=await api('branches',{repo:r.repo,page},signal)
     if(signal.aborted||switchBusy)return
     const pref=r.repo===current.repo&&!sample?current.branch:r.branch
     const prior=page>1?branchInput.value:pref
     for(const item of result.items)branchChoices.set(item.name,item)
-    if(!branchChoices.size){pickState('這個儲存庫尚無分支，請選擇其他儲存庫。');return}
+    if(!branchChoices.size){pickState(mbText('這個儲存庫尚無分支，請選擇其他儲存庫。'));return}
     const names=[...branchChoices.keys()].sort((a,b)=>Number(b===r.branch)-Number(a===r.branch))
-    branchInput.replaceChildren(...names.map(n=>new Option(n+(n===r.branch?'  ·  預設':''),n)))
+    branchInput.replaceChildren(...names.map(n=>new Option(n+(n===r.branch?mbText('  ·  預設'):''),n)))
     if(branchChoices.has(prior))branchInput.value=prior
     $('moreBranch').hidden=!result.next
     $('moreBranch').onclick=()=>loadBranches(result.next)
@@ -94,16 +94,16 @@ async function loadBranches(page=1){
 async function loadRepos(offset=0){
   const signal=pickerRun.signal
   $('moreRepo').hidden=true
-  pickState('讀取 GitHub 儲存庫中…')
+  pickState(mbText('讀取 GitHub 儲存庫中…'))
   try{
     const result=await api('repos',{offset},signal)
     if(signal.aborted||switchBusy)return
     for(const item of result.items){
       if(repoChoices.has(item.repo))continue
       repoChoices.set(item.repo,item)
-      repoInput.add(new Option(item.repo+(item.visibility==='public'?'  ·  公開':item.visibility==='private'?'  ·  私人':''),item.repo))
+      repoInput.add(new Option(item.repo+(item.visibility==='public'?mbText('  ·  公開'):item.visibility==='private'?mbText('  ·  私人'):''),item.repo))
     }
-    if(!repoChoices.size){pickState('目前沒有可存取的儲存庫，請檢查 GitHub 授權。');return}
+    if(!repoChoices.size){pickState(mbText('目前沒有可存取的儲存庫，請檢查 GitHub 授權。'));return}
     $('moreRepo').hidden=result.next==null
     $('moreRepo').onclick=()=>loadRepos(result.next)
     if(!offset){
@@ -133,21 +133,21 @@ $('pickOpen').onclick=async()=>{
   if(sameTarget(dest)&&ticket&&work&&!disconnected){closePicker();if(mobile.matches)setSidebar(false);return}
   if(hasDrafts()&&!warning){
     warning=true
-    $('warnTitle').textContent='有 '+work.dirty.length+' 個尚未提交的變更'
-    $('warnBody').textContent='切換儲存庫或分支會捨棄目前的草稿和未提交的附件。你可以先返回檢視變更。'
+    $('warnTitle').textContent=mbText('有 {0} 個尚未提交的變更',work.dirty.length)
+    $('warnBody').textContent=mbText('切換儲存庫或分支會捨棄目前的草稿和未提交的附件。你可以先返回檢視變更。')
     $('destination').textContent=dest.repo+' · '+dest.branch
     pickState();pickControls();$('pickCancel').focus();return
   }
   const signal=pickerRun.signal
   // The current editor stays intact until a fresh tree has been validated.
   const before=work?snapshot():[]
-  switchBusy=true;pickControls();pickState('正在確認權限及讀取檔案…')
+  switchBusy=true;pickControls();pickState(mbText('正在確認權限及讀取檔案…'))
   try{
     const data=await api('tree',dest,signal)
     if(signal.aborted)return
     if(data.repo!==dest.repo||data.branch!==dest.branch||!['read','write'].includes(data.mode)||!Array.isArray(data.files)||!data.ticket)throw problem('target_changed')
     if(hasDrafts()&&(!warning||work.dirty.length!==before.length||snapshot().some((row,i)=>row.some((v,j)=>v!==before[i]?.[j])))){
-      switchBusy=warning=false;pickControls();pickState('暫存內容已更新，請重新確認。');return
+      switchBusy=warning=false;pickControls();pickState(mbText('暫存內容已更新，請重新確認。'));return
     }
     checkIdentity(data)
     controller.abort();controller=new AbortController()
@@ -160,7 +160,7 @@ $('pickOpen').onclick=async()=>{
     $('query').value='';$('info').textContent=''
     closePicker()
     if(!acceptTree(data))return
-    lastSync=new Date().toLocaleTimeString('zh-TW',{hour12:false})
+    lastSync=new Date().toLocaleTimeString(mbText.locale(),{hour12:false})
     status()
     if(mobile.matches)setSidebar(false)
     if(!db.exact.has(active)&&!db.dirs.has(active))active=head=''

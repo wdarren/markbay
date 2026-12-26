@@ -6,7 +6,7 @@ const text=data=>({nodeType:3,data})
 const block=(tagName,value)=>({nodeType:1,tagName,dataset:{},style:{},childNodes:[text(value)]})
 const P={childNodes:[]},note={md:''}
 const ctx=vm.createContext({P,cur:()=>note,$:()=>({addEventListener(){}}),source:false,layoutSections(){},stats(){},save(){},toast(){}})
-for(const file of ['legacy/vendor/marked.js','editor/layout.js','editor/markdown.js'])vm.runInContext(readFileSync(file,'utf8'),ctx)
+for(const file of ['reader/i18n.js','legacy/vendor/marked.js','editor/layout.js','editor/markdown.js'])vm.runInContext(readFileSync(file,'utf8'),ctx)
 const {capture,write}=vm.runInContext('MarkdownLayout',ctx)
 const layout=(src,rows)=>capture(src,rows,ctx.marked.lexer(src))
 const load=(md,children)=>{

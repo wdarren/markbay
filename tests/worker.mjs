@@ -117,7 +117,15 @@ const login=async()=>{
 try{
   git(['init','-q','-b',branch]);git(['commit','-q','--allow-empty','-m','initial']);git(['branch','main',head()])
   assert.equal((await send('/',{},{})).status,503)
-  assert.match(await (await send('/')).text(),/使用 GitHub 登入/)
+  assert.match(await (await send('/')).text(),/Sign in with GitHub/)
+  assert.match(await (await send('/',{headers:{'accept-language':'zh-Hant, en;q=0.7'}})).text(),/使用 GitHub 登入/)
+  const zh=await send('/?lang=zh-TW&auth=retry')
+  assert.match(await zh.text(),/本次授權未完成/)
+  const preference=zh.headers.get('Set-Cookie').split(';')[0]
+  assert.equal(preference,'__Host-markbay-language=zh-TW')
+  assert.match(await (await send('/',{headers:{cookie:preference}})).text(),/使用 GitHub 登入/)
+  assert.match(await (await send('/?auth=denied&lang=en',{headers:{cookie:preference}})).text(),/Only the owner/)
+  assert.equal((await send('/?lang=bad')).headers.has('set-cookie'),false)
   assert.equal((await post('tree')).status,401)
   account=999;assert.equal((await login()).headers.get('location'),'/?auth=denied');account=123
   const auth=await login()
@@ -126,7 +134,7 @@ try{
   assert.match(set,/HttpOnly/);assert.match(set,/Secure/);assert.equal(set.includes(githubToken),false)
   sessionCookie=set.split(';')[0]
   const page=await (await send('/',{headers:authHeaders()})).text()
-  assert.match(page,/v1\.1/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
+  assert.match(page,/v1\.3\.0/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
   for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js']){
     assert.equal((await send(file,{headers:authHeaders()})).status,200)
   }

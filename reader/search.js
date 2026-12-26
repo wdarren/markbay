@@ -11,11 +11,11 @@ function switchButtons(id,entries,current,select){
 function knowledgeTree(q){
   searchJob?.abort();clearTimeout(searchTimer)
   $('scopes').hidden=!q
-  switchButtons('facets',{files:'檔案',tags:'標籤',props:'屬性'},facet,v=>{facet=v;scope='all';$('query').value=''})
+  switchButtons('facets',{files:mbText('檔案'),tags:mbText('標籤'),props:mbText('屬性')},facet,v=>{facet=v;scope='all';$('query').value=''})
   if(!indexSession)return false
   const tree=$('tree'),s=indexSession
   if(q){
-    switchButtons('scopes',{all:'全部',file:'檔名',content:'內文',tag:'標籤',prop:'屬性'},scope,v=>scope=v)
+    switchButtons('scopes',{all:mbText('全部'),file:mbText('檔名'),content:mbText('內文'),tag:mbText('標籤'),prop:mbText('屬性')},scope,v=>scope=v)
     searchJob=new AbortController()
     const signal=searchJob.signal
     searchTimer=setTimeout(()=>runSearch(tree,s,Knowledge.query(q,scope),signal),160)
@@ -30,7 +30,7 @@ function knowledgeTree(q){
     for(const label of new Set(labels))counts.set(label,(counts.get(label)||0)+1)
   }
   if(!s.ready)tree.append(hint(progressText()))
-  if(!counts.size)tree.append(hint('目前沒有資料'))
+  if(!counts.size)tree.append(hint(mbText('目前沒有資料')))
   for(const [label,count] of [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))){
     const b=action(label,()=>{
       $('query').value=facet==='tags'?'tag:'+label:'['+label+']'
@@ -49,7 +49,7 @@ function excerpt(str,term,at=key(str).indexOf(term)){
 async function runSearch(tree,s,terms,signal){
   if(signal.aborted||!terms.length)return
   const meter=el('small'),head=el('div','searchHead'),hits=el('section')
-  const cancel=action('停止',()=>{searchJob.abort();cancel.remove();meter.textContent='已停止搜尋'},'soft')
+  const cancel=action(mbText('停止'),()=>{searchJob.abort();cancel.remove();meter.textContent=mbText('已停止搜尋')},'soft')
   head.append(meter,cancel);tree.replaceChildren(head,hits)
   s.sync()
   const rows=[]
@@ -60,11 +60,11 @@ async function runSearch(tree,s,terms,signal){
   }
   rows.sort((a,b)=>b.score-a.score||a.f.path.localeCompare(b.f.path))
   let done=0,count=0,errors=0
-  meter.textContent='正在搜尋…'
+  meter.textContent=mbText('正在搜尋…')
   for(const {f,row,needs} of rows){
     if(signal.aborted)return
     let snippet='',term=needs[0]||terms[0].q
-    meter.textContent='搜尋 '+(++done)+' / '+rows.length
+    meter.textContent=mbText('搜尋 ')+(++done)+' / '+rows.length
     if(needs.length){
       try{
         const chunks=await s.chunks(f)
@@ -87,5 +87,5 @@ async function runSearch(tree,s,terms,signal){
   }
   if(signal.aborted)return
   cancel.remove()
-  meter.textContent=count+' 筆結果'+(errors?' · '+errors+' 篇讀取失敗':'')+(s.ready?'':' · 索引尚未完成')
+  meter.textContent=mbText('搜尋結果 {0} 筆',count)+(errors?' · '+errors+mbText(' 篇讀取失敗'):'')+(s.ready?'':mbText(' · 索引尚未完成'))
 }

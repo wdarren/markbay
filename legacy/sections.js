@@ -19,7 +19,7 @@ function setLevel(value){
   const h=directBlock(getSelection().anchorNode)
   if(h?.matches('figure,table')||getSelection().anchorNode?.parentElement?.closest('figcaption')){
     selectionStyle()
-    toast('請先選取內文段落')
+    toast(mbText('請先選取內文段落'))
     return
   }
   if(h?.hasAttribute('data-collapsed')){h.removeAttribute('data-collapsed');layoutSections()}
@@ -48,7 +48,7 @@ function parkAt(h){
 }
 function foldLevel(level){
   const hs=allHeadings()
-  if(level>0&&!hs.some(h=>h.tagName==='H'+level))return toast('這篇筆記沒有 H'+level+' 標題')
+  if(level>0&&!hs.some(h=>h.tagName==='H'+level))return toast(mbText('這篇筆記沒有 H{0} 標題',level))
   for(const h of hs)h.toggleAttribute('data-collapsed',level===-1||h.tagName==='H'+level)
   const first=hs.find(h=>h.hasAttribute('data-collapsed'))
   if(first&&!source)parkAt(first)
@@ -56,10 +56,10 @@ function foldLevel(level){
   persistFolds()
 }
 foldAll.onclick=()=>foldLevel(allHeadings().some(h=>h.hasAttribute('data-collapsed'))?0:-1)
-let foldMenu=btn('bar','依標題層級收合',icon('down'),e=>{
+let foldMenu=btn('bar',mbText('依標題層級收合'),icon('down'),e=>{
   const m=$('menu')
   m.replaceChildren()
-  for(const [level,text] of [[1,'收合 H1 · 第一級標題'],[2,'收合 H2 · 第二級標題'],[3,'收合 H3 · 第三級標題'],[-1,'收合全部標題'],[0,'展開全部標題']]){
+  for(const [level,text] of [[1,mbText('收合 H1 · 第一級標題')],[2,mbText('收合 H2 · 第二級標題')],[3,mbText('收合 H3 · 第三級標題')],[-1,mbText('收合全部標題')],[0,mbText('展開全部標題')]]){
     btn('menu',text,text,()=>{m.hidden=true;foldLevel(level)})
   }
   const box=e.currentTarget.getBoundingClientRect()
@@ -85,13 +85,13 @@ function expandFor(node){
 function layoutSections(){
   const hs=allHeadings()
   const partiallyFolded=hs.some(h=>h.hasAttribute('data-collapsed'))
-  const label=partiallyFolded?'展開全部標題':'收合全部標題'
+  const label=partiallyFolded?mbText('展開全部標題'):mbText('收合全部標題')
   foldAll.disabled=!hs.length
-  if($('readFold')){$('readFold').disabled=!hs.length;$('readFold').textContent=partiallyFolded?'展開全部':'收合全部'}
+  if($('readFold')){$('readFold').disabled=!hs.length;$('readFold').textContent=partiallyFolded?mbText('展開全部'):mbText('收合全部')}
   foldAll.title=label
   foldAll.setAttribute('aria-label',label)
   foldAll.setAttribute('aria-pressed',String(partiallyFolded))
-  foldAll.lastElementChild.textContent=partiallyFolded?'展開全部':'收合全部'
+  foldAll.lastElementChild.textContent=partiallyFolded?mbText('展開全部'):mbText('收合全部')
   foldAll.firstElementChild.style.transform=partiallyFolded?'rotate(180deg)':''
   // Hide through the next heading of equal or higher rank. Descendant
   // headings remember their own state while the parent is collapsed.
@@ -124,7 +124,7 @@ function layoutSections(){
       b.setAttribute('aria-expanded',key)
       b.innerHTML=icon(collapsed?'right':'down')
     }
-    b.title=(collapsed?'展開':'收合')+'「'+(h.textContent.trim()||'標題')+'」'
+    b.title=mbText(collapsed?'展開「{0}」':'收合「{0}」',h.textContent.trim()||mbText('標題'))
     b.setAttribute('aria-label',b.title)
     b.onclick=()=>toggleSection(h)
     const box=el.getBoundingClientRect()

@@ -57,7 +57,7 @@ dialog{overflow:auto;max-height:calc(var(--viewHeight,100dvh) - 18px);color:inhe
   header{padding-inline:10px;gap:4px}
   #folderPath{max-width:38%}
   #status{margin-right:0}
-  #properties>span,#bar [data-action="pic"] span,#bar [title="插入表格"] span{display:none}
+  #properties>span,#bar [data-action="pic"] span,#bar [data-action="table"] span{display:none}
   #properties svg{display:block}
 }
 @media(max-width:850px),(pointer:coarse){
@@ -166,7 +166,7 @@ dialog{overflow:auto;max-height:calc(var(--viewHeight,100dvh) - 18px);color:inhe
 /* A wide user-set sidebar can leave the editor narrower than the viewport. */
 main{container-type:inline-size}
 @container (max-width:680px){
-  #folderPath,#properties span,#connections .linkTitle,#bar [data-action="pic"] span,#bar [title="插入表格"] span,#bar #code span{display:none}
+  #folderPath,#properties span,#connections .linkTitle,#bar [data-action="pic"] span,#bar [data-action="table"] span,#bar #code span{display:none}
   #reader,#properties,#connections{flex:none}
   #properties svg,#connections svg{display:block}
   header{padding-inline:8px;gap:3px}

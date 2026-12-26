@@ -1,121 +1,133 @@
-# Markbay v1.1 部署指南
+# Deploy Markbay v1.3.0
 
-用 GitHub 與 Cloudflare 的網頁後台即可完成。電腦上不需要安裝 Git、Node.js、Wrangler 或 Obsidian。請用自己的 GitHub 個人帳號操作。
+English · [繁體中文](DEPLOY.zh-TW.md)　|　[Home](../README.md) · [User guide](USER-GUIDE.md) · [Changelog](../CHANGELOG.md)
 
-## 先分清楚兩個授權
+For a new site, choose one path in step 1 and complete steps 2–4. For a running site, skip to [Upgrading](#upgrading). Both paths work in a browser with personal GitHub and Cloudflare accounts. You can use the included workers.dev address.
 
-| 授權給誰 | 只選哪些 Repo | 用途 |
+## Separate the two grants
+
+| Integration | Grant access to | What it does |
 | --- | --- | --- |
-| Cloudflare 的 GitHub 整合 | 存放本程式的 `markbay` | 從程式碼建置與部署 Worker |
-| 下方自己註冊的 GitHub App | 要開啟的筆記庫 | 登入、讀取檔案、把確認過的變更提交到筆記庫 |
+| Cloudflare GitHub integration, only for Workers Builds | The Markbay **code** repository | Builds and deploys your Worker |
+| Your own private GitHub App, for both methods | Selected **notes** repositories | Signs you in, reads files and pushes commits you confirm |
 
-兩者獨立設定。在其他服務授權 GitHub，並不會自動完成這兩項設定。筆記庫可維持 private。建議先挑一個私人測試庫，或在既有筆記庫的 GitHub 分支選單建立 `markbay-test`。空庫請先建立 README，讓它有第一個 commit。
+Keep your notes repository private if appropriate. Start with a private test repository or create a branch such as `markbay-test`. Add a README to initialize an empty repository. Only the configured owner can sign in to this deployment.
 
-## 1. 連接程式庫並首次部署
+## 1. Deploy the code
 
-1. 開啟 [Cloudflare Dashboard](https://dash.cloudflare.com/)，進入 **Workers & Pages**，建立應用程式，選擇 **Worker** 的 GitHub 匯入流程。若已有同名 Worker，先確認是要接續的專案，再從其 **Settings → Builds** 連接儲存庫。
-2. 依畫面授權 Cloudflare 讀取程式庫，選 `markbay`。在設定頁核對下表。
-3. 按 **Deploy**。等建置和部署都顯示成功。若網站此時顯示「完成部署設定」及 HTTP 503，代表程式已經啟動，尚未填完站主和登入設定。
+### A. Single file with manual updates
 
-| 欄位 | 填入值 |
+1. On the branch you want to install, choose **Code → Download ZIP**. Extract it and open [START-HERE.html](../START-HERE.html) locally.
+2. In [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), choose **Create application** and start with a Hello World Worker. Name it `markbay` and deploy.
+3. Open the root [worker.js](../worker.js) as plain text. Copy the entire prebuilt file into the new Worker's **Edit code** window, replacing the example, and choose **Deploy**. Individual modules under `worker/` require a build.
+4. The **Finish setting up Markbay** page means the code is running. Continue with step 2.
+
+### B. Workers Builds with automatic updates
+
+Fork the project or place the complete project at the root of a GitHub repository you control. Restrict who can change the code and build settings.
+
+1. In [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) create a Worker by importing from GitHub. For an existing Worker, verify its identity and connect the repository under **Settings → Builds**.
+2. Grant Cloudflare access to the code repository. Select it and check the settings below.
+3. Choose **Deploy** and wait for both build and deploy to succeed. A setup page with HTTP 503 is expected until the runtime settings are complete.
+
+| Setting | Value |
 | --- | --- |
-| Worker 名稱 | `markbay`，與 `wrangler.jsonc` 的 `name` 一致 |
+| Worker name | `markbay` to match `name` in `wrangler.jsonc` |
 | Production branch | `main` |
-| Root directory | 保留預設的儲存庫根目錄 |
-| Build command | `npm test`，含建置及離線測試 |
+| Root directory | Default repository root |
+| Build command | `npm test` includes the build and offline tests |
 | Deploy command | `npx wrangler deploy` |
-| Node 版本 | 根目錄的 `.node-version` 指定 24。如已有建置變數 `NODE_VERSION`，也設為 `24` |
-| 其他分支 | 個人版建議關閉非正式分支的自動建置及預覽 |
+| Node version | `.node-version` specifies 24. If you set `NODE_VERSION`, use `24` |
+| Other branches | Disable automatic preview builds for a personal site |
 
-保留預設的相依套件安裝流程。程式打包後的進入點是 `dist/markbay.js`，前端資源已包含在 Worker 內。無須在 GitHub 設定部署用 Token，也不需設定 Pages 輸出目錄。
+Keep automatic dependency installation enabled. The entry point `dist/markbay.js` includes the frontend. No Pages output directory or deployment token in GitHub is required.
 
-## 2. 決定唯一登入網址
+## 2. Choose one sign-in address
 
-從 Worker 的 **Settings → Domains & Routes** 選定一個 HTTPS 網址。
+Open the Worker's **Domains** or **Settings → Domains & Routes**. Enable the production workers.dev address or use **Add Domain** / **Add → Custom Domain** for an unused hostname in a Cloudflare-managed zone. Leave existing sites' DNS records intact. Wait for the domain and certificate to be ready.
 
-- 快速測試可直接採用畫面列出的 `https://markbay.你的子網域.workers.dev`。請複製實際網址。
-- 自訂網域可選 **Add → Custom Domain**，輸入已由 Cloudflare 管理、尚未用於其他服務的子網域，例如 `notes.example.org`。確認網域和憑證就緒後再繼續。不要覆蓋原有網站的 DNS 記錄。
+Replace the example below with your actual HTTPS origin. Omit the trailing slash.
 
-以下範例請全部換成你選定的站址。`APP_ORIGIN` 只包含協定和主機名稱，末尾不加斜線。
-
-| 用途 | 範例 |
+| Purpose | Example |
 | --- | --- |
-| 首頁、`APP_ORIGIN` | `https://notes.example.org` |
-| GitHub App 的 Callback URL | `https://notes.example.org/auth/callback` |
+| Homepage URL and `APP_ORIGIN` | `https://notes.example.org` |
+| Redirect URI (Callback URL) | `https://notes.example.org/auth/callback` |
 
-Markbay 只接受設定的來源。若選自訂網域，另一個 `workers.dev` 位址回覆 403 屬預期行為。日後換網址時，請同步修改 GitHub App 的首頁、回呼及 Worker 的 `APP_ORIGIN`，再重新登入。
+Markbay accepts only that origin. A 403 on an alternate workers.dev address is expected when you choose a custom domain. If you move the site, update the homepage, redirect URI and `APP_ORIGIN` together and sign in again.
 
-## 3. 在 GitHub 建立私人 GitHub App
+## 3. Create and install a private GitHub App
 
-1. 開啟 [New GitHub App](https://github.com/settings/apps/new)，使用個人帳號建立。可從 **Settings → Developer settings → GitHub Apps** 找到它。選擇尚未被使用的簡短名稱，例如 `Markbay-你的帳號`。
-2. 填入上表的 **Homepage URL** 和 **Callback URL**。保留使用者權杖到期設定。無需開啟安裝時要求使用者授權、Device Flow 或填寫 Setup URL。使用者會從 Markbay 首頁開始登入。
-3. 在 **Webhook** 取消勾選 **Active**，不用設定 Webhook URL 或訂閱事件。
-4. 在 **Repository permissions** 把 **Contents** 設為 **Read and write**。若只想閱讀，設為 **Read-only**。保留自動提供的 **Metadata → Read-only**，其餘權限不開。這個權限會套用到 App 安裝範圍內所有選取的 Repo。
-5. 在安裝範圍選 **Only on this account**，按 **Create GitHub App**。
-6. 在 App 的 **General** 複製 **Client ID**。它與 App ID、Installation ID 是三個不同值。按 **Generate a new client secret**，將顯示的值存進密碼管理器。此版本不需要 GitHub App 私鑰或個人存取權杖。
-7. 在這個 App 左側選 **Install App → Install**，選自己的個人帳號，使用 **Only select repositories** 指定筆記庫，確認安裝。日後可在 [Installed GitHub Apps](https://github.com/settings/installations) 的 **Configure** 增減範圍。提高 App 權限後若 GitHub 要求核准更新，也要完成核准。
+1. Open [New GitHub App](https://github.com/settings/apps/new) under your personal account. Use a unique name such as `Markbay-YOUR_LOGIN`. Find it later under **Settings → Developer settings → GitHub Apps**.
+2. Enter the homepage and exact **Redirect URI** or **Callback URL** from step 2. Leave **Allow wildcard matching**, **Request user authorization (OAuth) during installation** and **Device Flow** unchecked. Keep token expiration enabled and leave Setup URL empty. Users start sign-in on Markbay.
+3. Clear **Active** under **Webhook**. No events are needed.
+4. Set **Repository permissions → Contents** to **Read and write** for editing, or **Read-only** for reading. Keep the automatic **Metadata → Read-only** grant. Leave other permissions off. These grants cover every repository selected for this installation.
+5. Choose **Only on this account** and create the app.
+6. In **General**, copy the **Client ID**. The App ID and Installation ID have different purposes. Choose **Generate a new client secret** and store the value immediately in a password manager. Markbay requires neither a private key nor a personal access token.
+7. Use **Install App → Install** on your own account. Choose **Only select repositories**, select the notes repositories and finish installation. Change the list later via **Configure** under [Installed GitHub Apps](https://github.com/settings/installations). Approve updated permissions when prompted.
 
-## 4. 填入 Worker 執行階段設定
+## 4. Set runtime variables and secrets
 
-進入 **Workers & Pages → markbay → Settings → Variables and Secrets**。使用 **Add** 新增下列值。這些是執行中的 Worker 要讀取的設定，請勿填入 Builds 的建置變數。密鑰不要貼進聊天、GitHub 或 `wrangler.jsonc`。
+Use **Workers & Pages → markbay → Settings → Variables and Secrets → Add** in the production runtime. The build environment is separate. Keep secrets out of chat, source files, GitHub and `wrangler.jsonc`.
 
-| 名稱 | 類型 | 設定方式 |
+| Name | Type | Value |
 | --- | --- | --- |
-| `APP_ORIGIN` | Text | 第 2 步的完整 HTTPS 首頁網址，末尾無 `/` |
-| `GITHUB_OWNER_ID` | Text | 個人帳號的數字 ID。在瀏覽器開啟 `https://api.github.com/users/YOUR_LOGIN`，把 YOUR_LOGIN 換成自己的帳號，複製最外層 `id` 的十進位數字。使用純文字欄位 |
-| `GITHUB_CLIENT_ID` | Text | 第 3 步取得的 Client ID |
-| `GITHUB_CLIENT_SECRET` | Secret | 第 3 步產生的 Client secret |
-| `SESSION_SECRET` | Secret | 用密碼管理器獨立產生至少 32 字元的高隨機字串，建議 64 字元。勿與前一項共用 |
-| `DEFAULT_REPO` | Text，可省略 | `帳號/筆記庫名稱`，不要加網址、分支或 `.git`。省略時會自動選取清單第一個可用的庫 |
+| `APP_ORIGIN` | Text | HTTPS origin from step 2 without a trailing slash |
+| `GITHUB_OWNER_ID` | Text | Visit `https://api.github.com/users/YOUR_LOGIN` with your login substituted. Copy the top-level numeric `id` as decimal text |
+| `GITHUB_CLIENT_ID` | Text | Client ID from step 3 |
+| `GITHUB_CLIENT_SECRET` | Secret | Client secret from step 3 |
+| `SESSION_SECRET` | Secret | Generate an independent random string in a password manager. Use at least 32 characters, preferably 64 |
+| `DEFAULT_REPO` | Optional text | `owner/repository` without a URL, branch or `.git`. Omit to use the first available repository |
 
-按 **Deploy** 或依介面儲存並部署。重新開啟正式網址，應看到「使用 GitHub 登入」。登入後會先讀取預設庫的預設分支，沒有自動寫入。從左下角選到測試分支後再修改。
+Save and deploy the settings. Visit the configured address and choose **Sign in with GitHub**. Markbay opens the default branch without writing. Select your test branch at bottom left before editing.
 
-## 從 v1.0 升級
+## Upgrading
 
-保留原本的 GitHub App、回呼網址和五個 Worker 設定。使用 Workers Builds 時，先以測試分支驗收變更。使用單檔部署時，更新根目錄的 `worker.js`。不需要 D1、KV、資料遷移或新的 GitHub 權限。
+Commit valuable drafts before reloading. Record your current Worker version for rollback. To test unreviewed changes, use a separate Worker, a test GitHub App and a test notes repository with independent credentials.
 
-建議在私人測試庫完成以下檢查，再用正式筆記庫。
+From v1.0 or v1.1, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
 
-1. 開啟筆記庫，觀察左側「索引」進度。首次需要讀取各篇 Markdown，遇到 GitHub 限流可暫停後重試。
-2. 點「索引 → 只提交索引」，核對分支及可見範圍，再確認推送。應只建立 `.markbay/index.json` 和 `.markbay/search-index.json`。公開庫的讀者也能看到屬性與搜尋詞彙。
-3. 重新開啟，確認索引可沿用。測試搜尋內文、選取標籤、輸入 `[[`，再移動一篇含專屬圖片及共用圖片的筆記。檢查預覽、變更清單和圖片是否正確，也可直接「捨棄全部」。
-4. 若索引過期或損壞，可按「重建索引」後重新提交。降回 v1.0 時既有索引可留在庫中，舊版會略過隱藏檔。升級後第一次開啟會重新比對檔案。
+1. Verify **v1.3.0** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
+2. Open a test repository and watch **Index**. The first run reads Markdown files. If GitHub rate-limits requests, wait and retry.
+3. To persist indexes, select **Index → Commit index only**. Review branch and visibility before confirming. Expect only `.markbay/index.json` and `.markbay/search-index.json`. Readers can see properties and search terms.
+4. Reopen the branch. Test search, tags, `[[`, and moving a note with exclusive and shared attachments. Inspect the preview. You can discard the test changes.
+5. Rebuild a stale or damaged index and commit it again if desired. Version 1.0 ignores these hidden files. A later upgrade rechecks the files.
 
-## 首次驗收
+## First-run checks
 
-| 操作 | 預期結果 |
+| Action | Expected result |
 | --- | --- |
-| 用無痕視窗開啟正式網址 | 未登入時只有登入頁，沒有私人檔名或內容。其他帳號即使完成 GitHub 登入也無法進入 |
-| 站主登入，在左下角選擇測試庫或 `markbay-test` | 可選擇已授權的庫、分支。權限不足或受保護的分支不開放編輯 |
-| 新增測試筆記，自行輸入一個 H1、一個 H2，在兩者中間插入一行 | 切換圖文和 Markdown 後兩個標題都保留。按「變更」核對差異 |
-| 貼上一張小 PNG，再輸入圖片說明 | 檔案樹出現 `assets/筆記名稱YYYYMMDD-HHmmss.png`。「變更」中同時列出筆記和圖片。此時 GitHub 尚未改變 |
-| 嘗試切換分支，再選「保留並返回」 | 原分支與草稿都保留 |
-| 核對目標為測試分支，填寫提交訊息並完成兩次確認 | GitHub 該分支新增一個 commit，含 Markdown 和圖片。重新開啟後圖文可讀，變更數回到 0 |
-| 點工作區選單的「登出 Markbay」 | 回到登入頁。這不會把整個瀏覽器的 GitHub 帳號登出 |
+| Visit the site in a private window | Only the sign-in page is visible. Another account cannot enter the workspace. |
+| Switch language on the sign-in page and again from the workspace menu | Labels change. Filenames, text and drafts stay intact. |
+| Choose the authorized test repository and branch | The picker shows granted repositories. Protected branches are read-only. |
+| Create a note with H1 and H2, then insert a line between them | Both headings survive switching editor modes. Inspect the diff under **Changes**. |
+| Paste a small PNG and type a caption | The file tree shows `assets/NoteYYYYMMDD-HHmmss.png`. The note and file are pending together. GitHub is unchanged. |
+| Try changing branches and choose **Keep drafts and go back** | The branch and draft stay intact. |
+| Check the target branch, enter a message and confirm the push | One commit contains the note and image. The changes count returns to zero and the image loads after reopening. |
+| Choose **Sign out of Markbay** | The login page returns. Your separate GitHub session may still be active. |
 
-若電腦禁止剪貼簿操作，使用工具列「圖片」選檔。未提交資料只在目前分頁，請勿用瀏覽器重新載入或關頁測試有價值的草稿。
+If the clipboard is restricted, use the image picker. Keep the tab open while you have unsaved drafts.
 
-## 故障排除
+## Troubleshooting
 
-| 現象 | 處理 |
+| Symptom | Check |
 | --- | --- |
-| 建置失敗或找不到 `dist/markbay.js` | 檢查 Workers Builds 記錄、程式庫根目錄、Node 版本及 `npm test`。手動部署請先建置 |
-| 顯示「完成部署設定」 | 確認五個必要欄位已在 Worker 的正式執行環境生效。檢查網址格式、數字 ID 和 Session 密鑰長度 |
-| 403 或登入回呼失敗 | 核對實際開啟的網域、`APP_ORIGIN` 及 GitHub Callback URL。檢查 Client ID 和 Secret 是否屬於同一個 App。從首頁重新發起登入 |
-| 登入成功但找不到庫 | 確認 App 安裝在站主個人帳號、已選到該庫且有 Contents 權限。核對 `DEFAULT_REPO`、預設分支及初始提交。可按「選擇儲存庫」改選 |
-| 只能閱讀 | 核對 App 的 Contents、安裝核准狀態、帳號推送權限、Repo 是否封存及分支保護。更新權限後用 Markbay 的重新整理按鈕，必要時重新登入 |
-| 有草稿時登入過期 | 保留原分頁，按「在新分頁重新登入」。完成後回原分頁按「登入後重新整理」並重新核對差異 |
-| 遠端版本改變或推送結果不明 | 保持頁面開著，先到 GitHub 查看該分支最新提交，再用 Markbay 的重新整理或「確認上次提交結果」。有衝突時先保留筆記副本再處理，避免重複提交 |
-| 批次太大或讀取達到限額 | 參考 [v1.1 上限](../README.md#目前範圍)，縮小圖片、逐批整理或等候限額恢復。請先保存重要文字再捨棄任何變更 |
+| Build fails or `dist/markbay.js` is missing | Review build logs, project root, Node version and `npm test`. For manual installation use the prebuilt root file. |
+| Setup page persists | Verify all five production runtime values, origin format, numeric owner ID and session secret length. |
+| 403, missing callback or failed login | Match the actual hostname, `APP_ORIGIN` and exact redirect URI. Verify that Client ID and secret belong to the same app. Restart login from the homepage. |
+| Repository missing | Check the personal owner, installation selection, Contents grant, default branch, initial commit and `DEFAULT_REPO`. Try the picker. |
+| Read-only | Check Contents, approval of updated permissions, push rights, archived state and branch protection. Refresh within Markbay or sign in again. |
+| Session expires with drafts | Keep the original tab open. Use **Sign in again in a new tab**, then **Refresh after signing in** in the original tab and review the diff. |
+| Remote changed or push result unclear | Keep the tab open. Check the latest branch commit in GitHub, then refresh inside Markbay or use **Check last commit**. Preserve a copy of conflicting text before discarding anything. |
+| Batch too large or rate limited | Check [limits](../README.md#limits), reduce images, work in smaller batches or wait for the quota to reset. |
 
-## 維護與回復
+## Maintenance and rollback
 
-- **更新程式**　啟用 Workers Builds 自動部署後，程式庫 `main` 的新提交會觸發建置。請限制程式庫寫入權限。`wrangler.jsonc` 設定 `keep_vars`，讓後續部署保留後台填寫的變數。
-- **回復程式**　到 Worker 的 **Deployments** 找到可用的舊版本並回復，再修正程式庫，避免下次建置又帶入問題。此動作不會回復筆記。
-- **回復筆記**　若錯改單篇，在筆記庫的 GitHub **History** 選正確版本，複製原文到目前分支並另做一次提交。圖檔或資料夾也有異動時，請一併核對路徑。正式分支有保護規則時走該庫的 PR 流程。
-- **登出與密鑰**　工作階段採加密的 Secure、HttpOnly Cookie，最長約 8 小時。閒置清除工作區與關閉分頁都不等同登出。更換 `SESSION_SECRET` 會使既有工作階段失效。若懷疑外洩，在 GitHub 撤銷授權或移除安裝，輪替 Client secret 及 Session 密鑰，重新部署並檢查筆記庫的提交紀錄。
+- **Update** · With Workers Builds, changes to the production branch trigger a build. `keep_vars` in `wrangler.jsonc` retains dashboard variables.
+- **Restore the app** · Roll back to a known good version under **Deployments** and correct the code repository before the next build. The notes repository remains unchanged.
+- **Restore a note** · In the notes repository, use **History** to find the desired version. Copy the content to the current branch and make a new commit. Check image paths and moved files too. Follow the repository's PR process for protected branches.
+- **Session** · The encrypted Secure, HttpOnly cookie lasts up to about eight hours. Closing a tab or clearing the workspace leaves sign-in active. Rotate `SESSION_SECRET` to invalidate sessions. If you suspect exposure, revoke access or remove the installation on GitHub, rotate both secrets, redeploy and inspect the notes history.
 
-## 官方參考
+## Official references
 
-- Cloudflare [Workers Builds 設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)、[自訂網域](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)、[Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
-- GitHub [建立 GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app)、[使用者授權流程](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app)、[安裝範圍 API](https://docs.github.com/en/rest/apps/installations)
+- Cloudflare [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), [Secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+- GitHub [Register a GitHub App](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app), [User authorization](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app), [Installation scope](https://docs.github.com/en/rest/apps/installations)

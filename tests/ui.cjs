@@ -7,6 +7,7 @@ let mode='read'
 function load(page,parent){
   const dom=new JSDOM(assets[page],{url:origin+page,runScripts:'outside-only',pretendToBeVisual:true})
   const w=dom.window,d=w.document
+  Object.defineProperty(w.navigator,'language',{value:'zh-TW'})
   if(parent)w.parent=parent
   Object.assign(w,{TextEncoder,TextDecoder,structuredClone,fetch:async (url,opts)=>{
     const op=url.split('/').at(-1)

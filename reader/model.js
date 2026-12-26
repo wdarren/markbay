@@ -60,8 +60,8 @@ const FolioModel=(()=>{
       f.text=next;f.size=bytes(next)
     }
     create(path,kind,blob){
-      if(!safe(path))throw Error('名稱無效，請移除特殊符號或過長文字。')
-      if(this.taken(path))throw Error('已經有同名項目。')
+      if(!safe(path))throw Error(mbText('名稱無效，請移除特殊符號或過長文字。'))
+      if(this.taken(path))throw Error(mbText('已經有同名項目。'))
       const f={path,kind,size:blob?.size||0}
       if(kind==='note')f.text=''
       if(blob)f.blob=blob
@@ -80,16 +80,16 @@ const FolioModel=(()=>{
     }
     move(path,target,only=null){
       if(path===target)return 0
-      if(!safe(target)||inside(target,path))throw Error('無法移到這個位置，請檢查名稱和資料夾。')
+      if(!safe(target)||inside(target,path))throw Error(mbText('無法移到這個位置，請檢查名稱和資料夾。'))
       const group=only?[only]:this.visible.filter(f=>inside(f.path,path))
-      if(!group.length||this.taken(target,group)&&!only)throw Error('目標已存在或找不到來源。')
+      if(!group.length||this.taken(target,group)&&!only)throw Error(mbText('目標已存在或找不到來源。'))
       const map=new Map(group.map(f=>[f.path,target+f.path.slice(path.length)]))
       return this.moveMany(map)
     }
     moveMany(map,updateLinks=true){
       const group=this.visible.filter(f=>map.has(f.path))
-      if(!group.length||group.length!==map.size||new Set([...map.values()].map(key)).size!==map.size)throw Error('移動清單已變動或目的地重複。')
-      for(const next of map.values())if(!safe(next)||this.taken(next,group))throw Error('檔名或位置衝突，請先調整目的地。')
+      if(!group.length||group.length!==map.size||new Set([...map.values()].map(key)).size!==map.size)throw Error(mbText('移動清單已變動或目的地重複。'))
+      for(const next of map.values())if(!safe(next)||this.taken(next,group))throw Error(mbText('檔名或位置衝突，請先調整目的地。'))
       const after=build(this.visible.map(f=>({...f,path:map.get(f.path)||f.path})))
       const edits=[]
       for(const n of this.notes){
@@ -111,10 +111,10 @@ const FolioModel=(()=>{
     }
     discard(f){
       if(!f.base){
-        if(f.kind==='dir'&&this.visible.some(x=>x!==f&&inside(x.path,f.path)))throw Error('請先移出或捨棄資料夾內的項目。')
+        if(f.kind==='dir'&&this.visible.some(x=>x!==f&&inside(x.path,f.path)))throw Error(mbText('請先移出或捨棄資料夾內的項目。'))
         this.entries=this.entries.filter(x=>x!==f)
       }else{
-        if(this.taken(f.base.path,[f])&&f.kind!=='dir')throw Error('原路徑已被占用，請先移開同名檔案。')
+        if(this.taken(f.base.path,[f])&&f.kind!=='dir')throw Error(mbText('原路徑已被占用，請先移開同名檔案。'))
         if(!f.deleted&&f.path!==f.base.path)this.move(f.path,f.base.path,f)
         Object.assign(f,f.base,{text:f.original,deleted:false})
       }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-const source=['legacy/vendor/marked.js','legacy/vendor/js-yaml.js','reader/links.js','reader/model.js','reader/knowledge.js','reader/index-session.js']
+const source=['reader/i18n.js','legacy/vendor/marked.js','legacy/vendor/js-yaml.js','reader/links.js','reader/model.js','reader/knowledge.js','reader/index-session.js']
   .map(path=>readFileSync(path,'utf8')).join('\n')
 const {K,IndexSession,Drafts}=new Function(source+'\nreturn {K:Knowledge,IndexSession,Drafts:FolioModel.Drafts}')()
 const id=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex')
