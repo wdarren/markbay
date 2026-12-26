@@ -42,7 +42,7 @@ class IndexSession{
   get pending(){return this.work.notes.filter(f=>!this.rows.has(f))}
   get ready(){return !this.running&&!this.pending.length}
   check(){
-    if(this.closed||this.abort.signal.aborted)throw Error('索引工作已取消。')
+    if(this.closed||this.abort.signal.aborted)throw Error(mbText('索引工作已取消。'))
   }
   async load(type){
     const item=this.remote.get(Knowledge.paths[type])
@@ -50,7 +50,7 @@ class IndexSession{
     const {text}=await this.read(item,this.abort.signal)
     this.check()
     try{return Knowledge.unpack(text,type)}
-    catch{this.warning='索引損壞或版本不同，已改由原文重建。';return null}
+    catch{this.warning=mbText('索引損壞或版本不同，已改由原文重建。');return null}
   }
   index(f){
     if(f.text===undefined||this.sources.get(f)===f.text)return
@@ -90,7 +90,7 @@ class IndexSession{
       try{this.baseline=await this.load('links')}
       catch(e){
         if(!['unavailable','encoding','lfs'].includes(e.code))throw e
-        this.warning='無法使用舊索引，已改由原文重建。'
+        this.warning=mbText('無法使用舊索引，已改由原文重建。')
       }
     }
     this.check();this.sync()
@@ -117,7 +117,7 @@ class IndexSession{
   async ensure(){
     if(this.running)await this.loading
     this.check();this.sync()
-    if(this.pending.length)throw Error('索引尚未完成，請到「索引」重試。')
+    if(this.pending.length)throw Error(mbText('索引尚未完成，請到「索引」重試。'))
   }
   async chunks(f){
     if(f.text!==undefined)this.index(f)
@@ -151,7 +151,7 @@ class IndexSession{
     return Object.entries({links,search}).map(([type,files])=>{
       const to=Knowledge.paths[type],old=this.remote.get(to)
       const text=JSON.stringify({version:1,type,updated,files})
-      if(new TextEncoder().encode(text).length>9000000)throw Error('索引超過 9 MB，請取消勾選索引後提交筆記。')
+      if(new TextEncoder().encode(text).length>9000000)throw Error(mbText('索引超過 9 MB，請取消勾選索引後提交筆記。'))
       return {from:old?to:null,to,sha:old?.sha||null,text}
     })
   }

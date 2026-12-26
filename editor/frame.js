@@ -1,4 +1,4 @@
-const moreTools=btn('bar','更多編輯工具',icon('more'),()=>setMore(!page.classList.contains('moreTools')))
+const moreTools=btn('bar',mbText('更多編輯工具'),icon('more'),()=>setMore(!page.classList.contains('moreTools')))
 moreTools.id='moreTools';moreTools.setAttribute('aria-label',moreTools.title)
 function setMore(open){
   page.classList.toggle('moreTools',open)
@@ -6,7 +6,7 @@ function setMore(open){
 }
 setMore(false)
 const photoBtn=$('bar').querySelector('[data-action="pic"]')
-photoBtn.innerHTML=icon('pic')+'<span>圖片</span>'
+photoBtn.innerHTML=icon('pic')+'<span>'+mbText('圖片')+'</span>'
 for(const b of [photoBtn,tableBtn,linkBtn,levelMenu,$('bar').querySelector('[data-action="bold"]'),$('code'),moreTools]){
   b.classList.add('essential')
   if(b.title&&!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.title)
@@ -24,7 +24,7 @@ const watcher=new IntersectionObserver(entries=>{
     host.load(im.dataset.dest).then(url=>{
       if(!im.isConnected||!url)return
       im.src=url;im.className=''
-    }).catch(()=>{im.alt='圖片暫時無法讀取 · '+im.dataset.file})
+    }).catch(()=>{im.alt=mbText('圖片暫時無法讀取 · ')+im.dataset.file})
   }
 },{root:$('scroll'),rootMargin:'130px'})
 function watch(){
@@ -47,6 +47,18 @@ document.addEventListener('keydown',e=>{
 })
 $('quickNew').onclick=host.newNote
 $('pics').hidden=true
+// Translate toolbar chrome before notes, tags or filenames enter the DOM.
+mbText.prepare(host.locale())
+document.documentElement.style.setProperty('--caption-hint',JSON.stringify(mbText('新增圖片說明')))
+window.relabelEditor=()=>{
+  mbText.set(host.locale())
+  document.documentElement.style.setProperty('--caption-hint',JSON.stringify(mbText('新增圖片說明')))
+  $('code').title=source?mbText('切換至圖文編輯'):mbText('Markdown 編輯')
+  $('modeName').textContent=source?mbText('Markdown 編輯'):mbText('圖文編輯')
+  P.querySelectorAll('input[type=checkbox]').forEach(x=>x.setAttribute('aria-label',mbText('完成任務')))
+  if(cell?.isConnected&&!tablePanel.hidden)displayCell(cell)
+  renderMeta();layoutSections();stats()
+}
 cur().md=host.md
 applySource(cur().md)
 mode(host.raw)

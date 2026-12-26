@@ -13,7 +13,7 @@ function newImageName(title, type, files, instant=new Date()){
     if(len>220)break
     prefix+=ch
   }
-  const base=(prefix||'未命名筆記')+stamp
+  const base=(prefix||mbText('未命名筆記'))+stamp
   const ext='.'+type.split('/')[1]
   let file=base+ext, seq=0
   while(files.has(file))file=base+'-'+(++seq)+ext

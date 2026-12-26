@@ -39,14 +39,14 @@ const Knowledge=(()=>{
   }
   function unpack(json,type){
     const data=JSON.parse(json),bySha=new Map(),byPath=new Map()
-    if(data.version!==1||data.type!==type||!Array.isArray(data.files)||!Number.isFinite(Date.parse(data.updated)))throw Error('索引版本或格式不符')
+    if(data.version!==1||data.type!==type||!Array.isArray(data.files)||!Number.isFinite(Date.parse(data.updated)))throw Error(mbText('索引版本或格式不符'))
     for(const item of data.files){
-      if(!item||typeof item.path!=='string'||!item.path||byPath.has(item.path)||!/^[a-f0-9]{40}$/.test(item.sha)||!['note','image','file'].includes(item.kind))throw Error('索引檔案資料錯誤')
+      if(!item||typeof item.path!=='string'||!item.path||byPath.has(item.path)||!/^[a-f0-9]{40}$/.test(item.sha)||!['note','image','file'].includes(item.kind))throw Error(mbText('索引檔案資料錯誤'))
       if(type==='search'){
-        if(item.kind!=='note'||!strings(item.chunks))throw Error('全文索引格式錯誤')
+        if(item.kind!=='note'||!strings(item.chunks))throw Error(mbText('全文索引格式錯誤'))
       }else if(item.kind==='note'){
         if(!strings(item.tags)||!strings(item.headings)||!strings(item.aliases)||!item.props||typeof item.props!=='object'||Array.isArray(item.props)||!Object.values(item.props).every(strings)||
-          !Array.isArray(item.links)||item.links.some(l=>typeof l.raw!=='string'||typeof l.wiki!=='boolean'||typeof l.embed!=='boolean'))throw Error('連結索引格式錯誤')
+          !Array.isArray(item.links)||item.links.some(l=>typeof l.raw!=='string'||typeof l.wiki!=='boolean'||typeof l.embed!=='boolean'))throw Error(mbText('連結索引格式錯誤'))
       }
       byPath.set(item.path,item)
       bySha.set(item.kind+item.sha,item)
@@ -106,7 +106,7 @@ const Knowledge=(()=>{
   // catalogs, including references that would silently point to a new namesake.
   function plan(work,g,path,to,assets=true,update=true){
     const group=work.visible.filter(f=>inside(f.path,path))
-    if(!group.length||!safe(to)||inside(to,path)||work.taken(to,group))throw Error('目的地重複、名稱無效或位於來源內。')
+    if(!group.length||!safe(to)||inside(to,path)||work.taken(to,group))throw Error(mbText('目的地重複、名稱無效或位於來源內。'))
     const map=new Map(group.map(f=>[f.path,to+f.path.slice(path.length)]))
     const kept=new Set(),moved=[],unknown=new Set()
     for(const e of g.broken)for(const f of e.choices)unknown.add(f.path)
@@ -119,7 +119,7 @@ const Knowledge=(()=>{
         const next=dest+p.slice(dir.length),used=new Set([...map.values()].map(key))
         let target=next,i=1
         while(work.taken(target)||used.has(key(target))){
-          if(++i>1000)throw Error('附件目的地衝突，請先檢查 assets。')
+          if(++i>1000)throw Error(mbText('附件目的地衝突，請先檢查 assets。'))
           target=next.replace(/(\.[^./]+)$/, ' ('+i+')$1')
         }
         map.set(p,target);moved.push(p)

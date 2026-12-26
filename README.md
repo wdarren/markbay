@@ -5,92 +5,98 @@
 <h1 align="center">Markbay</h1>
 
 <p align="center">
-  <strong>在瀏覽器寫 Markdown、貼上截圖，把圖文一起提交到 GitHub。</strong><br>
-  A self-hosted Markdown editor for personal GitHub repositories.
+  <strong>Write Markdown in your browser. Paste a screenshot. Commit both to GitHub.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/wdarren/markbay/archive/refs/heads/main.zip">下載 ZIP</a> ·
-  <a href="#快速開始">快速開始</a> ·
-  <a href="docs/DEPLOY.md">部署指南</a> ·
-  <a href="#參與開發">參與開發</a> ·
-  <a href="LICENSE">MIT License</a>
+  English · <a href="README.zh-TW.md" lang="zh-TW">繁體中文</a><br>
+  <a href="docs/DEPLOY.md">Deployment</a> ·
+  <a href="docs/USER-GUIDE.md">User guide</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/wdarren/markbay/archive/refs/heads/main.zip">Download main as ZIP</a>
 </p>
 
-Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機編輯的人。部署一次，之後用瀏覽器登入就能繼續寫。筆記仍是普通的 `.md` 檔，圖片保留在儲存庫裡，在本機同步後也能用 Obsidian 開啟。
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-333333"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
+  <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
+</p>
 
-**v1.1.0 是單人自架版。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
+Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deploy it once on Cloudflare Workers, then edit from a phone or a computer where you cannot install software. Your notes stay in ordinary `.md` files alongside their images. You can also open a local copy in Obsidian.
 
-**[v1.1 使用與驗收清單](docs/V1.1.md)**　新增全文搜尋、自動反向連結、標籤與屬性篩選、智慧搬移及 Markdown 輸入捷徑。沿用原本的站台設定，詳見[升級說明](docs/DEPLOY.md#從-v10-升級)。
+**One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-## 快速開始
+**New in v1.3.0** · Switch between English and Traditional Chinese from the sign-in page or the workspace menu. Switching the interface keeps your current draft and the original language of your notes. [Upgrade an existing site](docs/DEPLOY.md#upgrading).
 
-準備 GitHub 個人帳號、Cloudflare 帳號和已有初始提交的筆記庫。新建筆記庫時可以勾選「Add a README」。以下兩種方式都能在網頁後台完成，不需要在電腦安裝 Git 或 Node.js。
+![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 
-| 你想怎麼使用 | 建議方式 | 日後更新 |
+## Quick start
+
+You need personal GitHub and Cloudflare accounts and a notes repository with at least one commit. Select **Add a README** when creating an empty test repository. Both deployment paths work from a browser.
+
+| Goal | First step | Updates |
 | --- | --- | --- |
-| 先架好自己的筆記站 | 下載 ZIP，解壓後用瀏覽器開啟 `START-HERE.html` | 手動換上新版 `worker.js` |
-| 修改程式，讓 Cloudflare 自動部署 | 把專案放到自己的 GitHub 儲存庫，依照 [Workers Builds 部署指南](docs/DEPLOY.md) 設定 | 推送至設定的正式分支後重新建置 |
+| Run a personal copy | Choose **Code → Download ZIP** on the desired branch, extract it and open [START-HERE.html](START-HERE.html) locally | Replace the root `worker.js` |
+| Maintain a fork | Connect your code repository to [Workers Builds](docs/DEPLOY.md) | Push reviewed changes to the production branch |
 
-### 用單一檔案部署
+1. Create a Worker in [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages). For the ZIP option, replace the sample in **Edit code** with the entire root [worker.js](worker.js) and deploy.
+2. Choose one HTTPS address. Register a [GitHub App](https://github.com/settings/apps/new) with that address plus `/auth/callback` as its redirect URI. Install it on selected notes repositories.
+3. Set the [five runtime values](docs/DEPLOY.md#4-set-runtime-variables-and-secrets) and deploy the settings. A setup page before this step is expected.
+4. Sign in, select a test branch at bottom left and follow the [first-run checks](docs/DEPLOY.md#first-run-checks). You can omit `DEFAULT_REPO` to open the first available repository.
 
-1. 在本頁選 **Code → Download ZIP**。解壓後開啟 [START-HERE.html](START-HERE.html)。GitHub 檔案頁會顯示 HTML 原始碼，下載後開啟才能看到排版完整的指南。
-2. 到 [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) 建立新的 Worker。按 **Edit code**，用根目錄 [worker.js](worker.js) 的完整內容取代範例並部署。這個檔案已包含編輯器、介面和 API。
-3. 記下站台的 HTTPS 網址，建立自己的 [GitHub App](https://github.com/settings/apps/new)。Callback URL 是站台網址加上 `/auth/callback`。安裝時選 **Only select repositories**，只授權要使用的筆記庫。
-4. 在 Worker 的 **Settings → Variables and Secrets** 填入指南中的五個必要欄位並部署。回到站台，按「使用 GitHub 登入」，依照[首次驗收清單](docs/DEPLOY.md#首次驗收)測試讀取和提交。
+## From screenshot to commit
 
-> [!TIP]
-> 第一次看到「完成部署設定」代表 Worker 已經啟動，還需要填入登入設定。`DEFAULT_REPO` 是選填欄位。若省略，Markbay 會先開啟第一個可用的庫，可從左下角切換儲存庫及分支。
-
-## 從一張截圖到一次提交
-
-假設你正在寫 `旅行/山林攝影筆記.md`。貼上截圖，在圖下輸入「清晨的稜線」，Markbay 會在筆記旁建立 `assets/` 圖檔，並在 Markdown 中寫入相對路徑。圖文模式會保留替代文字和圖片說明。
+Paste a screenshot into `Travel/Island.md` and type a caption under the image. Markbay stages the file in the adjacent `assets/` folder and uses a relative path.
 
 ```markdown
-![清晨的稜線](assets/山林攝影筆記20261225-061530.png)
+![Morning ridge](assets/Island20261225-061530.png)
 
-*清晨的稜線*
+*Morning ridge*
 ```
 
-檔名由筆記名稱和台北時間組成，同一秒貼入多張圖會加上序號。按 **變更**、`Ctrl+S` 或 `⌘S` 就能檢查筆記差異及新圖檔。核對目標分支、填入提交訊息並確認後，Markbay 才會把整批變更寫入一個 Git commit。
+Filenames use the note name and Taipei time, with a suffix for collisions. Open **Changes** with Ctrl+S or ⌘S, review the diff and the image, check the branch, and confirm the commit. GitHub receives the batch in one commit.
 
 > [!IMPORTANT]
-> **未提交的內容只存在目前分頁的記憶體。** 快捷鍵會開啟變更清單。請確認提交成功後再關頁，尤其是手機瀏覽器可能直接回收分頁。
+> **Uncommitted changes live only in the current tab.** The shortcut opens review. Wait for a successful push before closing or reloading, especially on mobile.
 
-## 編輯與整理
+## What you can do
 
-| 工作 | 使用方式 |
+| Task | How |
 | --- | --- |
-| 寫筆記 | 切換圖文與 Markdown 原文模式。檔名獨立於 H1，可編輯 YAML 屬性、表格和圖片說明 |
-| 閱讀長文 | 使用大綱跳至段落，依 H1、H2 或 H3 收合標題。拖曳調整側欄寬度，手機上可收起側欄 |
-| 找筆記 | 按 `/` 搜尋檔名、內文、標籤或屬性。例 `tag:旅行 path:草稿 [status:ongoing]`。雙向連結面板可列出引用來源及未連結提及 |
-| 移動資料夾 | 拖曳或改名時預覽連結更新。移動筆記時可帶走其專屬附件，共用附件留在原處 |
-| 處理遠端更新 | 遠端版本變動時會停止推送。重新整理後檢查衝突，必要時將草稿保留為另一篇筆記 |
+| Write | Edit visually or in Markdown. Keep filenames separate from H1 headings. Work with YAML, tables, checklists and captions. |
+| Navigate | Jump through the outline, fold by H1, H2 or H3 and resize or hide the sidebar. |
+| Find and connect | Search with `tag:travel path:Drafts [status:ongoing]`. Type `[[` to insert a relative Markdown link or Wikilink. Find backlinks and unlinked mentions. |
+| Organize | Preview path updates on moves and renames. Take exclusive attachments along with a single note and leave shared ones in place. |
+| Handle conflicts | If the branch advances, refresh from GitHub and resolve conflicting drafts before retrying. |
 
-## 權限與資料
+## Access and data
 
-- **登入**　`GITHUB_OWNER_ID` 指定唯一可登入的個人帳號。每位自架者都要使用自己的數字 ID 和自己的 GitHub App。請將 `GITHUB_CLIENT_SECRET`、`SESSION_SECRET` 存為 Cloudflare Secrets，勿寫入程式碼或提交到 GitHub。
-- **儲存庫**　只列出站主個人擁有、已授權的儲存庫。GitHub App 的 Contents 權限、使用者推送權限及分支保護共同決定是否可編輯。受保護的分支一律唯讀。
-- **資料流向**　瀏覽器透過自架的 Worker 讀取 GitHub 檔案與提交變更。Worker 會處理權杖及傳送的內容，登入資訊保存在加密的 HttpOnly Cookie。無需另建筆記資料庫。
-- **索引**　依分支比對檔案路徑與 Git blob SHA。首次開啟會在分頁建立索引。確認提交時可一起寫入 `.markbay/`，也能在「索引」單獨提交。請依筆記內容的敏感程度設定整個庫的存取權限。
-- **離開工作區**　切換庫或分支前若有草稿，會先提醒。沒有草稿時，閒置 15 分鐘會清除工作區。共用裝置用完請按「登出 Markbay」並關閉其他分頁。
+- **Identity** · `GITHUB_OWNER_ID` limits sign-in to one personal account. Store `GITHUB_CLIENT_SECRET` and `SESSION_SECRET` as Cloudflare secrets.
+- **Repositories** · The picker shows authorized repositories owned by that account. App permissions, push access and branch rules determine write access. Protected branches open read-only.
+- **Data flow** · Your Worker handles GitHub tokens and passes file contents between your browser and GitHub. An encrypted HttpOnly cookie holds the session. No separate notes database is needed.
+- **Indexes** · Markbay checks paths and blob SHAs per branch. You can include the indexes in a commit or push them separately. Readers of the repository can read metadata and search terms in `.markbay/`.
+- **Leaving** · Switching repositories or branches warns about drafts. With no drafts the workspace clears after 15 idle minutes. Sign out of Markbay and close other tabs on shared devices.
 
-## 目前範圍
+## Limits
 
-| 項目 | 支援範圍 |
+| Area | Scope |
 | --- | --- |
-| 筆記 | UTF-8 `.md`。開啟上限 2,500,000 bytes，提交每篇上限 1,200,000 個 UTF-16 單位。特殊外掛語法建議用原文模式編輯 |
-| 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。僅載入庫內圖片 |
-| 其他附件 | PDF、Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
-| 資料夾 | 空資料夾以 `.gitkeep` 追蹤。操作只涵蓋清單內的項目，隱藏檔或未支援的檔案可能留在舊路徑 |
-| 批次提交 | 上限 500 項變更及兩份索引（各 9 MB 以內）、35 張新圖，圖檔合計最多 7,400,000 bytes，編碼後請求最多 19,900,000 bytes |
-| 規模 | 最多檢索 2,000 個儲存庫。Git tree 超過 40,000 項或 GitHub 回傳不完整時停止載入 |
+| Notes | UTF-8 `.md`. Up to 2,500,000 bytes to open and 1,200,000 UTF-16 units per note to commit. Use Markdown mode for custom syntax. |
+| Images | Paste, drop or pick PNG, JPEG, WebP or GIF up to 6 MB each. Only in-repository images load. |
+| Other files | Open PDF, Word, Excel and PowerPoint files on GitHub. Arbitrary uploads, Git LFS editing and plugin execution are unsupported. |
+| Folders | Empty folders use `.gitkeep`. Hidden or unsupported items outside the file list may remain at the old path. |
+| Commit | 500 changes plus two indexes of up to 9 MB each. Up to 35 new images, 7,400,000 image bytes total and a 19,900,000-byte encoded request. These limits apply together. |
+| Scale | Up to 2,000 repositories. Markbay stops if a Git tree exceeds 40,000 entries or GitHub returns an incomplete tree. |
 
-## 參與開發
+## Roadmap
 
-歡迎回報問題、改善文件或提交 Pull Request。回報編輯問題時，請附上瀏覽器版本、重現步驟和一小段可公開的 Markdown 範例。請移除私人筆記、權杖與密鑰。
+Ideas for future work include broader browser testing and a guided first commit. These are proposals. See the [changelog](CHANGELOG.md) for implemented changes.
 
-開發環境建議使用 Node.js 24、npm 和 Git。在專案根目錄執行下列指令。
+## Contributing
+
+Issues, documentation fixes and pull requests are welcome. Include browser versions, reproduction steps and a short fictional Markdown sample. Remove personal notes, tokens and secrets.
+
+For development use Node.js 24, npm and Git. Run from the project root.
 
 ```sh
 npm ci
@@ -99,19 +105,19 @@ npm run test:runtime
 npm run dry-run
 ```
 
-- `npm test` 建置程式，測試 Markdown、連結、草稿、切換保護、模擬介面和 Git 提交。Git 測試使用獨立的暫存儲存庫。
-- `npm run test:runtime` 在 Miniflare / workerd 中模擬 GitHub 登入與讀取。`npm run dry-run` 驗證 Wrangler 打包，不會部署。
-- `npm run test:browser` 是選用的 Chromium 測試。開發環境需另備 `playwright-core` 與 Chromium，可用 `CHROME_PATH` 指定執行檔。測試使用虛構資料，不連線至真實 GitHub。
-- `reader/` 負責工作區，`editor/` 負責編輯器，`legacy/` 放共用元件和第三方函式庫，`worker/` 負責驗證與 GitHub API。
+- `npm test` builds the app and checks Markdown, links, drafts, switching, UI and Git commits in an isolated repository.
+- `npm run test:runtime` exercises sign-in and read requests in Miniflare / workerd with simulated GitHub responses. The Wrangler dry run checks packaging without deploying.
+- For `npm run test:browser`, provide `playwright-core` and Chromium. Set `CHROME_PATH` to the executable. The tests use fictional data.
+- Edit `reader/` for the workspace, `editor/` for editing, `legacy/` for shared components and vendors, and `worker/` for authentication and GitHub access.
 
-**更新單檔發行版**　請修改各目錄的原始碼。`npm run build` 會產生 `dist/markbay.js`，根目錄的 `worker.js` 是另附 MIT 聲明的發行檔。發布前在專案根目錄執行下列指令同步兩者。
+After changing source, run `npm run build`. Workers Builds uses `dist/markbay.js`. Sync the self-contained build with the MIT notice before submitting.
 
 ```sh
 node -e "require('node:fs').copyFileSync('dist/worker.js','worker.js')"
 ```
 
-## 授權
+## License
 
-Markbay 採用 [MIT License](LICENSE)。歡迎使用、修改及再發布，請保留版權及授權聲明。第三方元件各自的授權見 [Marked](legacy/vendor/marked-LICENSE.txt) 和 [js-yaml 檔頭](legacy/vendor/js-yaml.js)。
+[MIT](LICENSE). Retain the copyright and permission notices when redistributing. See the separate notices for [Marked](legacy/vendor/marked-LICENSE.txt) and [js-yaml](legacy/vendor/js-yaml.js).
 
-[部署與更新](docs/DEPLOY.md) · [故障排除](docs/DEPLOY.md#故障排除) · [回復版本](docs/DEPLOY.md#維護與回復)
+[Deployment](docs/DEPLOY.md) · [User guide](docs/USER-GUIDE.md) · [Troubleshooting](docs/DEPLOY.md#troubleshooting) · [Rollback](docs/DEPLOY.md#maintenance-and-rollback)

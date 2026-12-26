@@ -1,0 +1,122 @@
+# Markbay v1.3.0 user guide
+
+English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
+
+This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
+
+[First note](#your-first-note) · [Editing](#editing) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
+
+![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
+
+## Open a workspace
+
+1. Visit your own [Markbay site](DEPLOY.md) and choose **Sign in with GitHub**. Authorize the GitHub App as the configured owner.
+2. Select the repository name at bottom left. Pick an authorized notes repository and a branch. A vault here means the files on that branch. Create a test branch in GitHub first if needed.
+3. Check the branch and write access. Protected branches are read-only. For missing repositories or permissions see [Troubleshooting](DEPLOY.md#troubleshooting).
+4. To switch languages, use the link on the sign-in page or **⋯ → Language · 語言** in the workspace. Choose **English**, **繁體中文** or **Automatic**. Automatic uses Traditional Chinese for a Chinese browser language and English otherwise. A manual choice is remembered in a site cookie. Switching languages keeps the current draft and leaves note text unchanged.
+
+On a phone, use the sidebar icon at top left to open files and search. Use the editor's **⋯** for more tools when space is limited. On desktop, drag the sidebar edge to resize it.
+
+## Your first note
+
+1. Create a folder named `Drafts` with **New folder**. Choose **New note**, enter `Island` and confirm the destination. The filename is independent of the H1. Type `#` followed by a space and then `Star Sand Island` to add a heading yourself.
+2. On a new line type `The first ferry arrives at dawn.` Paste a screenshot with Ctrl+V or ⌘V, drag an image into the editor, or choose **Insert image**. Use the picker if clipboard access is blocked.
+3. In visual mode, click below the picture and enter `North pier at dawn`. Inspect `Drafts/assets/` in **Files**. Both the image and note are pending. No separate upload is needed.
+4. Choose **Changes** or press Ctrl+S / ⌘S. Expand the note to review the Markdown diff, check the image path, repository, branch and visibility.
+5. Enter a commit message such as `Add island field notes and photo`. Select **Commit and push**, review the final summary and the [index option](#indexes), then choose **Confirm commit and push**. Wait for the count to return to zero. Check the latest commit on the same branch in GitHub.
+
+> [!IMPORTANT]
+> Drafts and new images live only in this tab. Ctrl+S opens the review. A successful push saves your work to GitHub. A browser can discard a tab without delivering a warning.
+
+## Editing
+
+Choose **Edit** on a note. Switch between visual editing and Markdown source with the `</>` button. Use **Read** to leave editing. Switching views does not push changes.
+
+| Task | In visual mode |
+| --- | --- |
+| Headings | Start a line with one to six `#` characters and a space. Fold one heading with its arrow or use the fold menu to collapse H1, H2 or H3 sections. Use the outline in reading mode to jump. |
+| Lists and quotes | Type `-`, `*`, `1.` or `>` and a space. Enter continues a list. Enter again on an empty item ends it. Tab and Shift+Tab change nesting. |
+| Tasks | Type `- [ ] ` or `- [x] ` including the last space. Click the checkbox to toggle it. |
+| Table | Choose **Insert table**, set columns and data rows. Markbay adds a header. Click a cell to add or delete a row or column. Tab moves across, Enter moves down and Shift reverses direction. Paste a tab-separated spreadsheet range into a cell. |
+| Properties | Open **Properties** to edit simple YAML fields. Use Markdown mode for nested structures and special syntax. |
+| Images | Paste PNG, JPEG, WebP or GIF up to 6 MB per image. Check the [combined commit limits](../README.md#limits). |
+
+Markdown mode keeps typed shortcuts as literal text. For example, this is how the screenshot and a visible caption can appear in `Drafts/Island.md`. The square brackets carry alternative text. The separate italic line displays below the image.
+
+```markdown
+![North pier at dawn](assets/Island20261225-061530.png)
+
+*North pier at dawn*
+```
+
+New image names use the note name, Taipei date and time (`YYYYMMDD-HHmmss`) and an extension. A suffix resolves a collision. Removing an image reference and removing its file are separate concerns. Inspect **Changes** and other references before deleting files.
+
+## Finding notes
+
+Add these fields at the very start of the example note in Markdown mode, followed by the heading and text.
+
+```markdown
+---
+tags: [travel, photography]
+aliases: [Star Sand Island]
+status: ongoing
+---
+# Star Sand Island
+
+The first ferry arrives at dawn.
+```
+
+Click the sidebar search box, or press `/` outside the editor. Select a result to open the note. **Tags** and **Properties** show how many notes match each value.
+
+| Query | Finds |
+| --- | --- |
+| `tag:travel path:Drafts [status:ongoing]` | Notes that meet all three conditions |
+| `file:Island content:ferry` | Files whose names contain Island and whose source includes ferry |
+| `heading:"Star Sand"` | A matching heading |
+| `content:"first ferry"` | The phrase in the Markdown source |
+
+An exact hit inside formatting or hidden metadata may open the note without selecting the words. If results are incomplete, check indexing progress.
+
+## Links and backlinks
+
+1. Create `Packing.md` at the repository root. In either editor mode type `[[Island`. Choose the correct path with the arrow keys and Enter, or tap a result. Esc cancels. Use `[[Island|Trip notes` before choosing for a custom label.
+2. Open **⋯ → Index and link settings**. New links default to relative Markdown, for example `[Trip notes](Drafts/Island.md)`. Choose Wikilinks for future insertions such as `[[Drafts/Island|Trip notes]]`. Existing links keep their format.
+3. Open `Island.md` and **Links and backlinks**. The link you wrote goes from Packing to Island. The backlink on Island lists Packing as its source, with no second link written to Island.
+4. Use **Find unlinked mentions** to look for the filename and YAML aliases in other notes. Review the snippet before creating each link.
+5. In **Index → Broken or ambiguous links**, select the source and intended target, review the diff and apply it to the draft. Matching references with the same syntax and target in that source may change together.
+
+## Moving a note with images
+
+Wait for indexing to complete. Create `Travel`. In **Index and link settings** enable link updates and moving exclusive attachments. Use the file menu **Rename or move** or drag the note to its destination. Choose **Preview move** when using the menu and inspect every affected file.
+
+Suppose you move `Drafts/Island.md` to `Travel/Island.md`. The following filenames are illustrative.
+
+| Before | After |
+| --- | --- |
+| Only Island uses `Drafts/assets/pier.png` | The file moves to `Travel/assets/pier.png`. The note can still use `![](assets/pier.png)`. |
+| Two notes use `Drafts/assets/ferry.png` | The file stays. Island now uses `![](../Drafts/assets/ferry.png)`. |
+| Root Packing note contains `[Trip](Drafts/Island.md#route)` | The incoming link becomes `[Trip](Travel/Island.md#route)`. The label and fragment survive. |
+
+Choose **Apply to draft**, then review **Changes**. Before further edits, **Undo last move and link updates** reverses the move while keeping earlier drafts. **Discard all** clears all pending work. Discarding only one side of a move can leave a broken reference.
+
+The exclusive-file rule applies to supported files in the single note's adjacent `assets/` folder. Ambiguous files stay put. Name conflicts can add a suffix. Moving an entire folder moves its listed contents together. Verify hidden files, unsupported formats, HTML and plugin references yourself. The index cannot verify every heading anchor or external URL.
+
+## Indexes
+
+- **Index** shows progress, counts and the previous GitHub index time. Pause or retry as needed. The initial scan reads supported Markdown files. Automatic link updates may wait for a complete index.
+- To reuse work, leave the index option checked at the final confirmation or choose **Commit index only**. A later session compares paths and Git blob SHAs, reuses unchanged entries and rechecks moved paths. Without a saved index, a fresh tab may need to read the notes again.
+- `.markbay/index.json` includes paths, SHAs, headings, tags, properties and references. `.markbay/search-index.json` contains readable search terms. Both share the branch's visibility and Git history. Check this before committing to a public repository.
+- Rebuild a damaged index from **Index**. If indexing fails, deselect the index option to commit just your work. Markbay checks candidate notes against the source for full-text searches.
+
+## Recovering your work
+
+| Situation | Action |
+| --- | --- |
+| You selected a different branch with drafts | Choose **Keep drafts and go back** and commit first. **Discard and switch** loses uncommitted changes and attachments. |
+| One edit was a mistake | Use **Changes → Discard this change** after reading the diff. Review associated images separately. |
+| Sign-in expired | Keep the original tab open, sign in again in a new tab, then return and choose **Refresh after signing in**. |
+| Another client pushed changes | Refresh inside Markbay. Preserve conflicting text as a separate note before discarding edits. Recheck the diff. |
+| Network failure during a push | Inspect the target branch's latest GitHub commit and choose **Check last commit** before trying again. |
+| A mistake was already committed | Follow [Restore a note](DEPLOY.md#maintenance-and-rollback). Rolling back the Worker leaves your Git history alone. |
+
+With no drafts, 15 minutes of inactivity clears the workspace. On a shared device, finish the push, select **⋯ → Sign out of Markbay**, close other tabs and sign out of GitHub separately.

@@ -28,7 +28,7 @@ function insertNoteLink(note,label,selection){
 ;(()=>{
   const menu=document.createElement('div')
   menu.id='suggestions';menu.hidden=true;menu.setAttribute('role','listbox')
-  menu.setAttribute('aria-label','選取筆記');document.body.append(menu)
+  menu.setAttribute('aria-label',mbText('選取筆記'));document.body.append(menu)
   let cursor=0,items=[],targetRange,label='',composing=false
   const hide=()=>{menu.hidden=true;targetRange=null}
   const nodeOf=n=>n?.nodeType===1?n:n?.parentElement
@@ -83,7 +83,7 @@ function insertNoteLink(note,label,selection){
     menu.replaceChildren()
     for(const [i,n] of items.entries()){
       const b=document.createElement('button'),p=document.createElement('small')
-      b.setAttribute('role','option');b.textContent=n.name;p.textContent=n.p||'根目錄';b.append(p)
+      b.setAttribute('role','option');b.textContent=n.name;p.textContent=n.p||mbText('根目錄');b.append(p)
       b.onpointerdown=e=>e.preventDefault();b.onclick=()=>choose(i);menu.append(b)
     }
     menu.hidden=false
@@ -121,7 +121,7 @@ function insertNoteLink(note,label,selection){
   }
   function box(checked=false){
     const b=document.createElement('input')
-    b.type='checkbox';b.checked=checked;b.contentEditable='false';b.setAttribute('aria-label','完成任務')
+    b.type='checkbox';b.checked=checked;b.contentEditable='false';b.setAttribute('aria-label',mbText('完成任務'))
     return b
   }
   P.addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]'))change()})

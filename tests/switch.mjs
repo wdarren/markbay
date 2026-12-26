@@ -14,6 +14,7 @@ const $=id=>{
 let resolve,reject
 const dirty={path:'資料夾/草稿.md',text:'測試中'}
 const env={
+  mbText:Object.assign(key=>key,{locale:()=>'zh-TW'}),
   $,AbortController,working:false,sample:false,disconnected:false,
   document:{},current:{repo:'test/one',branch:'main',mode:'read'},
   controller:new AbortController(),ticket:{},work:{dirty:[dirty]},

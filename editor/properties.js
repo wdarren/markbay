@@ -31,7 +31,7 @@ function decorate(root,live=false){
       const [target,label]=raw.split('|')
       link.textContent=label||target.split('/').at(-1)
       link.contentEditable='false'
-      link.title='開啟 '+target
+      link.title=mbText('開啟 ')+target
       link.tabIndex=0;link.setAttribute('role','link')
       f.append(link)
       pos=m.index+m[0].length
@@ -47,8 +47,8 @@ P.addEventListener('compositionend',()=>{decorate(P,true);change()})
 function linkDialog(){
   const keep=range?.cloneRange()
   const candidates=nodes.filter(n=>n.html!==undefined&&n!==cur())
-  if(!candidates.length)return toast('請先新增其他筆記')
-  ask('插入筆記連結','<input id="val" placeholder="搜尋筆記" aria-label="搜尋連結目標"><select id="noteChoice" aria-label="連結目標" size="6" required></select><input id="alias" aria-label="顯示文字" placeholder="顯示文字（選填）">',()=>{
+  if(!candidates.length)return toast(mbText('請先新增其他筆記'))
+  ask(mbText('插入筆記連結'),'<input id="val" placeholder="'+mbText('搜尋筆記')+'" aria-label="'+mbText('搜尋連結目標')+'"><select id="noteChoice" aria-label="'+mbText('連結目標')+'" size="6" required></select><input id="alias" aria-label="'+mbText('顯示文字')+'" placeholder="'+mbText('顯示文字（選填）')+'">',()=>{
     const target=at($('noteChoice').value)
     if(!target)return false
     const label=$('alias').value.trim()||target.name
@@ -69,7 +69,7 @@ function linkDialog(){
   $('val').oninput=filter
   filter()
 }
-const linkBtn=btn('bar','插入筆記連結',icon('link'),linkDialog)
+const linkBtn=btn('bar',mbText('插入筆記連結'),icon('link'),linkDialog)
 linkBtn.setAttribute('aria-label',linkBtn.title)
 $('code').before(linkBtn)
 
@@ -77,9 +77,9 @@ $('code').before(linkBtn)
 // keeps local dates as written and does not construct executable YAML types.
 const yamlOpts={schema:jsyaml.CORE_SCHEMA,lineWidth:-1,noCompatMode:true}
 function parseProps(text){
-  if(text.length>40000||/(?:^|\s)[&*][\w-]+/.test(text))throw Error('複雜 YAML 請用 Markdown 編輯。')
+  if(text.length>40000||/(?:^|\s)[&*][\w-]+/.test(text))throw Error(mbText('複雜 YAML 請用 Markdown 編輯。'))
   const value=jsyaml.load(text,yamlOpts)??{}
-  if(typeof value!=='object'||Array.isArray(value))throw Error('屬性最上層需要鍵名與數值。')
+  if(typeof value!=='object'||Array.isArray(value))throw Error(mbText('屬性最上層需要鍵名與數值。'))
   return value
 }
 function displayValue(val){
@@ -95,7 +95,7 @@ function renderMeta(){
   const panel=$('meta'),{header,yaml}=splitDoc(cur().md||'')
   panel.replaceChildren();panel.hidden=source||!header
   if(panel.hidden)return
-  const edit=btn('meta','編輯 YAML 屬性',icon('file')+'<b>屬性</b><small>YAML</small><span class="grow"></span><span>編輯</span>',editProps)
+  const edit=btn('meta',mbText('編輯 YAML 屬性'),icon('file')+'<b>'+mbText('屬性')+'</b><small>YAML</small><span class="grow"></span><span>'+mbText('編輯')+'</span>',editProps)
   edit.className='meta-head'
   try{
     const props=parseProps(yaml)
@@ -114,13 +114,13 @@ function renderMeta(){
       if(!values.textContent)values.textContent='—'
       line.append(values);line.onclick=editProps;panel.append(line)
     }
-  }catch{panel.append('YAML 格式有誤，點「編輯」查看。')}
+  }catch{panel.append(mbText('YAML 格式有誤，點「編輯」查看。'))}
 }
 function editProps(){
   const doc=splitDoc(noteText(cur()))
   let rawMode=false
 
-  ask('編輯 YAML 屬性','<div id="propEditor"><div class="line"><button type="button" id="asFields">欄位</button><button type="button" id="asYAML">YAML 原始碼</button></div><div id="editing"><div id="pairs"></div><button type="button" id="addProp">'+icon('plus')+'新增屬性</button><div class="small">清單可輸入 [攝影, 旅行]，日期可用 2026-12-25。</div></div><textarea id="rawYaml" spellcheck="false" aria-label="YAML 原始碼" hidden></textarea><div id="yamlError" role="alert"></div></div>',()=>{
+  ask(mbText('編輯 YAML 屬性'),'<div id="propEditor"><div class="line"><button type="button" id="asFields">'+mbText('欄位')+'</button><button type="button" id="asYAML">'+mbText('YAML 原始碼')+'</button></div><div id="editing"><div id="pairs"></div><button type="button" id="addProp">'+icon('plus')+mbText('新增屬性')+'</button><div class="small">'+mbText('清單可輸入 [攝影, 旅行]，日期可用 2026-12-25。')+'</div></div><textarea id="rawYaml" spellcheck="false" aria-label="'+mbText('YAML 原始碼')+'" hidden></textarea><div id="yamlError" role="alert"></div></div>',()=>{
     try{
       let yaml=rawMode?$('rawYaml').value:fieldsYaml()
       const pasted=splitDoc(yaml)
@@ -137,11 +137,11 @@ function editProps(){
     }catch(e){showError(e);return false}
   })
   const raw=$('rawYaml'),pairs=$('pairs')
-  const showError=e=>{$('yamlError').textContent='請檢查 YAML 格式'+(e.mark?'，第 '+(e.mark.line+1)+' 行':'')+'。'+(e.reason||e.message)}
+  const showError=e=>{$('yamlError').textContent=e.mark?mbText('請檢查 YAML 格式，第 {0} 行。{1}',e.mark.line+1,e.reason||e.message):mbText('請檢查 YAML 格式。{0}',e.reason||e.message)}
   function row(k='',v=''){
     const item=document.createElement('div')
     item.className='line field-row'
-    item.innerHTML='<input aria-label="屬性名稱" placeholder="屬性名稱"><input aria-label="屬性值" placeholder="輸入值"><button type="button" title="刪除屬性" aria-label="刪除屬性">'+icon('x')+'</button>'
+    item.innerHTML='<input aria-label="'+mbText('屬性名稱')+'" placeholder="'+mbText('屬性名稱')+'"><input aria-label="'+mbText('屬性值')+'" placeholder="'+mbText('輸入值')+'"><button type="button" title="'+mbText('刪除屬性')+'" aria-label="'+mbText('刪除屬性')+'">'+icon('x')+'</button>'
     item.children[0].value=k;item.children[1].value=v
     item.lastElementChild.onclick=()=>item.remove()
     pairs.append(item)
@@ -154,8 +154,8 @@ function editProps(){
     const data=Object.create(null)
     for(const [k,v] of vals){
       if(!k&&!v)continue
-      if(!k)throw Error('請填寫屬性名稱。')
-      if(Object.hasOwn(data,k))throw Error('屬性名稱重複了。')
+      if(!k)throw Error(mbText('請填寫屬性名稱。'))
+      if(Object.hasOwn(data,k))throw Error(mbText('屬性名稱重複了。'))
       let val=v
       if(/^(?:tags|aliases|cssclasses)$/i.test(k)&&!/^[[{"']/.test(v))val=v.split(/[,，]/).map(s=>s.trim()).filter(Boolean)
       else if(/^[[{"']|^(?:true|false|null|~|[-+]?\d+\.?\d*)$/i.test(v))val=jsyaml.load(v,yamlOpts)

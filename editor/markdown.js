@@ -36,7 +36,7 @@ function renderMD(body){
     if(tag==='input'){
       if(attrs.type!=='checkbox'||!x.closest('li')){x.remove();continue}
       x.type='checkbox';x.checked='checked' in attrs;x.contentEditable='false'
-      x.setAttribute('aria-label','完成任務')
+      x.setAttribute('aria-label',mbText('完成任務'))
       if(x.nextSibling?.nodeType===3)x.nextSibling.data=x.nextSibling.data.replace(/^ /,'')
     }else if(tag==='a'){
       const href=attrs.href||''
@@ -164,7 +164,7 @@ function rememberBlocks(){
     // Never silently reformat an unmappable document during visual editing.
     sourceLayout=null
   }
-  if(!sourceLayout)toast('部分區塊無法對應原文，已切換至 Markdown 編輯，保留完整內容。')
+  if(!sourceLayout)toast(mbText('部分區塊無法對應原文，已切換至 Markdown 編輯，保留完整內容。'))
   return !!sourceLayout
 }
 // Folding changes only HTML presentation. It never rewrites Markdown.
@@ -186,8 +186,8 @@ function mode(v){
   src.hidden=mirror.hidden=!v;P.hidden=v
   $('code').classList.toggle('sel',v)
   $('code').setAttribute('aria-pressed',String(v))
-  $('code').title=v?'切換至圖文編輯':'Markdown 編輯'
-  $('modeName').textContent=v?'Markdown 編輯':'圖文編輯'
+  $('code').title=v?mbText('切換至圖文編輯'):mbText('Markdown 編輯')
+  $('modeName').textContent=v?mbText('Markdown 編輯'):mbText('圖文編輯')
   levelMenu.value='p'
   if(v){
     cur().md=noteText(cur())
@@ -257,7 +257,7 @@ function layoutSource(hs){
   src.style.height=Math.max(240,mirror.offsetHeight+32)+'px'
   rails.replaceChildren()
   for(const {span,h,collapsed} of marks){
-    const b=btn('arrows',(collapsed?'展開':'收合')+'「'+h.textContent.trim()+'」',icon(collapsed?'right':'down'),()=>toggleSection(h))
+    const b=btn('arrows',mbText(collapsed?'展開「{0}」':'收合「{0}」',h.textContent.trim()),icon(collapsed?'right':'down'),()=>toggleSection(h))
     b.className='section-toggle'
     b.setAttribute('aria-expanded',String(!collapsed))
     b.setAttribute('aria-label',b.title)
@@ -344,11 +344,11 @@ src.addEventListener('selectionchange',()=>{
 })
 function sourceImages(files){
   for(const f of files){
-    if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast('支援 PNG、JPEG、WebP、GIF');continue}
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast(mbText('支援 PNG、JPEG、WebP、GIF'));continue}
     const name=newImageName(cur().name,f.type,media)
     if(!registerFile(name,f))continue
     insertBlock('![](assets/'+linkFile(name)+')')
     revealFile(name)
-    pendingNotice='已儲存至 assets/'+name;save()
+    pendingNotice=mbText('已儲存至 assets/')+name;save()
   }
 }

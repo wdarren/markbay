@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const {Drafts,change,diff}=new Function((await readFile('reader/links.js','utf8'))+'\n'+(await readFile('reader/model.js','utf8'))+';return FolioModel')()
+const {Drafts,change,diff}=new Function((await readFile('reader/i18n.js','utf8'))+'\n'+(await readFile('reader/links.js','utf8'))+'\n'+(await readFile('reader/model.js','utf8'))+';return FolioModel')()
 const a='攝影/山林.md',b='主頁.md',pic='攝影/assets/日 出.png'
 const rows=[a,b,pic].map((path,i)=>({path,kind:i===2?'image':'note',size:10,sha:String(i).repeat(40)}))
 const tree=new Drafts(rows)

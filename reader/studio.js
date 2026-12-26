@@ -28,11 +28,11 @@ function status(){
   $('dirtyN').textContent=String(count)
   $('changes').classList.toggle('pending',count>0)
   $('fastChanges').hidden=!count
-  $('fastChanges').textContent=count+' 個變更'
+  $('fastChanges').textContent=mbText.count(count,' 個變更')
   $('addNote').disabled=$('addFolder').disabled=!canEdit()||!work||working
   renderSelection();indexLabel()
   if(!work||working||updating)return
-  $('status').textContent=blocking?'需處理衝突':count?'暫存於此分頁':sample?'離線範例':'已讀取 · '+lastSync
+  $('status').textContent=blocking?mbText('需處理衝突'):count?mbText('暫存於此分頁'):sample?mbText('離線範例'):mbText('已讀取 · ')+lastSync
 }
 function resetWorking(){
   stopIndex();work=null;working=sample=blocking=false
@@ -41,16 +41,16 @@ function resetWorking(){
   status()
 }
 function receiveTree(data){
-  if(sample&&hasDrafts()){toast('請先捨棄範例變更。');return false}
+  if(sample&&hasDrafts()){toast(mbText('請先捨棄範例變更。'));return false}
   if(work&&hasDrafts()){
     if(checkAfter&&checkAfter===data.sha&&unchanged()){
-      toast('已確認提交成功 · '+data.sha.slice(0,7));work=null;message=''
+      toast(mbText('已確認提交成功 · ')+data.sha.slice(0,7));work=null;message=''
     }else{
       conflicts=work.reconcile(data.files)
       if(conflicts.length){
-        blocking=true;$('status').textContent='遠端有更新'
+        blocking=true;$('status').textContent=mbText('遠端有更新')
         $('notice').hidden=false
-        $('notice').replaceChildren(el('span','','遠端已修改 '+conflicts.length+' 個相同檔案。草稿仍保留。'),action('處理衝突',conflictPanel))
+        $('notice').replaceChildren(el('span','',mbText('遠端已修改 {0} 個相同檔案。草稿仍保留。',conflicts.length)),action(mbText('處理衝突'),conflictPanel))
         conflictPanel();return false
       }
     }
@@ -61,34 +61,62 @@ function receiveTree(data){
 }
 window.addEventListener('beforeunload',e=>{if(hasDrafts()){e.preventDefault();e.returnValue=true}})
 function requestClose(exit){
-  if(working)return block('作業進行中，請稍候。')
+  if(working)return block(mbText('作業進行中，請稍候。'))
   const leave=async()=>{
-    closeSession('已結束工作階段')
+    closeSession(mbText('已結束工作階段'))
     if(!exit)return
     try{
       const res=await fetch('/auth/logout',{method:'POST',credentials:'same-origin',redirect:'error'})
       if(!res.ok)throw Error()
       location.replace('/')
-    }catch{toast('無法確認登出，請重新連線後再登出。')}
+    }catch{toast(mbText('無法確認登出，請重新連線後再登出。'))}
   }
   if(!hasDrafts())return leave()
-  const box=modal('離開前確認')
-  box.append(hint('還有 '+work.dirty.length+' 個變更只存在本分頁，離開後就會清除。'))
-  addActions(box,action('繼續編輯',()=>$('panel').close()),action('檢視變更',changesPanel),action('清除並離開',leave,'danger'))
+  const box=modal(mbText('離開前確認'))
+  box.append(hint(mbText('還有 {0} 個變更只存在本分頁，離開後就會清除。',work.dirty.length)))
+  addActions(box,action(mbText('繼續編輯'),()=>$('panel').close()),action(mbText('檢視變更'),changesPanel),action(mbText('清除並離開'),leave,'danger'))
 }
 function setupHelp(box,e){
-  box.append(action('選擇儲存庫',openPicker,'primary'))
-  box.append(action('先試編離線範例',startSample))
+  box.append(action(mbText('選擇儲存庫'),openPicker,'primary'))
+  box.append(action(mbText('先試編離線範例'),startSample))
 }
+const englishSample=()=>[
+  [
+    "Travel/Forest photography.md",
+    "---\ntags: [photography, hiking]\n---\n# Forest photography\n\nAt five in the morning, mist still filled the valley.\n\n## Light and composition\n\nSee [[Packing list]].\n\n| Time | Subject |\n| --- | --- |\n| Dawn | Cloud inversion |\n"
+  ],
+  [
+    "Travel/Packing list.md",
+    "# Packing list\n\n- Camera\n- Tripod\n\n[Photo notes](Forest%20photography.md)\n"
+  ],
+  [
+    "Reading/Ideas.md",
+    "# Ideas\n\n[[Forest photography#Light and composition|Framing practice]]\n"
+  ]
+]
+const chineseSample=()=>[
+  [
+    "旅行/山林攝影筆記.md",
+    "---\ntags: [攝影, 山林]\n---\n# 山林攝影筆記\n\n清晨五點，山谷還浸在薄霧裡。\n\n## 光線與構圖\n\n延伸閱讀：[[行前清單]]\n\n| 時間 | 主題 |\n| --- | --- |\n| 清晨 | 雲海 |\n"
+  ],
+  [
+    "旅行/行前清單.md",
+    "# 行前清單\n\n- 相機\n- 腳架\n\n[攝影筆記](山林攝影筆記.md)\n"
+  ],
+  [
+    "閱讀/靈感.md",
+    "# 靈感\n\n[[山林攝影筆記#光線與構圖|取景練習]]\n"
+  ]
+]
 function startSample(){
   if(hasDrafts())return
-  const demo=[['旅行/山林攝影筆記.md','---\ntags: [攝影, 山林]\n---\n# 山林攝影筆記\n\n清晨五點，山谷還浸在薄霧裡。\n\n## 光線與構圖\n\n延伸閱讀：[[行前清單]]\n\n| 時間 | 主題 |\n| --- | --- |\n| 清晨 | 雲海 |\n'],['旅行/行前清單.md','# 行前清單\n\n- 相機\n- 腳架\n\n[攝影筆記](山林攝影筆記.md)\n'],['閱讀/靈感.md','# 靈感\n\n[[山林攝影筆記#光線與構圖|取景練習]]\n']]
+  const demo=mbText.isEnglish()?englishSample():chineseSample()
   ticket=identity=null;current.mode='read';sample=true;sha='';lastSync=''
   work=new Drafts(demo.map(([path,text])=>({path,size:new TextEncoder().encode(text).length,kind:'note'})))
   for(const [i,f] of work.entries.entries())f.text=f.original=demo[i][1]
-  $('footLink').lastChild.textContent='範例'
+  $('footLink').lastChild.textContent=mbText('範例')
   $('notice').hidden=false
-  $('notice').replaceChildren(el('span','','離線範例 · 無法提交至 GitHub'),action('重新連線',refresh))
+  $('notice').replaceChildren(el('span','',mbText('離線範例 · 無法提交至 GitHub')),action(mbText('重新連線'),refresh))
   startIndex({});sync();go(demo[0][0],'',false)
 }
 function dropEditor(){
@@ -96,7 +124,7 @@ function dropEditor(){
   editing=false
   $('editorSlot').replaceChildren();$('editorSlot').hidden=true
   $('scroll').hidden=false
-  $('edit').textContent='編輯';$('edit').title='編輯筆記'
+  $('edit').textContent=mbText('編輯');$('edit').title=mbText('編輯筆記')
   $('refs').hidden=$('edit').hidden=true
   frame=null
 }
@@ -106,7 +134,7 @@ function mountEditor(f,raw=false){
   editing=true
   $('scroll').hidden=true;$('editorSlot').hidden=false
   $('refs').hidden=$('edit').hidden=false
-  $('edit').textContent='閱讀';$('edit').title='切換到閱讀模式'
+  $('edit').textContent=mbText('閱讀');$('edit').title=mbText('切換到閱讀模式')
   const dir=dirname(f.path),assetDir=join(dir,'assets')
   const signal=pageCtrl.signal,cache=new Map()
   const temp=blob=>{const src=URL.createObjectURL(blob);urls.add(src);return src}
@@ -118,6 +146,7 @@ function mountEditor(f,raw=false){
     }
   }
   window.FolioBridge={
+    locale:mbText.locale,
     makeLink:(path,label)=>Knowledge.link(db,f.path,path,wikiDefault,label),
     current:f.path,md:f.text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),raw,
     notes:()=>work.notes.map(n=>({name:title(n),p:dirname(n.path),id:n.path,html:'',images:[]})),
@@ -130,7 +159,7 @@ function mountEditor(f,raw=false){
       const was=change(f)
       work.update(f,md);noteChanged(f)
       if(was!==change(f))layoutTree()
-      $('info').textContent=md.replace(/\s/g,'').length.toLocaleString()+' 字元'
+      $('info').textContent=md.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元')
       status()
     },
     imagePath(ref,wiki){
@@ -163,9 +192,9 @@ function mountEditor(f,raw=false){
       row?.scrollIntoView({block:'nearest'})
     },
     zoom:openZoom,
-    jump(raw,wiki){const hit=resolve(db,f.path,raw,wiki);if(hit)followTarget(hit);else toast('找不到連結目標')}
+    jump(raw,wiki){const hit=resolve(db,f.path,raw,wiki);if(hit)followTarget(hit);else toast(mbText('找不到連結目標'))}
   }
-  frame=el('iframe');frame.title='圖文與 Markdown 編輯器';frame.src='/edit/index.html'
+  frame=el('iframe');frame.title=mbText('圖文與 Markdown 編輯器');frame.src='/edit/index.html'
   $('editorSlot').append(frame)
   status()
 }
@@ -180,7 +209,7 @@ function treeActions(b,f){
   if(f.kind!=='dir'&&change(f)||f.kind==='dir'&&work?.dirty.some(x=>inside(x.path,f.path)))row.classList.add('touched')
   const show=()=>{if(working||updating)return;fileButtons(modal(basename(f.path)),f.path)}
   const more=button('',show,'more','rowMore')
-  more.title='管理 '+basename(f.path);more.setAttribute('aria-label',more.title)
+  more.title=mbText('管理 ')+basename(f.path);more.setAttribute('aria-label',more.title)
   row.oncontextmenu=e=>{e.preventDefault();show()}
   b.draggable=true
   b.ondragstart=e=>{dragging=f.path;e.dataTransfer.setData('text/plain',f.path);e.dataTransfer.effectAllowed='move'}
@@ -203,22 +232,22 @@ function fileButtons(box,path){
   if(!canEdit())return
   const dir=db.dirs.has(path)
   if(dir){
-    box.append(button('新增筆記',()=>addItem('note',path),'note','option'))
-    box.append(button('新增子資料夾',()=>addItem('dir',path),'newFolder','option'))
+    box.append(button(mbText('新增筆記'),()=>addItem('note',path),'note','option'))
+    box.append(button(mbText('新增子資料夾'),()=>addItem('dir',path),'newFolder','option'))
   }
-  box.append(button('重新命名或移動',()=>editPath(path),'dir','option'))
-  box.append(button('刪除'+(dir?'資料夾':'檔案'),()=>deletePath(path),'close','option remove'))
+  box.append(button(mbText('重新命名或移動'),()=>editPath(path),'dir','option'))
+  box.append(button(dir?mbText('刪除資料夾'):mbText('刪除檔案'),()=>deletePath(path),'close','option remove'))
 }
 function pathFields(box,parent,initial,exclude){
-  const input=el('input','control');input.value=initial;input.placeholder='名稱';input.autocomplete='off'
-  input.setAttribute('aria-label','名稱')
-  const select=el('select','control');select.setAttribute('aria-label','所在資料夾')
+  const input=el('input','control');input.value=initial;input.placeholder=mbText('名稱');input.autocomplete='off'
+  input.setAttribute('aria-label',mbText('名稱'))
+  const select=el('select','control');select.setAttribute('aria-label',mbText('所在資料夾'))
   for(const dir of [...db.dirs.keys()].sort()){
     if(exclude&&inside(dir,exclude))continue
-    select.add(new Option(dir||'我的知識庫（根目錄）',dir))
+    select.add(new Option(dir||mbText('我的知識庫（根目錄）'),dir))
   }
   select.value=parent
-  box.append(el('label','captionLabel','名稱'),input,el('label','captionLabel','所在資料夾'),select)
+  box.append(el('label','captionLabel',mbText('名稱')),input,el('label','captionLabel',mbText('所在資料夾')),select)
   input.focus();input.select()
   return [input,select]
 }
@@ -228,16 +257,16 @@ function applyBox(box,label,input,fn){
     try{apply.disabled=true;await fn()}catch(e){block(e.message)}finally{apply.disabled=false}
   },'primary')
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();apply.click()}}
-  addActions(box,action('取消',()=>$('panel').close()),apply)
+  addActions(box,action(mbText('取消'),()=>$('panel').close()),apply)
 }
 function addItem(kind,parent=folder()){
   if(!canEdit())return
   if(!work||working||updating)return
-  const box=modal(kind==='note'?'新增筆記':'新增資料夾')
+  const box=modal(kind==='note'?mbText('新增筆記'):mbText('新增資料夾'))
   const [input,select]=pathFields(box,parent,'')
-  applyBox(box,'建立',input,async()=>{
+  applyBox(box,mbText('建立'),input,async()=>{
     let name=input.value.trim()
-    if(!name||name.includes('/'))throw Error('請輸入有效名稱。')
+    if(!name||name.includes('/'))throw Error(mbText('請輸入有效名稱。'))
     if(kind==='note'&&!/\.md$/i.test(name))name+='.md'
     const f=work.create(join(select.value,name),kind)
     $('panel').close();sync();reveal(f.path)
@@ -250,10 +279,10 @@ $('addNote').onclick=()=>addItem('note')
 $('addFolder').onclick=()=>addItem('dir')
 function deletePath(path){
   if(!canEdit())return
-  const box=modal('刪除前確認')
+  const box=modal(mbText('刪除前確認'))
   const n=files.filter(f=>inside(f.path,path)).length
-  box.append(hint('「'+path+'」共 '+n+' 個項目將列入刪除。其他筆記中的連結可能失效。'))
-  addActions(box,action('取消',()=>$('panel').close()),action('列入刪除',()=>{
+  box.append(hint(mbText('「{0}」共 {1} 個項目將列入刪除。其他筆記中的連結可能失效。',path,n)))
+  addActions(box,action(mbText('取消'),()=>$('panel').close()),action(mbText('列入刪除'),()=>{
     work.remove(path);$('panel').close();sync()
     reopen(inside(active,path)?dirname(path):active)
   },'danger'))
@@ -266,7 +295,7 @@ function reopen(target=active){
 $('refs').onclick=()=>linksPanel()
 function renderDifference(box,f){
   if(f.kind!=='note'){
-    box.append(hint(f.kind==='dir'?'資料夾 · 使用 .gitkeep 保留空目錄。':kb(f.size)+' · '+(f.blob?'新附件':f.kind==='image'?'圖片':'附件')))
+    box.append(hint(f.kind==='dir'?mbText('資料夾 · 使用 .gitkeep 保留空目錄。'):kb(f.size)+' · '+(f.blob?mbText('新附件'):f.kind==='image'?mbText('圖片'):mbText('附件'))))
     if(f.blob){
       const img=el('img','thumb'),url=URL.createObjectURL(f.blob);urls.add(url)
       img.onload=img.onerror=()=>{URL.revokeObjectURL(url);urls.delete(url)}
@@ -275,33 +304,33 @@ function renderDifference(box,f){
     return
   }
   if(f.deleted&&f.original===undefined){
-    box.append(action('讀取原文',async()=>{
+    box.append(action(mbText('讀取原文'),async()=>{
       const signal=controller.signal
       try{await getFile(f,signal);if(!signal.aborted){box.replaceChildren();renderDifference(box,f)}}
       catch(e){box.append(hint(e.message))}
     }))
     return
   }
-  if(!f.deleted&&f.original===f.text)return box.append(hint('內文沒有變更'))
+  if(!f.deleted&&f.original===f.text)return box.append(hint(mbText('內文沒有變更')))
   const before=f.original??'',after=f.deleted?'':(f.text??'')
-  if(before===after)return box.append(hint(f.deleted?'刪除空白筆記':'新增空白筆記'))
+  if(before===after)return box.append(hint(f.deleted?mbText('刪除空白筆記'):mbText('新增空白筆記')))
   const lines=diff(before,after)
   let added=0,removed=0
   for(const line of lines){
     if(line.type==='+')added++
     if(line.type==='-')removed++
   }
-  if(!added&&!removed)return box.append(hint('只有換行格式變更。'))
+  if(!added&&!removed)return box.append(hint(mbText('只有換行格式變更。')))
   const counts=el('div','lineCounts')
-  if(removed)counts.append(el('span','', '− 移除 '+removed+' 行'))
-  if(added)counts.append(el('span','', '+ 新增 '+added+' 行'))
+  if(removed)counts.append(el('span','', mbText('− 移除 ')+mbText.count(removed,' 行')))
+  if(added)counts.append(el('span','', mbText('+ 新增 ')+mbText.count(added,' 行')))
   box.append(counts)
   const pre=el('div','patch')
-  pre.tabIndex=0;pre.setAttribute('role','region');pre.setAttribute('aria-label','修改前後差異')
+  pre.tabIndex=0;pre.setAttribute('role','region');pre.setAttribute('aria-label',mbText('修改前後差異'))
   // Keep context around each edit. Batch rows so long notes stay responsive.
   let visible=[],context=[]
   function flush(){
-    if(context.length>6)visible.push(...context.slice(0,2),{type:'…',text:'略過 '+(context.length-4)+' 行相同內容'},...context.slice(-2))
+    if(context.length>6)visible.push(...context.slice(0,2),{type:'…',text:mbText('略過 {0} 行相同內容',context.length-4)},...context.slice(-2))
     else visible.push(...context)
     context=[]
   }
@@ -311,7 +340,7 @@ function renderDifference(box,f){
   }
   flush()
   let shown=0
-  const more=action('顯示更多差異',appendRows,'soft')
+  const more=action(mbText('顯示更多差異'),appendRows,'soft')
   function appendRows(){
     const end=Math.min(visible.length,shown+300)
     const fragment=document.createDocumentFragment()
@@ -328,9 +357,9 @@ function renderDifference(box,f){
   box.append(pre,more)
 }
 function discardItem(f){
-  const box=modal(f?'捨棄此變更？':'捨棄所有變更？')
-  box.append(hint(f?'「'+f.path+'」會回復到讀取時的版本。相關圖片及其他變更仍可在清單中個別處理。':'這個分頁裡的修改與新增圖片都會清除，GitHub 上的檔案不會改變。'))
-  addActions(box,action('取消',changesPanel),action('確定捨棄',async()=>{
+  const box=modal(f?mbText('捨棄此變更？'):mbText('捨棄所有變更？'))
+  box.append(hint(f?mbText('「{0}」會回復到讀取時的版本。相關圖片及其他變更仍可在清單中個別處理。',f.path):mbText('這個分頁裡的修改與新增圖片都會清除，GitHub 上的檔案不會改變。')))
+  addActions(box,action(mbText('取消'),changesPanel),action(mbText('確定捨棄'),async()=>{
     const keep=f?.path===active?f.base?.path:db?.exact.get(active)?.base?.path
     try{if(f)work.discard(f);else work.reset()}catch(e){block(e.message);return}
     sync();$('panel').close()
@@ -342,15 +371,15 @@ function discardItem(f){
 function changesPanel(){
   if(!work||working||updating)return
   const dirty=work.dirty,canSubmit=writable()
-  const box=modal('變更 · '+dirty.length)
+  const box=modal(mbText('變更 · ')+dirty.length)
   const review=el('div','review'),where=el('div','reviewTarget')
   box.append(review)
-  where.append(icon(sample?'book':'branch'),el('span','targetName',sample?'離線範例':target()),
-    el('span','modeLabel',sample?'分頁暫存':canSubmit?'讀寫':'唯讀'))
+  where.append(icon(sample?'book':'branch'),el('span','targetName',sample?mbText('離線範例'):target()),
+    el('span','modeLabel',sample?mbText('分頁暫存'):canSubmit?mbText('讀寫'):mbText('唯讀')))
   review.append(where)
-  if(!dirty.length){review.append(hint('目前沒有未提交的變更。'));return}
-  if(blocking)review.append(action('處理遠端衝突',conflictPanel))
-  if(work.lastMove&&!pendingHead&&!blocking)review.append(action('復原上次搬移與連結更新',()=>{
+  if(!dirty.length){review.append(hint(mbText('目前沒有未提交的變更。')));return}
+  if(blocking)review.append(action(mbText('處理遠端衝突'),conflictPanel))
+  if(work.lastMove&&!pendingHead&&!blocking)review.append(action(mbText('復原上次搬移與連結更新'),()=>{
     const currentFile=db.exact.get(active)
     work.undoMove();sync();$('panel').close();reopen(currentFile?.path||active)
   }))
@@ -361,17 +390,17 @@ function changesPanel(){
     const d=el('details','change'),head=el('summary'),op=change(f),file=el('span','reviewFile')
     file.append(el('b','',basename(f.path)))
     const moved=f.base&&f.base.path!==f.path
-    if(moved)file.append(el('small','','原位置　'+f.base.path),el('small','','新位置　'+f.path))
+    if(moved)file.append(el('small','',mbText('原位置　')+f.base.path),el('small','',mbText('新位置　')+f.path))
     else if(dirname(f.path))file.append(el('small','',dirname(f.path)))
-    head.append(el('span','pill'+(op==='刪除'?' deleted':''),op),file)
+    head.append(el('span','pill'+(op==='刪除'?' deleted':''),mbText(op==='刪除'?'已刪除':op)),file)
     const details=el('div','difference')
     d.append(head,details)
     const expand=()=>{
       if(!d.open||details.childElementCount||!d.isConnected)return
       const body=el('div','diffBody')
       details.append(body);renderDifference(body,f)
-      const items=[action('捨棄此變更',()=>discardItem(f),'remove')]
-      if(!f.deleted&&f.path!==active)items.unshift(action('開啟',()=>{$('panel').close();go(f.path)}))
+      const items=[action(mbText('捨棄此變更'),()=>discardItem(f),'remove')]
+      if(!f.deleted&&f.path!==active)items.unshift(action(mbText('開啟'),()=>{$('panel').close();go(f.path)}))
       addActions(details,...items)
     }
     d.ontoggle=expand
@@ -381,53 +410,53 @@ function changesPanel(){
   const bottom=el('div','reviewBottom')
   review.append(bottom)
   const items=[]
-  if(dirty.length>1)items.push(action('捨棄全部',()=>discardItem(null),'remove'))
-  items.push(action('繼續編輯',()=>$('panel').close()))
+  if(dirty.length>1)items.push(action(mbText('捨棄全部'),()=>discardItem(null),'remove'))
+  items.push(action(mbText('繼續編輯'),()=>$('panel').close()))
   if(canSubmit){
-    const msg=el('input','control');msg.placeholder='簡述這次的修改';msg.value=message;msg.maxLength=240
+    const msg=el('input','control');msg.placeholder=mbText('簡述這次的修改');msg.value=message;msg.maxLength=240
     msg.id='commitMessage';msg.oninput=()=>message=msg.value
-    const label=el('label','captionLabel','提交訊息');label.htmlFor=msg.id
+    const label=el('label','captionLabel',mbText('提交訊息'));label.htmlFor=msg.id
     bottom.append(label,msg)
-    const push=action('提交並推送',confirmPush,'primary')
+    const push=action(mbText('提交並推送'),confirmPush,'primary')
     push.disabled=blocking||!!pendingHead
-    if(pendingHead)bottom.append(action('確認上次提交結果',()=>{$('panel').close();refresh()}))
+    if(pendingHead)bottom.append(action(mbText('確認上次提交結果'),()=>{$('panel').close();refresh()}))
     items.push(push)
   }else if(sample){
-    bottom.append(hint('離線範例只保留在這個分頁。'))
+    bottom.append(hint(mbText('離線範例只保留在這個分頁。')))
   }else{
-    bottom.append(hint('目前僅有讀取權限，草稿保留在此分頁。恢復 GitHub 權限後請重新整理。'))
+    bottom.append(hint(mbText('目前僅有讀取權限，草稿保留在此分頁。恢復 GitHub 權限後請重新整理。')))
   }
   addActions(bottom,...items)
 }
 function conflictPanel(){
-  const box=modal('遠端與草稿有衝突')
-  box.append(hint('為避免覆蓋他人的修改，已停止提交。可以把筆記草稿另存一份，或捨棄本機變更，再重新整理。'))
+  const box=modal(mbText('遠端與草稿有衝突'))
+  box.append(hint(mbText('為避免覆蓋他人的修改，已停止提交。可以把筆記草稿另存一份，或捨棄本機變更，再重新整理。')))
   for(const f of conflicts){
     box.append(el('h3','',f.path))
-    if(f.kind==='note'&&!f.deleted&&f.text!==undefined)box.append(action('保留為另一篇筆記',async()=>{
-      const name=f.path.replace(/\.md$/i,'')+'（衝突副本 '+new Date().toISOString().replace(/\D/g,'').slice(0,17)+'）.md'
+    if(f.kind==='note'&&!f.deleted&&f.text!==undefined)box.append(action(mbText('保留為另一篇筆記'),async()=>{
+      const name=f.path.replace(/\.md$/i,'')+mbText('（衝突副本 {0}）.md',new Date().toISOString().replace(/\D/g,'').slice(0,17))
       try{
         const copy=work.create(name,'note');work.update(copy,f.text);work.discard(f)
         sync();$('panel').close();active=name;await refresh()
       }catch(e){block(e.message)}
     }))
-    box.append(action('捨棄這項變更',()=>discardItem(f),'remove'))
+    box.append(action(mbText('捨棄這項變更'),()=>discardItem(f),'remove'))
   }
-  addActions(box,action('查看全部變更',changesPanel),action('稍後處理',()=>$('panel').close()))
+  addActions(box,action(mbText('查看全部變更'),changesPanel),action(mbText('稍後處理'),()=>$('panel').close()))
 }
 function confirmPush(only=false){
   only=only===true
   if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length))return
-  if(!message.trim())return block('請填寫提交訊息。')
-  if(work.dirty.length>500)return block('單次最多 500 項變更。')
-  const box=modal('確認提交至 GitHub')
-  box.append(el('h3','',target()),hint(message),hint(only?'只提交連結與全文索引。':'共 '+work.dirty.length+' 項，包含 '+work.dirty.filter(f=>f.deleted).length+' 項刪除。將建立一次 Git 提交並更新 '+current.branch+'。'))
-  if(identity.visibility!=='private')box.append(hint('請留意此儲存庫的可見範圍。'))
-  for(const f of work.dirty)box.append(el('div','confirmRow',change(f)+'　'+f.path))
-  const include=choiceBox(box,'一併儲存索引與全文詞彙至 .markbay/（同一筆提交）',true)
+  if(!message.trim())return block(mbText('請填寫提交訊息。'))
+  if(work.dirty.length>500)return block(mbText('單次最多 500 項變更。'))
+  const box=modal(mbText('確認提交至 GitHub'))
+  box.append(el('h3','',target()),hint(message),hint(only?mbText('只提交連結與全文索引。'):mbText('共 {0} 項，包含 {1} 項刪除。將建立一次 Git 提交並更新 {2}。',work.dirty.length,work.dirty.filter(f=>f.deleted).length,current.branch)))
+  if(identity.visibility!=='private')box.append(hint(mbText('請留意此儲存庫的可見範圍。')))
+  for(const f of work.dirty)box.append(el('div','confirmRow',mbText(change(f))+'　'+f.path))
+  const include=choiceBox(box,mbText('一併儲存索引與全文詞彙至 .markbay/（同一筆提交）'),true)
   include.disabled=only
-  box.append(hint('索引包含檔名、連結、標籤、屬性與搜尋詞彙。能讀取此分支的人也能讀取索引。'))
-  addActions(box,action('返回',only?indexPanel:changesPanel),action('確認提交並推送',()=>push(only,include.checked),'primary'))
+  box.append(hint(mbText('索引包含檔名、連結、標籤、屬性與搜尋詞彙。能讀取此分支的人也能讀取索引。')))
+  addActions(box,action(mbText('返回'),only?indexPanel:changesPanel),action(mbText('確認提交並推送'),()=>push(only,include.checked),'primary'))
 }
 function unlock(){
   working=false;$('dismiss').disabled=false;status()
@@ -449,9 +478,9 @@ async function packChange(f){
 }
 async function push(only,include){
   if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length)||!message.trim()||!$('panel').open)return
-  const box=modal('提交至 GitHub'),signal=controller.signal
+  const box=modal(mbText('提交至 GitHub')),signal=controller.signal
   working=true;status();$('dismiss').disabled=true
-  box.append(hint('正在檢查遠端版本並提交，請保持分頁開啟。'))
+  box.append(hint(mbText('正在檢查遠端版本並提交，請保持分頁開啟。')))
   try{
     if(work.dirty.reduce((sum,f)=>sum+(f.blob?.size||0),0)>7400000)throw problem('too_large')
     const changes=await Promise.all(work.dirty.map(packChange))
@@ -465,12 +494,12 @@ async function push(only,include){
     checkAfter=result.sha
     unlock()
     $('panel').close();await refresh()
-    if(only&&sha===result.sha){checkAfter='';message='';toast('索引已提交')}
-    if(checkAfter)toast('已推送，請重新整理確認版本。')
+    if(only&&sha===result.sha){checkAfter='';message='';toast(mbText('索引已提交'))}
+    if(checkAfter)toast(mbText('已推送，請重新整理確認版本。'))
   }catch(e){
     if(signal.aborted)return
     unlock();checkAfter=e.candidate||''
-    box.replaceChildren(hint('草稿已保留。請先檢查遠端分支，再決定是否重新提交。'))
+    box.replaceChildren(hint(mbText('草稿已保留。請先檢查遠端分支，再決定是否重新提交。')))
     if(pendingHead&&e.code!=='reauthentication_required'){
       try{
         const latest=await api('tree',{},signal)
@@ -483,10 +512,40 @@ async function push(only,include){
     box.append(error)
     if(!e.code)error.textContent=e.message
     else showError(error,e,()=>{$('panel').close();refresh()})
-    addActions(box,action('查看變更',changesPanel))
+    addActions(box,action(mbText('查看變更'),changesPanel))
   }
 }
 $('panel').addEventListener('cancel',e=>{if(working)e.preventDefault()})
 $('panel').addEventListener('click',e=>{if(working&&e.target===$('panel'))e.stopImmediatePropagation()},true)
 $('panel').addEventListener('close',()=>{panelJob?.abort();panelJob=null})
 $('changes').onclick=$('fastChanges').onclick=changesPanel
+
+// Keep the current editor and undo history intact. No session restart, tree
+// fetch, or serialization of note bodies is needed to change the language.
+function switchLanguage(choice){
+  if(working||updating)return
+  if(frame?.contentDocument?.querySelector('dialog[open]')){
+    $('language').value=mbText.preference()
+    return block(mbText('等待目前的對話框關閉後再切換語言。'))
+  }
+  mbText.set(choice,true)
+  $('panel').close()
+  status()
+  if(!db){
+    if(disconnected)closeSession()
+    else refresh()
+    return
+  }
+  layoutTree();crumb()
+  if(sample)$('notice').replaceChildren(el('span','',mbText('離線範例 · 無法提交至 GitHub')),action(mbText('重新連線'),refresh))
+  if(editing){
+    $('edit').textContent=mbText('閱讀')
+    $('edit').title=mbText('切換到閱讀模式')
+    frame.title=mbText('圖文與 Markdown 編輯器')
+    frame.contentWindow.relabelEditor?.()
+    $('info').textContent=db.exact.get(active).text.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元')
+  }else{
+    const top=$('scroll').scrollTop
+    go(active,'',false,true).then(()=>{$('scroll').scrollTop=top})
+  }
+}

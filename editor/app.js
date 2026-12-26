@@ -15,10 +15,10 @@ function registerFile(name,blob){
 }
 function save(){
   if(cur().md!==undefined)host.update(cur().md)
-  if(pendingNotice){toast('已暫存至 assets/'+pendingNotice.split('/').at(-1));pendingNotice=''}
+  if(pendingNotice){toast(mbText('已暫存至 assets/')+pendingNotice.split('/').at(-1));pendingNotice=''}
 }
 function revealFile(name){host.reveal(name)}
-function stats(){$('count').textContent=P.textContent.replace(/\s/g,'').length+' 字'}
+function stats(){$('count').textContent=P.textContent.replace(/\s/g,'').length+mbText(' 字')}
 $('cancelDlg').onclick=()=>$('dlg').close()
 function toast(s){$('msg').textContent=s;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,3200)}
 function change(e){
@@ -46,14 +46,14 @@ function restore(){
 P.oninput=change;P.onclick=e=>{unpic();if(e.target.tagName==='IMG'){pic=e.target.closest('figure');if(!pic)return;pic.classList.add('on');let r=pic.getBoundingClientRect(),t=$('pictools');t.hidden=false;t.style.left=Math.max(0,r.left+(r.width-t.offsetWidth)/2)+'px';t.style.top=Math.max(4,r.top+8)+'px'}}
 $('scroll').onscroll=unpic
 function btn(parent,title,html,cb){let b=document.createElement('button');b.title=title;b.innerHTML=html;b.onmousedown=e=>e.preventDefault();b.onclick=cb;$(parent).append(b);return b}
-for(let a of [40,70,100])btn('pictools','圖片寬度',a+'%',()=>{pic.style.width=a+'%';change()})
-btn('pictools','查看圖片檔案',icon('folder'),()=>{const im=pic.querySelector('img');host.zoom(im.src,im.alt||im.dataset.file)})
-btn('pictools','移除圖片',icon('trash'),()=>{pic.remove();unpic();change()})
+for(let a of [40,70,100])btn('pictools',mbText('圖片寬度'),a+'%',()=>{pic.style.width=a+'%';change()})
+btn('pictools',mbText('查看圖片檔案'),icon('folder'),()=>{const im=pic.querySelector('img');host.zoom(im.src,im.alt||im.dataset.file)})
+btn('pictools',mbText('移除圖片'),icon('trash'),()=>{pic.remove();unpic();change()})
 function choose(){$('files').click()}
-for(let [k,n,h,v] of [['undo','復原'],['redo','重做'],[],['headingMenu'],['bold','粗體','<b>B</b>'],['italic','斜體','<em>I</em>'],['strikeThrough','刪除線','<s>S</s>'],[],['insertUnorderedList','項目符號',icon('list')],['insertOrderedList','編號',icon('ol')],['formatBlock','引用',icon('quote'),'blockquote'],[],['pic','插入圖片',icon('pic')+' 圖片'],['code','Markdown 編輯',icon('code')+'<span>Markdown</span>']]){
+for(let [k,n,h,v] of [['undo',mbText('復原')],['redo',mbText('重做')],[],['headingMenu'],['bold',mbText('粗體'),'<b>B</b>'],['italic',mbText('斜體'),'<em>I</em>'],['strikeThrough',mbText('刪除線'),'<s>S</s>'],[],['insertUnorderedList',mbText('項目符號'),icon('list')],['insertOrderedList',mbText('編號'),icon('ol')],['formatBlock',mbText('引用'),icon('quote'),'blockquote'],[],['pic',mbText('插入圖片'),icon('pic')+mbText(' 圖片')],['code',mbText('Markdown 編輯'),icon('code')+'<span>Markdown</span>']]){
 if(k==='headingMenu'){
-  $('bar').insertAdjacentHTML('beforeend','<select id="level" aria-label="段落與標題層級" title="段落與標題層級"><option value="p">內文</option>'+[1,2,3,4,5,6].map(i=>'<option value="h'+i+'">標題 '+i+'</option>').join('')+'</select>')
-  const a=btn('bar','收合全部標題','<svg viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg><span>收合全部</span>',null)
+  $('bar').insertAdjacentHTML('beforeend','<select id="level" aria-label="'+mbText('段落與標題層級')+'" title="'+mbText('段落與標題層級')+'"><option value="p">'+mbText('段落')+'</option>'+[1,2,3,4,5,6].map(i=>'<option value="h'+i+'">'+mbText('標題 ')+i+'</option>').join('')+'</select>')
+  const a=btn('bar',mbText('收合全部標題'),'<svg viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg><span>'+mbText('收合全部')+'</span>',null)
   a.id='allSections'
   continue
 }
@@ -63,17 +63,17 @@ $('paste').onclick=choose;$('files').onchange=async e=>{await insert([...e.targe
 async function insert(files){if(reading)return;files=files.filter(allowFile);if(source)return sourceImages(files);let i=id;restore()
   const block=directBlock(range.startContainer)
   if(block?.hasAttribute('data-collapsed'))toggleSection(block,false)
-  let r=range.cloneRange();for(let f of files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast('支援 PNG、JPEG、WebP、GIF');continue}
+  let r=range.cloneRange();for(let f of files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast(mbText('支援 PNG、JPEG、WebP、GIF'));continue}
 if(i!==id||!P.contains(r.startContainer))return;
 let parent=r.startContainer.parentElement?.closest('figure');if(parent){r.setStartAfter(parent);r.collapse(true)}
-let s=getSelection();s.removeAllRanges();s.addRange(r);let name=newImageName(cur().name,f.type,media);if(!registerFile(name,f))continue;let url=assetURL(name);document.execCommand('insertHTML',false,'<figure contenteditable="false"><img data-file="'+esc(name)+'" src="'+url+'"><figcaption contenteditable="true"></figcaption></figure><p><br></p>');let fig=[...P.querySelectorAll('img[data-file]')].find(el=>el.dataset.file===name)?.closest('figure');if(!fig){toast('插入失敗，請點內文再試');return}let next=fig.nextElementSibling;if(!next||next.tagName!=='P'){next=document.createElement('p');next.innerHTML='<br>';fig.after(next)}r=document.createRange();r.setStart(next,0);r.collapse(true);range=r;restore();next.scrollIntoView({block:'nearest'});change();revealFile(name);pendingNotice=name;save()}}
+let s=getSelection();s.removeAllRanges();s.addRange(r);let name=newImageName(cur().name,f.type,media);if(!registerFile(name,f))continue;let url=assetURL(name);document.execCommand('insertHTML',false,'<figure contenteditable="false"><img data-file="'+esc(name)+'" src="'+url+'"><figcaption contenteditable="true"></figcaption></figure><p><br></p>');let fig=[...P.querySelectorAll('img[data-file]')].find(el=>el.dataset.file===name)?.closest('figure');if(!fig){toast(mbText('插入失敗，請點內文再試'));return}let next=fig.nextElementSibling;if(!next||next.tagName!=='P'){next=document.createElement('p');next.innerHTML='<br>';fig.after(next)}r=document.createRange();r.setStart(next,0);r.collapse(true);range=r;restore();next.scrollIntoView({block:'nearest'});change();revealFile(name);pendingNotice=name;save()}}
 document.onpaste=e=>{if(reading)return;if(document.querySelector('dialog[open]')||e.target.closest('input,select'))return;let fs=[...e.clipboardData.files];if(fs.length){e.preventDefault();insert(fs)}else if(!source&&P.contains(e.target)){e.preventDefault();let t=e.clipboardData.getData('text/plain');if(!pasteCells(t))pasteText(t)}}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>e.preventDefault()
 for(let el of [P,$('src'),$('paste')]){el.ondragover=e=>{e.preventDefault();if(!drag)el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=e=>{e.preventDefault();el.classList.remove('over');if(!e.dataTransfer.files.length)return;if(el===P){let r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r&&P.contains(r.startContainer))range=r}insert([...e.dataTransfer.files])}}
 
 function allowFile(f){
   if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)||!f.size||f.size>6200000){
-    toast('請使用 6 MB 以下的 PNG、JPG、WebP 或 GIF 圖片');return false
+    toast(mbText('請使用 6 MB 以下的 PNG、JPG、WebP 或 GIF 圖片'));return false
   }
   return true
 }

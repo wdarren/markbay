@@ -43,17 +43,32 @@ function redirect(location,...cookies){
   for(const c of cookies)headers.append('Set-Cookie',c)
   return new Response(null,{status:303,headers})
 }
-function gate(reason='',status=200){
+function gate(req,reason='',status=200){
   const setup=status===503
-  const page=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Markbay · ${setup?'設定':'登入'}</title><link rel="icon" href="${BRAND}">
-<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f5;color:#232426;font:15px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px}main{background:white;border:1px solid #e5e5e4;border-radius:20px;width:min(398px,100%);padding:36px;box-shadow:0 8px 40px #1111}header{display:flex;align-items:center;gap:10px;font-size:26px;letter-spacing:-1px;font-weight:650}img{width:40px}small{font-size:12px;letter-spacing:.3px;color:#686868;margin-left:auto}h1{font-size:22px;line-height:1.5;margin:32px 0 8px}p{color:#646568;margin:0 0 24px}a{display:block;border-radius:9px;background:#242425;color:white;text-align:center;padding:11px;text-decoration:none;font-weight:600}a:hover{background:#414142}footer{font-size:12px;color:#767676;text-align:center;margin-top:17px}</style></head>
-<body><main><header><img alt="" src="${BRAND}">Markbay <small>v1.1</small></header>
-<h1>${setup?"完成部署設定":"開啟私人知識庫"}</h1>
-<p>${reason||"登入 GitHub，繼續編輯你的 Markdown 筆記。"}</p>
-${setup?"":'<a href="/auth/login">使用 GitHub 登入</a><footer>只允許站主登入 · 草稿僅保留在本分頁</footer>'}
+  const requested=new URL(req.url).searchParams.get('lang')
+  const override=['en','zh-TW'].includes(requested)?requested:null
+  const saved=req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-markbay-language=(en|zh-TW)(?:;|$)/)?.[1]
+  const lang=override||saved||(/^zh\b/i.test(req.headers.get('accept-language')||'')?'zh-TW':'en')
+  const en=lang==='en'
+  const title=setup?(en?'Finish setting up Markbay':'完成部署設定'):(en?'Open your vault':'開啟私人知識庫')
+  const message=setup
+    ?(en?'Set the origin, owner ID, GitHub App credentials and session secret in Cloudflare, then reload.':'請在 Cloudflare 設定站台網址、站主 ID、GitHub App 與工作階段密鑰，再重新載入。')
+    :reason==='denied'?(en?'Only the owner can sign in. Switch GitHub accounts.':'這個帳號不是站主，請切換 GitHub 帳號。')
+    :reason==='retry'?(en?'Authorization expired or was canceled. Sign in again.':'本次授權未完成或已逾時，請重新登入。')
+    :(en?'Sign in with GitHub to continue editing your Markdown notes.':'登入 GitHub，繼續編輯你的 Markdown 筆記。')
+  const headers={...baseHeaders,'Content-Language':lang,'Content-Type':'text/html; charset=utf-8'}
+  if(override)headers['Set-Cookie']='__Host-markbay-language='+override+'; Path=/; Secure; SameSite=Lax; Max-Age=31536000'
+  const toggle='/?lang='+(en?'zh-TW':'en')+(reason==='denied'||reason==='retry'?'&amp;auth='+reason:'')
+  const page=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Markbay · ${title}</title><link rel="icon" href="${BRAND}">
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f6f5;color:#232426;font:15px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px}main{background:white;border:1px solid #e5e5e4;border-radius:20px;width:min(398px,100%);padding:36px;box-shadow:0 8px 40px #1111}header{display:flex;align-items:center;gap:10px;font-size:26px;letter-spacing:-1px;font-weight:650}img{width:40px}small{font-size:12px;letter-spacing:.3px;color:#686868;margin-left:auto}h1{font-size:22px;line-height:1.5;margin:32px 0 8px}p{color:#646568;margin:0 0 24px}a{display:block;border-radius:9px;background:#242425;color:white;text-align:center;padding:11px;text-decoration:none;font-weight:600}a:hover{background:#414142}footer{font-size:12px;color:#767676;text-align:center;margin-top:17px}a.lang{background:transparent;color:#555;font-size:13px;margin:15px auto -16px;text-decoration:underline;width:fit-content}</style></head>
+<body><main><header><img alt="" src="${BRAND}">Markbay <small>v1.3.0</small></header>
+<h1>${title}</h1>
+<p>${message}</p>
+${setup?'':'<a href="/auth/login">'+(en?'Sign in with GitHub':'使用 GitHub 登入')+'</a><footer>'+(en?'Owner only · Drafts stay in this tab':'只允許站主登入 · 草稿僅保留在本分頁')+'</footer>'}
+<a class="lang" href="${toggle}" lang="${en?'zh-TW':'en'}">${en?'繁體中文':'English'}</a>
 </main></body></html>`
-  return new Response(page,{status,headers:{...baseHeaders,'Content-Type':'text/html; charset=utf-8',
+  return new Response(page,{status,headers:{...headers,
     'Content-Security-Policy':"default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}})
 }
 async function beginLogin(env){
@@ -71,7 +86,7 @@ async function finishLogin(req,env,url){
     const payload=new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,
       redirect_uri:env.APP_ORIGIN+callbackPath,code:q.get('code'),code_verifier:flow.verifier})
     const res=await fetch('https://github.com/login/oauth/access_token',{method:'POST',redirect:'manual',headers:{
-      'User-Agent':'Markbay/1.0','Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:payload})
+      'User-Agent':'Markbay/1.3.0','Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:payload})
     if(!res.ok)return redirect('/?auth=retry',drop)
     const auth=await res.json()
     if(typeof auth.access_token!=='string'||!auth.access_token)return redirect('/?auth=retry',drop)

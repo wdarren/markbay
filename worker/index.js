@@ -74,7 +74,7 @@ async function readRequest(req,limit){
 }
 async function handle(req,env){
   const url=new URL(req.url),path=url.pathname,method=req.method
-  if(!configured(env))return gate('請在 Cloudflare 設定站台網址、站主 ID、GitHub App 與工作階段密鑰，再重新載入。',503)
+  if(!configured(env))return gate(req,'',503)
   if(url.origin!==env.APP_ORIGIN)return fail('origin',403)
   if(path==='/auth/login'&&method==='GET')return beginLogin(env)
   if(path===callbackPath&&method==='GET')return finishLogin(req,env,url)
@@ -89,7 +89,7 @@ async function handle(req,env){
   if(!session?.token||!session.sid||session.id!==env.GITHUB_OWNER_ID){
     if(method==='GET'&&(path==='/'||path==='/index.html')){
       const auth=url.searchParams.get('auth')
-      return gate(auth==='denied'?'這個帳號不是站主，請切換 GitHub 帳號。':auth==='retry'?'本次授權未完成或已逾時，請重新登入。':'')
+      return gate(req,auth)
     }
     return fail('reauthentication_required',401)
   }
