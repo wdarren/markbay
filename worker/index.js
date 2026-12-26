@@ -2,6 +2,7 @@ const hex=s=>typeof s==='string'&&/^[0-9a-f]{40}$/.test(s)
 const isText=p=>/\.md$/i.test(p)
 const isImage=p=>/\.(?:png|jpe?g|gif|webp)$/i.test(p)
 const isDocument=p=>/\.(?:pdf|xlsx?|docx?|pptx?)$/i.test(p)
+const indexPath=p=>p==='.markbay/index.json'||p==='.markbay/search-index.json'
 const pathOK=p=>typeof p==='string'&&p.length>0&&p.length<1800&&!/[\\\u0000-\u001f\u007f]|%(?:00|25|2e|2f|5c)/i.test(p)&&p.split('/').every(x=>x&&x[0]!=='.'&&!x.startsWith(' ')&&!x.endsWith(' '))
 const baseHeaders={'Cache-Control':'private, no-store, max-age=0','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()'}
 function reply(data,status=200){return Response.json(data,{status,headers:baseHeaders})}
@@ -22,8 +23,12 @@ async function list(session,env,query){
   const head=await branchHead(session,repo,branch)
   const obj=await snapshotTree(session,repo,head)
   const mode=meta.canWrite&&!head.protected?'write':'read'
-  const files=[]
+  const files=[],indexes=[]
   for(const f of obj.tree){
+    if(f.type==='blob'&&f.mode==='100644'&&indexPath(f.path)&&hex(f.sha)){
+      indexes.push({path:f.path,sha:f.sha,size:f.size})
+      continue
+    }
     if(f.type==='blob'&&keepPath(f.path)&&hex(f.sha)){
       files.push({path:f.path.slice(0,-9),sha:f.sha,size:0,kind:'dir'})
       continue
@@ -34,10 +39,10 @@ async function list(session,env,query){
   }
   const selection={repo,branch,mode,sha:head.sha,repoId:String(meta.id),visibility:meta.visibility}
   const ticket=await signScope(env,session.sid,selection)
-  return reply({ok:true,...selection,files,ticket,canWrite:mode==='write',protected:head.protected})
+  return reply({ok:true,...selection,files,indexes,ticket,canWrite:mode==='write',protected:head.protected})
 }
 async function file(session,q,scope){
-  if(!pathOK(q.path)||!hex(q.sha)||(!isText(q.path)&&!isImage(q.path)))return fail('invalid_path')
+  if(!hex(q.sha)||!indexPath(q.path)&&(!pathOK(q.path)||!isText(q.path)&&!isImage(q.path)))return fail('invalid_path')
   const image=isImage(q.path)
   const encoded=await getContent(session,scope,q.path,q.sha,image)
   if(!image)return reply({ok:true,text:encoded})
@@ -93,7 +98,7 @@ async function handle(req,env){
   if(!sameOrigin(req,url))return fail('origin',403)
   if(!/^\/api\/vault\/(repos|branches|tree|file|commit)$/.test(path)||url.search)return fail('not_found',404)
   const op=path.split('/').pop()
-  const q=await readRequest(req,op==='commit'?10000000:8192)
+  const q=await readRequest(req,op==='commit'?20000000:8192)
   if(!q||typeof q!=='object'||Array.isArray(q))return fail('schema')
   const keys=keysOf(q)
   if(op==='repos'&&keys==='offset')return repositories(session,q.offset)

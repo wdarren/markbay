@@ -184,6 +184,7 @@ function layoutTree(){
   $('foldTree').hidden=!!q
   $('root').classList.toggle('selected',active==='')
   if(!db)return
+  if(knowledgeTree(q))return
   function row(f,d){
     const dir=f.kind==='dir',expanded=openDirs.has(f.path)
     const b=button('',()=>{
@@ -528,6 +529,7 @@ function options(){
   box.append(intro,button("切換儲存庫與分支",openPicker,"branch","option"))
   const repo=link('在 GitHub 開啟儲存庫',rootURL(),'option');repo.prepend(icon('external'))
   if(!sample&&current.repo)box.append(repo)
+  if(work)box.append(button('索引與連結設定',indexPanel,'links','option'))
   box.append(button('檢視變更',changesPanel,'diff','option'))
   box.append(button('結束工作階段',()=>requestClose(false),'shield','option'))
   box.append(button('登出 Markbay',()=>requestClose(true),'exit','option'))
@@ -553,9 +555,9 @@ for(const d of [$('panel'),$('view')])d.addEventListener('click',e=>{if(e.target
 $('refresh').onclick=refresh
 $('home').onclick=$('root').onclick=()=>go()
 $('back').onclick=()=>{const last=stack.pop();if(last)go(last.path,last.head,false)}
-$('query').oninput=layoutTree
+$('query').oninput=()=>{facet='files';layoutTree()}
 $('query').onkeydown=e=>{
-  if(e.key==='Enter'&&!e.isComposing&&$('query').value)$('tree').querySelector('button')?.click()
+  if(e.key==='Enter'&&!e.isComposing&&$('query').value)$('tree').querySelector('.result')?.click()
   if(e.key==='Escape'){$('query').value='';layoutTree()}
 }
 $('foldTree').onclick=()=>{openDirs.clear();layoutTree()}

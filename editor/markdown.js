@@ -34,7 +34,10 @@ function renderMD(body){
     const attrs=Object.fromEntries([...x.attributes].map(a=>[a.name,a.value]))
     for(const k of Object.keys(attrs))x.removeAttribute(k)
     if(tag==='input'){
-      x.replaceWith('checked' in attrs?'[x] ':'[ ] ')
+      if(attrs.type!=='checkbox'||!x.closest('li')){x.remove();continue}
+      x.type='checkbox';x.checked='checked' in attrs;x.contentEditable='false'
+      x.setAttribute('aria-label','完成任務')
+      if(x.nextSibling?.nodeType===3)x.nextSibling.data=x.nextSibling.data.replace(/^ /,'')
     }else if(tag==='a'){
       const href=attrs.href||''
       if(/^(https?:\/\/|mailto:)/i.test(href)){
@@ -129,11 +132,12 @@ function visualBlocks(root){
       case 'I':case 'EM':return '*'+a+'*'
       case 'DEL':case 'STRIKE':case 'S':return '~~'+a+'~~'
       case 'A':{const href=x.dataset.local||x.getAttribute('href');return href?'['+a+']('+href+')':a}
-      case 'BLOCKQUOTE':return '> '+a.trim().replaceAll('\n','\n> ')+'\n\n'
+      case 'BLOCKQUOTE':return '> '+[...x.childNodes].map(child=>out(child).replace(/\n+$/,'')).join('\n').trim().replaceAll('\n','\n> ')+'\n\n'
+      case 'INPUT':return x.checked?'[x] ':'[ ] '
       case 'LI':{
         const parent=x.parentElement
         const lead=parent.tagName==='OL'?(parent.start+[...parent.children].indexOf(x))+'. ':'- '
-        return lead+a.trim().replaceAll('\n','\n  ')+'\n'
+        return lead+a.trim().replaceAll('\n','\n'+' '.repeat(lead.length))+'\n'
       }
       case 'OL':case 'UL':return (x.parentElement?.tagName==='LI'?'\n':'')+a+'\n'
       case 'P':case 'DIV':return a.replace(/\n$/,'')+'\n\n'

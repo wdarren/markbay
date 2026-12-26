@@ -14,3 +14,13 @@ main footer{display:none}
 #bar #code{flex:none}
 #bar #level{flex-shrink:0}
 @media(max-width:670px){#bar{justify-content:flex-start}#scroll article{padding-top:15px}#bar #properties{order:9}}
+
+#suggestions{position:fixed;z-index:12;max-height:min(34dvh,255px);width:min(350px,calc(100vw - 20px));overflow:auto;padding:5px;border:1px solid #ddd;border-radius:10px;box-shadow:0 8px 24px #1112;background:white;overscroll-behavior:contain}
+#suggestions button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal;line-height:1.4;padding:8px 10px}
+#suggestions button[aria-selected=true]{background:#ededed}
+#suggestions small{display:block;color:#686868}
+#paper input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 .45em 0 0;cursor:pointer;accent-color:#333}
+#paper li:has(>input[type=checkbox]){list-style:none}
+#paper li:has(>input:checked){color:#707070}
+#paper li li{color:#333}
+@media(pointer:coarse){#paper input[type=checkbox]{width:21px;height:21px}#suggestions button{min-height:48px}#src{font-size:16px}}

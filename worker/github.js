@@ -1,7 +1,7 @@
 // Only server code builds GitHub API paths. Never send credentials on redirects.
 async function github(token,path,method='GET',payload){
   const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+token,
-    'User-Agent':'Markbay/1.0','X-GitHub-Api-Version':'2026-03-10'}
+    'User-Agent':'Markbay/1.1','X-GitHub-Api-Version':'2026-03-10'}
   if(payload)headers['Content-Type']='application/json'
   const res=await fetch('https://api.github.com/'+path,{
     method,headers,redirect:'manual',body:payload?JSON.stringify(payload):undefined
@@ -91,7 +91,7 @@ async function getContent(session,scope,path,sha,image){
   const route='contents/'+path.split('/').map(encodeURIComponent).join('/')+'?ref='+scope.sha
   let obj=await repoCall(session,scope.repo,route)
   if(obj.type!=='file'||obj.sha!==sha||obj.path!==path)throw fail('revision_changed',409)
-  if(!Number.isSafeInteger(obj.size)||obj.size>(image?13000000:2500000))throw fail('unavailable',422)
+  if(!Number.isSafeInteger(obj.size)||obj.size>(image?13000000:indexPath(path)?9000000:2500000))throw fail('unavailable',422)
   if(obj.encoding==='none')obj=await repoCall(session,scope.repo,'git/blobs/'+sha)
   if(obj.sha!==sha||obj.encoding!=='base64'||typeof obj.content!=='string')throw fail('unavailable',422)
   const content=obj.content.replace(/\s/g,'')

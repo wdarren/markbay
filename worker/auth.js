@@ -48,7 +48,7 @@ function gate(reason='',status=200){
   const page=`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Markbay · ${setup?'設定':'登入'}</title><link rel="icon" href="${BRAND}">
 <style>*{box-sizing:border-box}body{margin:0;background:#f6f6f5;color:#232426;font:15px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px}main{background:white;border:1px solid #e5e5e4;border-radius:20px;width:min(398px,100%);padding:36px;box-shadow:0 8px 40px #1111}header{display:flex;align-items:center;gap:10px;font-size:26px;letter-spacing:-1px;font-weight:650}img{width:40px}small{font-size:12px;letter-spacing:.3px;color:#686868;margin-left:auto}h1{font-size:22px;line-height:1.5;margin:32px 0 8px}p{color:#646568;margin:0 0 24px}a{display:block;border-radius:9px;background:#242425;color:white;text-align:center;padding:11px;text-decoration:none;font-weight:600}a:hover{background:#414142}footer{font-size:12px;color:#767676;text-align:center;margin-top:17px}</style></head>
-<body><main><header><img alt="" src="${BRAND}">Markbay <small>v1.0</small></header>
+<body><main><header><img alt="" src="${BRAND}">Markbay <small>v1.1</small></header>
 <h1>${setup?"完成部署設定":"開啟私人知識庫"}</h1>
 <p>${reason||"登入 GitHub，繼續編輯你的 Markdown 筆記。"}</p>
 ${setup?"":'<a href="/auth/login">使用 GitHub 登入</a><footer>只允許站主登入 · 草稿僅保留在本分頁</footer>'}

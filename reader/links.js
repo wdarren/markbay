@@ -35,7 +35,7 @@ const VaultLinks=(()=>{
     const rel=decode(file).replace(/\\/g,'/').trim()
     if(/^\s*\/\//.test(rel)||rel.includes('\0'))return null
     const parent=dirname(current),local=parent?parent.split('/'):[]
-    const roots=rel.startsWith('/')?[[]]:wiki&&rel.includes('/')&&!rel.startsWith('.')?[[],local]:[local,[]]
+    const roots=rel.startsWith('/')?[[]]:wiki&&rel.includes('/')&&!rel.startsWith('.')?[[],local]:wiki?[local,[]]:[local]
     const names=/\.md$/i.test(rel)?[rel]:wiki?[rel+'.md',rel]:[rel,rel+'.md']
     for(const name of names){
       for(const root of roots){

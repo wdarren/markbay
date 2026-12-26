@@ -51,16 +51,10 @@ function linkDialog(){
   ask('插入筆記連結','<input id="val" placeholder="搜尋筆記" aria-label="搜尋連結目標"><select id="noteChoice" aria-label="連結目標" size="6" required></select><input id="alias" aria-label="顯示文字" placeholder="顯示文字（選填）">',()=>{
     const target=at($('noteChoice').value)
     if(!target)return false
-    const name=nodes.filter(n=>n.html!==undefined&&normalize(n.name)===normalize(target.name)).length>1?path(target.id).join('/'):target.name
-    let label=$('alias').value.trim().replace(/[\[\]|]/g,'')
-    const raw='[['+name+(label?'|'+label:'')+']]'
+    const label=$('alias').value.trim()||target.name
     $('dlg').close()
-    if(source){bodyCursor();replaceSource(raw)}
-    else{
-      range=keep;restore()
-      document.execCommand('insertText',false,raw)
-      decorate(P,true);change()
-    }
+    if(source)bodyCursor()
+    insertNoteLink(target,label,keep)
   })
   const filter=()=>{
     const list=$('noteChoice')
