@@ -29,15 +29,16 @@ window.Sources=(()=>{
       else job.postMessage({url,kind})
     })
   }
+  // Keep playback and page positions through dock changes, only in this workspace.
+  const positions=new Map()
   function progress(id,value){
-    // No note names, signed URLs, credentials or text in browser storage.
-    let hash=2166136261
-    for(const c of JSON.stringify([current.repo,current.branch,id]))hash=Math.imul(hash^c.charCodeAt(0),16777619)
-    const key='markbay:position:'+hash
-    try{
-      if(value===undefined)return Number(localStorage.getItem(key))||0
-      localStorage.setItem(key,String(value))
-    }catch{return 0}
+    if(value===undefined)return positions.get(id)||0
+    positions.set(id,value)
+  }
+  function reset(){
+    close()
+    positions.clear()
+    notePath=''
   }
   function insert(md,block=false,blob){
     if(!enabled()||!canEdit())return false
@@ -252,5 +253,5 @@ window.Sources=(()=>{
   new ResizeObserver(layout).observe(desk)
   bottom.hidden=true;desk.after(bottom)
   translate()
-  return {note,leave,openPDF,link,schedule,translate,download,close}
+  return {note,leave,openPDF,link,schedule,translate,download,close,reset}
 })()

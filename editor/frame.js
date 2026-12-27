@@ -39,7 +39,6 @@ P.addEventListener('click',e=>{
   const a=e.target.closest('[data-wiki],[data-local]')
   if(a){e.preventDefault();host.jump(a.dataset.wiki?.split('|')[0]||a.dataset.local,!!a.dataset.wiki)}
 })
-for(const event of ['keydown','wheel','touchstart','pointerdown','input'])document.addEventListener(event,host.touch,{passive:true})
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();host.changes()

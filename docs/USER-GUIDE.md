@@ -1,10 +1,10 @@
-# Markbay v1.7.2 user guide
+# Markbay v1.7.3 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
 This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
 
-[First note](#your-first-note) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
+[First note](#your-first-note) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Leaving](#leaving-the-workspace) · [Recovery](#recovering-your-work)
 
 ![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
 
@@ -123,6 +123,24 @@ The exclusive-file rule applies to supported files in the single note's adjacent
 - `.markbay/index.json` includes paths, SHAs, headings, tags, properties and references. `.markbay/search-index.json` contains readable search terms. Both share the branch's visibility and Git history. Check this before committing to a public repository.
 - Rebuild a damaged index from **Index**. If indexing fails, deselect the index option to commit just your work. Markbay checks candidate notes against the source for full-text searches.
 
+## Leaving the workspace
+
+Markbay no longer clears a workspace after an idle period. You can watch a long lesson before writing your first note or switch tabs while reading. A **●** in the tab title indicates uncommitted changes, an active submission or a commit awaiting verification.
+
+**Before closing**, open **⋯ → End session** to clear this workspace or **⋯ → Sign out of Markbay** to also end your sign-in. When changes are pending, check the counts for notes, images, folders and other attachments. New pictures excluded from the commit are left out of the counts.
+
+| Choice | What happens |
+| --- | --- |
+| **Keep editing** or Esc | Return to the current draft without sending anything. |
+| **Commit and leave** or **Commit and sign out** | Review the diff, enter a commit message, choose **Commit and push**, then **Confirm commit and push**. Markbay leaves only after verifying the new commit on the selected GitHub branch. |
+| **Discard and leave** or **Discard and sign out** | Confirm a second time to clear the changes in this tab. You cannot undo this. This does not cancel requests already sent to GitHub. |
+
+If a commit fails or you cancel, the tab stays open with your drafts. If the result is uncertain, use **Check last commit** before retrying. Checking later or submitting again does not automatically sign you out. Read-only workspaces, unresolved conflicts and the offline sample offer **Review changes** instead of a commit action.
+
+**Closing the browser tab, navigating away or reloading** can show the browser's own warning. Cancel it and return to Markbay to commit. A crash or a browser discarding a background tab can skip the warning entirely. Commit important changes as you work.
+
+**What stays on the device** · Markbay keeps drafts, staged files, video positions and PDF page numbers in tab memory only. It does not save them to IndexedDB, localStorage or sessionStorage. Ending the session clears these positions. Earlier versions' stored positions are ignored. Sign-in cookies and interface preferences are separate. Login can still expire after about eight hours. On shared devices, sign out of Markbay, close its other tabs and sign out of GitHub separately.
+
 ## Recovering your work
 
 | Situation | Action |
@@ -133,8 +151,6 @@ The exclusive-file rule applies to supported files in the single note's adjacent
 | Another client pushed changes | Refresh inside Markbay. Preserve conflicting text as a separate note before discarding edits. Recheck the diff. |
 | Network failure during a push | Inspect the target branch's latest GitHub commit and choose **Check last commit** before trying again. |
 | A mistake was already committed | Follow [Restore a note](DEPLOY.md#maintenance-and-rollback). Rolling back the Worker leaves your Git history alone. |
-
-With no drafts, 15 minutes of inactivity clears the workspace. On a shared device, finish the push, select **⋯ → Sign out of Markbay**, close other tabs and sign out of GitHub separately.
 
 ## Paste from the web and use Sources
 

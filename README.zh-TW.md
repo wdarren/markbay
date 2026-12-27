@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.2" src="https://img.shields.io/badge/version-1.7.2-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.3" src="https://img.shields.io/badge/version-1.7.3-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.7.2 更新**　提交時可查看正在讀取的檔案與已上傳數量。讀取卡住時會自動改用另一種方式。送出最終提交前可取消並保留草稿。[提交進度與取消操作](docs/USER-GUIDE.zh-TW.md#提交進度與取消操作)
+**v1.7.3 更新**　長時間看影片、閱讀或切換分頁，Markbay 都不會因閒置清空工作區。分頁標題的 ● 提醒你還有待處理的變更。結束工作階段時，可以先[核對變更並提交](docs/USER-GUIDE.zh-TW.md#離開工作區)。
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 
@@ -81,7 +81,8 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 - **儲存庫**　只列出站主個人擁有、已授權的儲存庫。GitHub App 的 Contents 權限、使用者推送權限及分支保護共同決定是否可編輯。受保護的分支一律唯讀。
 - **資料流向**　瀏覽器透過自架的 Worker 讀取 GitHub 檔案與提交變更。Worker 會處理權杖及傳送的內容，登入資訊保存在加密的 HttpOnly Cookie。無需另建筆記資料庫。
 - **索引**　依分支比對檔案路徑與 Git blob SHA。首次開啟會在分頁建立索引。確認提交時可一起寫入 `.markbay/`，也能在「索引」單獨提交。請依筆記內容的敏感程度設定整個庫的存取權限。
-- **離開工作區**　切換庫或分支前若有草稿，會先提醒。沒有草稿時，閒置 15 分鐘會清除工作區。共用裝置用完請按「登出 Markbay」並關閉其他分頁。
+- **分頁記憶體**　草稿、待提交附件、YouTube 播放秒數與 PDF 頁碼都只留在目前工作區的記憶體。關閉或重新載入分頁會失去未提交的內容。Markbay 不會在本機自動存檔或定時推送。
+- **離開工作區**　切換庫或分支前若有草稿，會先提醒。按「⋯ → 結束工作階段」可清空工作區。共用裝置請選「登出 Markbay」，並關閉所有 Markbay 分頁。登入授權期限維持不變。
 
 ## 目前範圍
 

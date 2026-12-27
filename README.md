@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.2" src="https://img.shields.io/badge/version-1.7.2-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.3" src="https://img.shields.io/badge/version-1.7.3-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.7.2** · See which attachment is being read and how many have uploaded. If a read stalls, Markbay tries a second method. You can cancel before the final commit and keep your drafts. [Commit progress and cancellation](docs/USER-GUIDE.md#commit-progress-and-cancellation)
+**New in v1.7.3** · Watch a long video or step away without losing your workspace to an idle timer. A dot in the tab title flags pending work. When you end a session, you can [review and commit before leaving](docs/USER-GUIDE.md#leaving-the-workspace).
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 
@@ -76,7 +76,8 @@ Filenames use the note name and Taipei time, with a suffix for collisions. Open 
 - **Repositories** · The picker shows authorized repositories owned by that account. App permissions, push access and branch rules determine write access. Protected branches open read-only.
 - **Data flow** · Your Worker handles GitHub tokens and passes file contents between your browser and GitHub. An encrypted HttpOnly cookie holds the session. No separate notes database is needed.
 - **Indexes** · Markbay checks paths and blob SHAs per branch. You can include the indexes in a commit or push them separately. Readers of the repository can read metadata and search terms in `.markbay/`.
-- **Leaving** · Switching repositories or branches warns about drafts. With no drafts the workspace clears after 15 idle minutes. Sign out of Markbay and close other tabs on shared devices.
+- **Tab memory** · Drafts, staged attachments, YouTube playback positions and PDF page numbers stay in memory for the current workspace. Reloading or closing the tab loses uncommitted work. Markbay does not autosave it to disk or push it on a timer.
+- **Leaving** · A repository or branch switch warns about drafts. Use **⋯ → End session** to clear the workspace. On shared devices, choose **Sign out of Markbay** and close all Markbay tabs. The sign-in lifetime is unchanged.
 
 ## Limits
 
