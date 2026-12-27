@@ -26,6 +26,7 @@ function startIndex(data){
     if(job!==indexSession)return
     indexLabel()
     if(job.running)return
+    if(work.checkImages()){layoutTree();status()}
     if($('panel').open&&!working){
       if($('panelTitle').textContent===mbText('雙向連結')&&!panelJob)linksPanel()
       if($('panelTitle').textContent===mbText('索引與連結設定'))indexPanel()
@@ -60,7 +61,7 @@ function indexPanel(){
   if(!indexSession||working)return
   const s=indexSession,g=s.graph(),box=modal(mbText('索引與連結設定'))
   const meter=el('strong','',progressText());meter.id='progressMeter'
-  box.append(meter,hint(mbText('{0} 篇筆記 · {1} 個附件 · {2} 個連結',work.notes.length,work.visible.filter(f=>['image','file'].includes(f.kind)).length,g.count)))
+  box.append(meter,hint(mbText('{0} 篇筆記 · {1} 個附件 · {2} 個連結',work.notes.length,work.visible.filter(f=>!f.unused&&['image','file'].includes(f.kind)).length,g.count)))
   box.append(hint(mbText('GitHub 索引更新時間　{0}　這次讀取 {1} 篇',s.baseline?new Date(s.baseline.updated).toLocaleString(mbText.locale()):mbText('尚未儲存'),s.count)))
   if(s.warning)box.append(hint(s.warning))
   for(const f of s.errors)box.append(hint(mbText('無法讀取　')+f.path))

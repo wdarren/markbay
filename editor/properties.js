@@ -3,10 +3,6 @@ const references=new WeakMap()
 const wikiPattern=/\[\[([^\]\n[]+?)\]\]/g
 icons.link='M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5'
 function decorate(root,live=false){
-  if(live){
-    // Browser and IME edits may leave adjacent text nodes inside a caption.
-    for(const c of root.querySelectorAll('figcaption'))if(c.textContent.includes('[['))c.normalize()
-  }
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT)
   const pieces=[]
   while(walker.nextNode()){

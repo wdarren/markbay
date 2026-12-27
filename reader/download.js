@@ -3,7 +3,7 @@ self.onmessage=async({data:{url,kind}})=>{
   try{
     const u=new URL(url)
     if(u.protocol!=='https:'||u.username||u.password||u.origin===location.origin)throw Error()
-    const max=kind==='pdf'?26000000:6200000
+    const max=kind==='pdf'?26000000:10000000
     const response=await fetch(u,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})
     if(!response.ok||!response.body||Number(response.headers.get('Content-Length'))>max)throw Error()
     const reader=response.body.getReader(),parts=[]

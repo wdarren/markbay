@@ -101,20 +101,21 @@ async function handle(req,env){
   if(!path.startsWith('/api/'))return method==='GET'?staticPage(path):fail('method',405)
   if(method!=='POST')return fail('method',405)
   if(!sameOrigin(req,url))return fail('origin',403)
-  if(!/^\/api\/vault\/(repos|branches|tree|file|commit)$/.test(path)||url.search)return fail('not_found',404)
+  if(!/^\/api\/vault\/(repos|branches|tree|file|attachments|commit)$/.test(path)||url.search)return fail('not_found',404)
   const op=path.split('/').pop()
-  const q=await readRequest(req,op==='commit'?20000000:8192)
+  const q=await readRequest(req,op==='commit'?20000000:op==='attachments'?13500000:8192)
   if(!q||typeof q!=='object'||Array.isArray(q))return fail('schema')
   const keys=keysOf(q)
   if(op==='repos'&&keys==='offset')return repositories(session,q.offset)
   if(op==='branches'&&keys==='page,repo')return branches(session,q)
   if(op==='tree'&&(keys===''||keys==='branch,repo'))return list(session,env,q)
-  if(op==='file'||op==='commit'){
+  if(op==='file'||op==='commit'||op==='attachments'){
     const scope=await checkScope(env,session.sid,q.ticket)
     if(!scope)return fail('expired',403)
     if(op==='file'&&keys==='path,sha,ticket')return file(session,q,scope)
-    if(op==='commit'&&scope.mode!=='write')return fail('read_only',403)
-    if(op==='commit'&&keys==='base,changes,confirm,message,ticket')return submit(session,q,scope)
+    if(op!=='file'&&scope.mode!=='write')return fail('read_only',403)
+    if(op==='attachments'&&keys==='base,confirm,items,ticket')return uploadAttachments(session,q,scope,env)
+    if(op==='commit'&&keys==='base,changes,confirm,message,ticket')return submit(session,q,scope,env)
   }
   return fail('schema')
 }

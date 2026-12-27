@@ -31,14 +31,18 @@ const PptxNotes=(()=>{
   async function convert(deck,slides,options,txt,signal,report){
     const blocks=[]
     const expected=slides.reduce((n,s)=>n+(options.images?s.pictures.length:0)+Number(!!options.shot),0)
-    if(expected>35)throw Error('capacity')
+    if(expected>FolioModel.limits.count)throw Error('count')
     let bytes=0,count=0,length=0
     function add(item){
       if(!item)return
       if(typeof item==='string'){
         length+=item.length
         if(length>1200000)throw Error('length')
-      }else if(item.size>6200000||++count>35||(bytes+=item.size)>7400000)throw Error('capacity')
+      }else{
+        const error=FolioModel.capacity(bytes,count,item)
+        if(error)throw Error(error)
+        bytes+=item.size;count++
+      }
       blocks.push(item)
     }
     for(const [i,s] of slides.entries()){
@@ -54,8 +58,8 @@ const PptxNotes=(()=>{
       if(options.images)for(const blob of s.pictures)add(blob)
       if(options.shot){
         const canvas=await PptxCanvas.paint(deck,s,1800,signal)
-        add(await PptxCanvas.capture(canvas))
-        canvas.width=0
+        try{add(await Attachments.prepare(await PptxCanvas.capture(canvas)))}
+        finally{canvas.width=0}
       }
       if(options.notes&&s.notes.length)add('**'+txt('講者備忘稿','Speaker notes')+'**\n\n'+lines(s.notes,options.nest))
       if(options.cite&&blocks.length>before)add(cite(deck,s))
@@ -72,7 +76,9 @@ const PptxNotes=(()=>{
       reserved.add(VaultLinks.key(VaultLinks.basename(f.path)))
     const md=blocks.map(item=>{
       if(typeof item==='string')return item
-      if(!item.size||item.size>6200000||++count>35||(bytes+=item.size)>7400000)throw Error('capacity')
+      const error=FolioModel.capacity(bytes,count,item)
+      if(error)throw Error(error)
+      bytes+=item.size;count++
       const name=newImageName(VaultLinks.basename(path),item.type,occupied)
       const dest=FolioModel.join(dir,name)
       if(!FolioModel.safe(dest)||work.taken(dest))throw Error('path')

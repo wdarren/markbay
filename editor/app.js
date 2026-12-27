@@ -9,8 +9,11 @@ const at=i=>nodes.find(n=>n.id===i),cur=()=>at(id),path=p=>p?p.replace(/\.md$/i,
 const media=new Map(host.names.map(n=>[n,null]))
 const page=document.body
 function assetURL(name){return media.get(name)?.url}
+function imageName(type){
+  return newImageName(cur().name,type,{has:name=>media.has(name)||host.imageTaken(name)})
+}
 function registerFile(name,blob){
-  try{const url=host.addImage(name,blob);media.set(name,{url,blob});return true}
+  try{const url=host.addImage(name,blob);if(!url)return false;media.set(name,{url,blob});return true}
   catch(e){toast(e.message);return false}
 }
 function save(){
@@ -40,15 +43,14 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menu'))$('men
 document.onkeydown=e=>{if(e.key==='Escape'){$('menu').hidden=true;unpic()}}
 document.onselectionchange=()=>{let s=getSelection();if(s.rangeCount&&P.contains(s.anchorNode)&&P.contains(s.focusNode))range=s.getRangeAt(0).cloneRange()}
 function restore(){
-  const start=range?.startContainer
-  const cap=(start?.nodeType===1?start:start?.parentElement)?.closest('figcaption')
-  if(cap&&P.contains(cap))cap.focus();else P.focus();if(!range||!P.contains(range.startContainer)){range=document.createRange();range.selectNodeContents(P);range.collapse(false)}let s=getSelection();s.removeAllRanges();s.addRange(range)}
+  P.focus({preventScroll:true})
+  if(!range||!P.contains(range.startContainer)){range=document.createRange();range.selectNodeContents(P);range.collapse(false)}let s=getSelection();s.removeAllRanges();s.addRange(range)}
 P.oninput=change;P.onclick=e=>{unpic();if(e.target.tagName==='IMG'){pic=e.target.closest('figure');if(!pic)return;pic.classList.add('on');let r=pic.getBoundingClientRect(),t=$('pictools');t.hidden=false;t.style.left=Math.max(0,r.left+(r.width-t.offsetWidth)/2)+'px';t.style.top=Math.max(4,r.top+8)+'px'}}
 $('scroll').onscroll=unpic
 function btn(parent,title,html,cb){let b=document.createElement('button');b.title=title;b.innerHTML=html;b.onmousedown=e=>e.preventDefault();b.onclick=cb;$(parent).append(b);return b}
 for(let a of [40,70,100])btn('pictools',mbText('圖片寬度'),a+'%',()=>{pic.style.width=a+'%';change()})
 btn('pictools',mbText('查看圖片檔案'),icon('folder'),()=>{const im=pic.querySelector('img');host.zoom(im.src,im.alt||im.dataset.file)})
-btn('pictools',mbText('移除圖片'),icon('trash'),()=>{pic.remove();unpic();change()})
+btn('pictools',mbText('移除圖片'),icon('trash'),()=>ImageActions.remove(pic))
 function choose(){$('files').click()}
 for(let [k,n,h,v] of [['undo',mbText('復原')],['redo',mbText('重做')],[],['headingMenu'],['bold',mbText('粗體'),'<b>B</b>'],['italic',mbText('斜體'),'<em>I</em>'],['strikeThrough',mbText('刪除線'),'<s>S</s>'],[],['insertUnorderedList',mbText('項目符號'),icon('list')],['insertOrderedList',mbText('編號'),icon('ol')],['formatBlock',mbText('引用'),icon('quote'),'blockquote'],[],['pic',mbText('插入圖片'),icon('pic')+mbText(' 圖片')],['code',mbText('Markdown 編輯'),icon('code')+'<span>Markdown</span>']]){
 if(k==='headingMenu'){
@@ -58,22 +60,70 @@ if(k==='headingMenu'){
   continue
 }
 if(!k){$('bar').insertAdjacentHTML('beforeend','<span class="sep"></span>');continue}
-let b=btn('bar',n,h||icon(k),()=>{if(k==='code')return mode(!source);if(k==='pic')return choose();if(source)return sourceFormat(k);restore();document.execCommand(k,false,v);change()});b.dataset.action=k;if(k==='code'){b.id='code';b.setAttribute('aria-label','Markdown')}}
+let b=btn('bar',n,h||icon(k),()=>{if(k==='code')return mode(!source);if(k==='pic')return choose();if(source)return sourceFormat(k);if((k==="undo"||k==="redo")&&ImageActions.history(k))return;restore();document.execCommand(k,false,v);change()});b.dataset.action=k;if(k==='code'){b.id='code';b.setAttribute('aria-label','Markdown')}}
 $('paste').onclick=choose;$('files').onchange=async e=>{await insert([...e.target.files]);e.target.value=''}
-async function insert(files){if(reading)return;files=files.filter(allowFile);if(source)return sourceImages(files);let i=id;restore()
+async function insert(files){
+  if(reading||!host.active())return
+  const original=source,before=cur().md,prepared=[]
+  for(const item of files){
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(item.type)){toast(mbText('支援 PNG、JPEG、WebP、GIF'));continue}
+    const blob=await host.prepareImage(item)
+    if(!allowFile(blob))return
+    prepared.push(blob)
+    const over=host.attachmentError(prepared)
+    if(over)return toast(over)
+  }
+  if(!host.active()||before!==cur().md||source!==original)return toast(mbText('筆記已變更，請重新插入圖片。'))
+  if(source)return sourceImages(prepared)
+  restore()
   const block=directBlock(range.startContainer)
   if(block?.hasAttribute('data-collapsed'))toggleSection(block,false)
-  let r=range.cloneRange();for(let f of files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast(mbText('支援 PNG、JPEG、WebP、GIF'));continue}
-if(i!==id||!P.contains(r.startContainer))return;
-let parent=r.startContainer.parentElement?.closest('figure');if(parent){r.setStartAfter(parent);r.collapse(true)}
-let s=getSelection();s.removeAllRanges();s.addRange(r);let name=newImageName(cur().name,f.type,media);if(!registerFile(name,f))continue;let url=assetURL(name);document.execCommand('insertHTML',false,'<figure contenteditable="false"><img data-file="'+esc(name)+'" src="'+url+'"><figcaption contenteditable="true"></figcaption></figure><p><br></p>');let fig=[...P.querySelectorAll('img[data-file]')].find(el=>el.dataset.file===name)?.closest('figure');if(!fig){toast(mbText('插入失敗，請點內文再試'));return}let next=fig.nextElementSibling;if(!next||next.tagName!=='P'){next=document.createElement('p');next.innerHTML='<br>';fig.after(next)}r=document.createRange();r.setStart(next,0);r.collapse(true);range=r;restore();next.scrollIntoView({block:'nearest'});change();revealFile(name);pendingNotice=name;save()}}
+  for(const file of prepared){
+    const r=range.cloneRange()
+    if(!P.contains(r.startContainer))return
+    const parent=r.startContainer.parentElement?.closest('figure')
+    if(parent){r.setStartAfter(parent);r.collapse(true)}
+    const selection=getSelection()
+    selection.removeAllRanges();selection.addRange(r)
+    const name=imageName(file.type)
+    if(!registerFile(name,file))continue
+    const url=assetURL(name)
+    document.execCommand('insertHTML',false,'<figure contenteditable="false"><img data-file="'+esc(name)+'" src="'+url+'"></figure><p><br></p>')
+    const fig=[...P.querySelectorAll('img[data-file]')].find(el=>el.dataset.file===name)?.closest('figure')
+    if(!fig){toast(mbText('插入失敗，請點內文再試'));return}
+    let next=fig.nextElementSibling
+    if(!next||next.tagName!=='P'){
+      next=document.createElement('p');next.innerHTML='<br>';fig.after(next)
+    }
+    range=document.createRange();range.setStart(next,0);range.collapse(true)
+    restore();next.scrollIntoView({block:'nearest'})
+    pendingNotice=name;change();revealFile(name)
+  }
+}
 document.onpaste=e=>{if(reading)return;if(document.querySelector('dialog[open]')||e.target.closest('input,select'))return;let fs=[...e.clipboardData.files];if(fs.length){e.preventDefault();insert(fs)}else if(!source&&P.contains(e.target)){e.preventDefault();let t=e.clipboardData.getData('text/plain');if(!pasteCells(t))pasteText(t)}}
 document.ondragover=e=>e.preventDefault();document.ondrop=e=>e.preventDefault()
-for(let el of [P,$('src'),$('paste')]){el.ondragover=e=>{e.preventDefault();if(!drag)el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');el.ondrop=e=>{e.preventDefault();el.classList.remove('over');if(!e.dataTransfer.files.length)return;if(el===P){let r=document.caretRangeFromPoint(e.clientX,e.clientY);if(r&&P.contains(r.startContainer))range=r}insert([...e.dataTransfer.files])}}
+for(const el of [P,$('src'),$('paste')]){
+  el.ondragover=e=>{
+    e.preventDefault()
+    if(drag)return ImageActions.over(e)
+    if(e.dataTransfer.types.includes('Files'))el.classList.add('over')
+  }
+  el.ondragleave=()=>el.classList.remove('over')
+  el.ondrop=e=>{
+    e.preventDefault();el.classList.remove('over')
+    if(drag)return ImageActions.drop(e)
+    if(!e.dataTransfer.files.length)return
+    if(el===P){
+      const r=document.caretRangeFromPoint?.(e.clientX,e.clientY)
+      if(r&&P.contains(r.startContainer)){range=r;restore()}
+    }
+    insert([...e.dataTransfer.files])
+  }
+}
 
 function allowFile(f){
-  if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)||!f.size||f.size>6200000){
-    toast(mbText('請使用 6 MB 以下的 PNG、JPG、WebP 或 GIF 圖片'));return false
+  if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)||!f.size||f.size>10000000){
+    toast(mbText('請使用 10 MB 以下的 PNG、JPG、WebP 或 GIF 圖片'));return false
   }
   return true
 }

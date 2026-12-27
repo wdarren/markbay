@@ -6,6 +6,7 @@ class IndexSession{
     this.read=request
     this.notify=onProgress
     this.rows=new Map()
+    work.indexRows=this.rows
     this.search=new Map()
     this.sources=new Map()
     this.errors=new Set()
@@ -138,7 +139,7 @@ class IndexSession{
     await this.ensure()
     const updated=new Date().toISOString(),links=[],search=[]
     for(const f of this.work.visible){
-      if(f.kind==='dir')continue
+      if(f.kind==='dir'||f.unused)continue
       const sha=f.blob?await Knowledge.blobId(f.blob):f.kind==='note'&&(!f.base||f.text!==f.original)?await Knowledge.blobId(f.text):f.base.sha
       const identity={path:f.path,kind:f.kind,sha}
       if(f.kind==='note'){

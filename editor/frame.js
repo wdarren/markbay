@@ -49,10 +49,8 @@ $('quickNew').onclick=host.newNote
 $('pics').hidden=true
 // Translate toolbar chrome before notes, tags or filenames enter the DOM.
 mbText.prepare(host.locale())
-document.documentElement.style.setProperty('--caption-hint',JSON.stringify(mbText('新增圖片說明')))
 window.relabelEditor=()=>{
   mbText.set(host.locale())
-  document.documentElement.style.setProperty('--caption-hint',JSON.stringify(mbText('新增圖片說明')))
   $('code').title=source?mbText('切換至圖文編輯'):mbText('Markdown 編輯')
   $('modeName').textContent=source?mbText('Markdown 編輯'):mbText('圖文編輯')
   P.querySelectorAll('input[type=checkbox]').forEach(x=>x.setAttribute('aria-label',mbText('完成任務')))

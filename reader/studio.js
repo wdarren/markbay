@@ -3,7 +3,7 @@ const {Drafts,change,join,inside,diff}=FolioModel
 let work,editing=false,working=false,sample=false,blocking=false,dragging='',message='',checkAfter='',pendingHead='',conflicts=[]
 let frame,submitted=[]
 const snapshot=()=>work.dirty.map(f=>[f,f.path,f.text,f.deleted,f.blob])
-const unchanged=()=>submitted.length===work.dirty.length&&snapshot().every((a,i)=>a.every((v,j)=>submitted[i]?.[j]===v))
+const unchanged=(rows=submitted)=>rows.length===work.dirty.length&&snapshot().every((a,i)=>a.every((v,j)=>rows[i]?.[j]===v))
 const canEdit=()=>sample||writable()
 const hasDrafts=()=>!!work?.dirty.length||working
 const hint=t=>el('p','explain',t)
@@ -31,6 +31,7 @@ function status(){
   $('fastChanges').textContent=mbText.count(count,' 個變更')
   $('addNote').disabled=$('addFolder').disabled=!canEdit()||!work||working
   renderSelection();indexLabel()
+  Attachments.status()
   if(!work||working||updating)return
   $('status').textContent=blocking?mbText('需處理衝突'):count?mbText('暫存於此分頁'):sample?mbText('離線範例'):mbText('已讀取 · ')+lastSync
 }
@@ -153,6 +154,9 @@ function mountEditor(f,raw=false){
     makeLink:(path,label)=>Knowledge.link(db,f.path,path,wikiDefault,label),
     current:f.path,md:f.text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),raw,
     notes:()=>work.notes.map(n=>({name:title(n),p:dirname(n.path),id:n.path,html:'',images:[]})),
+    prepareImage:blob=>Attachments.prepare(blob),
+    attachmentError:extra=>Attachments.check(extra),
+    imageTaken:name=>work.taken(join(assetDir,name)),
     names:files.filter(x=>dirname(x.path)===assetDir).map(x=>basename(x.path)),
     touch:resetIdle,
     newNote:()=>addItem('note',dir),
@@ -160,8 +164,9 @@ function mountEditor(f,raw=false){
     update(md){
       if(signal.aborted||working)return
       const was=change(f)
-      work.update(f,md);noteChanged(f)
-      if(was!==change(f))layoutTree()
+      const imagesChanged=work.update(f,md)
+      noteChanged(f)
+      if(imagesChanged||was!==change(f))layoutTree()
       $('info').textContent=md.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元')
       status()
     },
@@ -185,6 +190,8 @@ function mountEditor(f,raw=false){
     },
     addImage(name,blob){
       if(signal.aborted||working)return ''
+      const error=Attachments.check([blob])
+      if(error)throw Error(error)
       const file=work.create(join(assetDir,name),'image',blob)
       const src=temp(blob);cache.set(file.path,Promise.resolve(src))
       reveal(file.path);sync();return src
@@ -374,6 +381,7 @@ function discardItem(f){
 }
 function changesPanel(){
   if(!work||working||updating)return
+  if(work.checkImages()){layoutTree();status()}
   const dirty=work.dirty,canSubmit=writable()
   const box=modal(mbText('變更 · ')+dirty.length)
   const review=el('div','review'),where=el('div','reviewTarget')
@@ -381,6 +389,7 @@ function changesPanel(){
   where.append(icon(sample?'book':'branch'),el('span','targetName',sample?mbText('離線範例'):target()),
     el('span','modeLabel',sample?mbText('分頁暫存'):canSubmit?mbText('讀寫'):mbText('唯讀')))
   review.append(where)
+  Attachments.summary(review)
   if(!dirty.length){review.append(hint(mbText('目前沒有未提交的變更。')));return}
   if(blocking)review.append(action(mbText('處理遠端衝突'),conflictPanel))
   if(work.lastMove&&!pendingHead&&!blocking)review.append(action(mbText('復原上次搬移與連結更新'),()=>{
@@ -452,47 +461,101 @@ function confirmPush(only=false){
   only=only===true
   if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length))return
   if(!message.trim())return block(mbText('請填寫提交訊息。'))
+  if(work.checkImages()){status();changesPanel();return}
+  const over=Attachments.check([])
+  if(over)return block(over)
   if(work.dirty.length>500)return block(mbText('單次最多 500 項變更。'))
   const box=modal(mbText('確認提交至 GitHub'))
   box.append(el('h3','',target()),hint(message),hint(only?mbText('只提交連結與全文索引。'):mbText('共 {0} 項，包含 {1} 項刪除。將建立一次 Git 提交並更新 {2}。',work.dirty.length,work.dirty.filter(f=>f.deleted).length,current.branch)))
   if(identity.visibility!=='private')box.append(hint(mbText('請留意此儲存庫的可見範圍。')))
   for(const f of work.dirty)box.append(el('div','confirmRow',mbText(change(f))+'　'+f.path))
+  Attachments.summary(box,true)
+  const reviewed=snapshot()
   const include=choiceBox(box,mbText('一併儲存索引與全文詞彙至 .markbay/（同一筆提交）'),true)
   include.disabled=only
   box.append(hint(mbText('索引包含檔名、連結、標籤、屬性與搜尋詞彙。能讀取此分支的人也能讀取索引。')))
-  addActions(box,action(mbText('返回'),only?indexPanel:changesPanel),action(mbText('確認提交並推送'),()=>push(only,include.checked),'primary'))
+  addActions(box,action(mbText('返回'),only?indexPanel:changesPanel),action(mbText('確認提交並推送'),()=>push(only,include.checked,reviewed),'primary'))
 }
 function unlock(){
   working=false;$('dismiss').disabled=false;status()
 }
-async function packChange(f){
+function packChange(f){
   const path=p=>f.kind==='dir'?join(p,'.gitkeep'):p
   const c={from:f.base?path(f.base.path):null,sha:f.base?.sha||null,to:f.deleted?null:path(f.path)}
   if(!f.deleted){
     if(f.kind==='note'&&(!f.base||f.original!==f.text))c.text=f.text
     if(f.kind==='dir'&&!f.base)c.text=''
-    if(f.blob){
-      const bytes=new Uint8Array(await f.blob.arrayBuffer())
-      let data=''
-      for(let i=0;i<bytes.length;i+=16384)data+=String.fromCharCode(...bytes.subarray(i,i+16384))
-      c[f.kind==='file'?'pdf':'image']=btoa(data)
-    }
+    if(f.blob)c.receipt={sha:'0'.repeat(40),size:f.blob.size,proof:'0'.repeat(43)}
   }
   return c
 }
-async function push(only,include){
+// Limit peak memory to a single batch. Never send attachment bytes during
+// preview, conversion, editing or review. Receipts stay local to one push.
+async function uploadBatches(rows,data,signal,progress){
+  const files=rows.flatMap(([f],i)=>f.blob?[{blob:f.blob,change:data.changes[i]}]:[])
+  const start=Date.now()
+  for(let offset=0;offset<files.length;){
+    // Each attachment is one GitHub write. Pace long runs at the browser,
+    // outside the Worker and without retrying any write automatically.
+    if(files.length>64&&offset){
+      const wait=start+offset*1000-Date.now()
+      if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait))
+      signal.throwIfAborted()
+    }
+    const batch=[]
+    let bytes=0
+    while(batch.length<8&&offset<files.length){
+      const next=files[offset]
+      if(bytes+next.blob.size>10_000_000)break
+      batch.push(next);bytes+=next.blob.size;offset++
+    }
+    if(!batch.length)throw problem('too_large')
+    progress.textContent=mbText('正在傳送附件 {0} / {1}，完成後會建立一筆提交。',offset,files.length)
+    const items=[]
+    for(const {blob,change} of batch){
+      const content=await new Promise((resolve,reject)=>{
+        const r=new FileReader()
+        r.onload=()=>resolve(r.result.slice(r.result.indexOf(',')+1))
+        r.onerror=()=>reject(r.error)
+        r.readAsDataURL(blob)
+      })
+      items.push({to:change.to,content})
+    }
+    signal.throwIfAborted()
+    if(!unchanged(rows))throw problem('revision_changed')
+    const result=await api('attachments',{base:data.base,confirm:data.confirm,items},signal)
+    if(result.receipts?.length!==batch.length)throw problem('tool_error')
+    for(const [i,item] of batch.entries()){
+      const receipt=result.receipts[i]
+      if(!receipt?.sha||!receipt.proof||receipt.size!==item.blob.size)throw problem('tool_error')
+      item.change.receipt=receipt
+    }
+  }
+}
+async function push(only,include,reviewed){
   if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length)||!message.trim()||!$('panel').open)return
   const box=modal(mbText('提交至 GitHub')),signal=controller.signal
   working=true;status();$('dismiss').disabled=true
-  box.append(hint(mbText('正在檢查遠端版本並提交，請保持分頁開啟。')))
+  const progress=hint(mbText('正在檢查遠端版本並提交，請保持分頁開啟。'))
+  box.append(progress)
   try{
-    if(work.dirty.reduce((sum,f)=>sum+(f.blob?.size||0),0)>7400000)throw problem('too_large')
-    const changes=await Promise.all(work.dirty.map(packChange))
+    const over=Attachments.check([])
+    if(over)throw Error(over)
+    const changes=reviewed.map(([f])=>packChange(f))
     if(include)changes.push(...await indexSession.pack())
     if(signal.aborted)return
+    const verify=()=>{
+      work.checkImages()
+      if(!unchanged(reviewed))throw Error(mbText('變更清單已更新，請重新確認。'))
+    }
+    verify()
     const data={base:sha,message,changes,confirm:current.repo+'@'+current.branch}
-    if(new TextEncoder().encode(JSON.stringify(data)).length>19900000)throw problem('too_large')
-    submitted=snapshot();pendingHead=sha
+    if(new TextEncoder().encode(JSON.stringify(data)).length>19900000)throw Error(mbText('文字、索引和附件清單合計超出 19.9 MB。請取消勾選索引或減少變更。'))
+    await uploadBatches(reviewed,data,signal,progress)
+    if(signal.aborted)return
+    verify()
+    progress.textContent=mbText('正在檢查遠端版本並提交，請保持分頁開啟。')
+    submitted=reviewed;pendingHead=sha
     const result=await api('commit',data,signal)
     if(signal.aborted)return
     checkAfter=result.sha

@@ -36,3 +36,9 @@ main footer{display:none}
 #paper a[href*="youtube.com/watch?v="][href*="&t="]:before{content:"▶";font-size:10px;margin-right:7px}
 #paper [data-local*=".pdf#page="]{color:#37618a;background:#eef4fa;padding:2px 5px;border-radius:5px}
 @media(pointer:coarse){#bar{scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar :is(button,select){min-height:39px;min-width:38px}#paper{font-size:17px}#scroll article{padding-bottom:72px}#src{font-size:16px}}
+#paper>:is(p,div):has(+ [data-gap="1"]){margin-bottom:0}
+#paper>[data-gap="1"]{margin-top:0}
+#paper img[data-file]{cursor:grab}
+#paper img[data-file]:active{cursor:grabbing}
+#dropGuide{position:fixed;z-index:30;pointer-events:none;height:3px;border-radius:3px;background:#1864be;box-shadow:0 0 0 1px #fff}
+#dropGuide:before{content:"";position:absolute;top:-3px;left:-4px;width:9px;height:9px;border-radius:50%;background:inherit}

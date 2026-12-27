@@ -1,4 +1,4 @@
-# Markbay v1.7.0 整合試用版
+# Markbay v1.7.1 整合試用版
 
 這個版本包含 1.4 網頁貼上、1.5 YouTube、1.6 PDF、1.7 本機 PowerPoint。使用虛構的範例筆記，不必登入 GitHub。試用時的修改只留在當前分頁，請勿在試用版保存重要資料。
 
@@ -17,7 +17,7 @@
 - 使用隔離的 Git 儲存庫測試筆記、圖片與 PDF 提交，使用模擬 GitHub 回應測試 Cloudflare workerd。沒有讀寫真實私人筆記。
 - Chromium 測試涵蓋剪貼簿轉換、下載失敗、標準 Markdown 連結、真實 PDF 渲染、摘錄、框選、頁碼回跳、切換語言與草稿保留。模擬 YouTube 播放器訊息及兩種 iPad mini 視窗和鍵盤高度。
 - 尚待驗證實機 Safari、注音鍵盤、YouTube 網站播放與登入後的正式環境。
-- 此版本以 wdarren/markbay 的 `48ba39b562106b902b1ab20d372633a73e7b4740` 為基礎。原始碼目錄包含單檔 Worker、建置腳本、自動測試與雙語文件。試用伺服器僅供本機範例操作。正式登入與 GitHub 提交需依部署指南設定。
+- 此版本以 wdarren/markbay 的 `c08d962616378d17ba2f2f6c75b0aa00e3879558` 為基礎。原始碼目錄包含單檔 Worker、建置腳本、自動測試與雙語文件。試用伺服器僅供本機範例操作。正式登入與 GitHub 提交需依部署指南設定。
 
 ## English
 

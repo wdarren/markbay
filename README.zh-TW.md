@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.0" src="https://img.shields.io/badge/version-1.7.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.1" src="https://img.shields.io/badge/version-1.7.1-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.7.0 新功能**　在「參考資料 → PowerPoint」開啟本機 `.pptx`，一邊閱讀一邊摘錄，也可將單份簡報轉成 Markdown。[PowerPoint 操作說明](docs/USER-GUIDE.zh-TW.md#powerpoint)
+**v1.7.1 更新**　圖文模式可以直接刪除段落間的空行、拖曳移動圖片，切換 Markdown 時保留編輯位置。底部即時顯示附件用量。可參考[圖片與附件用量](docs/USER-GUIDE.zh-TW.md#圖片與附件用量)與 [PowerPoint 操作說明](docs/USER-GUIDE.zh-TW.md#powerpoint)。
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 
@@ -51,24 +51,24 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 ## 從一張截圖到一次提交
 
-假設你正在寫 `旅行/山林攝影筆記.md`。貼上截圖，在圖下輸入「清晨的稜線」，Markbay 會在筆記旁建立 `assets/` 圖檔，並在 Markdown 中寫入相對路徑。圖文模式會保留替代文字和圖片說明。
+在 `旅行/山林攝影筆記.md` 貼上截圖，Markbay 會把圖片暫存在筆記旁的 `assets/`，並插入 Markdown 相對連結。需要替代文字時可在方括號內填寫。
 
 ```markdown
-![清晨的稜線](assets/山林攝影筆記20261225-061530.png)
-
-*清晨的稜線*
+![清晨的稜線](assets/山林攝影筆記20261225-061530.webp)
 ```
+
+移除新圖片的最後一個引用後，Markbay 會把它排除於待提交清單，立即釋放額度。復原引用時會一併恢復圖片。其他筆記仍在使用的圖片會保留，已提交至 GitHub 的圖檔也不會自動刪除。
 
 檔名由筆記名稱和台北時間組成，同一秒貼入多張圖會加上序號。按 **變更**、`Ctrl+S` 或 `⌘S` 就能檢查筆記差異及新圖檔。核對目標分支、填入提交訊息並確認後，Markbay 才會把整批變更寫入一個 Git commit。
 
 > [!IMPORTANT]
-> **未提交的內容只存在目前分頁的記憶體。** 快捷鍵會開啟變更清單。請確認提交成功後再關頁，尤其是手機瀏覽器可能直接回收分頁。
+> **確認前，草稿只存在目前分頁的記憶體。** 快捷鍵會開啟變更清單。按下確認後，即使最後提交失敗，GitHub 也可能已收到部分附件。請確認提交成功後再關頁，尤其是手機瀏覽器可能直接回收分頁。
 
 ## 編輯與整理
 
 | 工作 | 使用方式 |
 | --- | --- |
-| 寫筆記 | 切換圖文與 Markdown 原文模式。檔名獨立於 H1，可編輯 YAML 屬性、表格和圖片說明 |
+| 寫筆記 | 切換圖文與 Markdown 原文模式。檔名獨立於 H1，可編輯 YAML 屬性、表格和標準 Markdown 圖片連結 |
 | 摘錄資料 | 貼上網頁圖文，插入 YouTube 時間戳記、PDF 引文，或擷取投影片文字、表格、圖片、講者備忘稿及局部截圖 |
 | 閱讀長文 | 使用大綱跳至段落，依 H1、H2 或 H3 收合標題。拖曳調整側欄寬度，手機上可收起側欄 |
 | 找筆記 | 按 `/` 搜尋檔名、內文、標籤或屬性。例 `tag:旅行 path:草稿 [status:ongoing]`。輸入 `[[` 可插入 Markdown 相對連結或 Wikilink。雙向連結面板可列出引用來源及未連結提及 |
@@ -88,11 +88,11 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 | 項目 | 支援範圍 |
 | --- | --- |
 | 筆記 | UTF-8 `.md`。開啟上限 2,500,000 bytes，提交每篇上限 1,200,000 個 UTF-16 單位。特殊外掛語法建議用原文模式編輯 |
-| 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。網頁貼上會嘗試下載圖片。閱讀時僅載入庫內圖片 |
+| 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。處理後每張上限 10 MB。預設自動壓縮，工程圖可先切換至「保留原圖」。閱讀時僅載入庫內圖片 |
 | PowerPoint | 一次開啟一份未加密的本機 `.pptx`，最多 50 MB、500 頁。靜態預覽可能省略複雜圖形。原始簡報留在本機，只有插入的內容會進入待確認的變更 |
 | 其他附件 | 可在參考資料閱讀 PDF。庫內 Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
 | 資料夾 | 空資料夾以 `.gitkeep` 追蹤。操作只涵蓋清單內的項目，隱藏檔或未支援的檔案可能留在舊路徑 |
-| 批次提交 | 上限 500 項變更及兩份索引（各 9 MB 以內）、35 個新附件，附件合計最多 7,400,000 bytes，編碼後請求最多 19,900,000 bytes |
+| 批次提交 | 上限 500 項變更及兩份索引（各 9 MB 以內）。新附件至多 100 個，合計上限 50 MB，PDF 附件每份上限 6.2 MB。確認後分批傳送，最後一個請求包含文字、索引與附件憑證，上限 19,900,000 bytes |
 | 規模 | 最多檢索 2,000 個儲存庫。Git tree 超過 40,000 項或 GitHub 回傳不完整時停止載入 |
 
 ## 後續規劃

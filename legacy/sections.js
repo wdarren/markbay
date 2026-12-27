@@ -17,7 +17,7 @@ function setLevel(value){
   if(source)return sourceFormat(value)
   restore()
   const h=directBlock(getSelection().anchorNode)
-  if(h?.matches('figure,table')||getSelection().anchorNode?.parentElement?.closest('figcaption')){
+  if(h?.matches('figure,table')){
     selectionStyle()
     toast(mbText('請先選取內文段落'))
     return
@@ -159,19 +159,13 @@ P.addEventListener('beforeinput',e=>{
 })
 // Text pasted from Markdown becomes ordinary editable sections.
 function pasteText(text){
-  const a=getSelection().anchorNode
-  if((a?.nodeType===1?a:a?.parentElement)?.closest('figcaption')){
-    document.execCommand('insertText',false,text.replace(/[\\r\\n]+/g,' '))
-    decorate(P,true);change()
-    return
-  }
   const doc=splitDoc(text.replace(/\r\n?/g,'\n'))
   if(doc.header&&!P.textContent.trim()&&!P.querySelector('img,table,hr')&&!splitDoc(cur().md||'').header){
     applySource(doc.header+doc.body)
     range=null
     return
   }
-  if(/^(#{1,6}\s+|\|.*\|)|\[\[[^\n\]]+\]\]/m.test(text)&&!getSelection().anchorNode?.parentElement?.closest('figcaption,td,th')){
+  if(/^(#{1,6}\s+|\|.*\||!\[[^\n]*\]\()|\[\[[^\n\]]+\]\]/m.test(text)&&!getSelection().anchorNode?.parentElement?.closest('td,th')){
     let tmp=renderMD(text)
     hydrate(tmp.content)
     document.execCommand('insertHTML',false,tmp.innerHTML)

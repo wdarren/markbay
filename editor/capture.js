@@ -84,15 +84,15 @@
   async function picture(item,file,signal){
     let blob=file
     if(!blob&&item.url.startsWith('https:'))blob=await parent.Sources.download(item.url,'image',signal)
-    if(!blob&&/^data:image\/(png|jpeg|gif|webp);base64,/i.test(item.raw)&&item.raw.length<8300000){
+    if(!blob&&/^data:image\/(png|jpeg|gif|webp);base64,/i.test(item.raw)&&item.raw.length<13333400){
       const [head,data]=item.raw.split(',')
       blob=new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:head.slice(5,-7)})
     }
-    if(!blob||blob.size>6200000||!/^image\/(png|gif|jpeg|webp)$/.test(blob.type))return
+    if(!blob||blob.size>10000000||!/^image\/(png|gif|jpeg|webp)$/.test(blob.type))return
     const sig=new Uint8Array(await blob.slice(0,12).arrayBuffer())
     const header=btoa(String.fromCharCode(...sig))
     if(!/^(iVBORw0KGgo|\/9j\/|R0lGOD|UklGR)/.test(header))return
-    return blob
+    return host.prepareImage(blob)
   }
   function richHTML(md,inline=false){
     restore()
@@ -143,8 +143,11 @@
   }
   window.insertCitation=put
   window.addClip=async(blob,md)=>{
+    const before=cur().md
+    blob=await host.prepareImage(blob)
     if(!host.active()||!allowFile(blob))return false
-    const name=newImageName(cur().name,blob.type,media)
+    if(cur().md!==before){toast(mbText('筆記已變更，請重新插入圖片。'));return false}
+    const name=imageName(blob.type)
     if(!registerFile(name,blob))return false
     return put(md+'\n\n![](assets/'+linkFile(name)+')',true)
   }
@@ -153,28 +156,34 @@
   async function pasteWeb({doc,images},files,plain){
     const original=source,atRange=range?.cloneRange(),atText=src.selectionStart,before=cur().md
     const results=new Map(),endText=src.selectionEnd
+    let warning=''
     if(images.length){
       toast(say('正在整理圖片…','Preparing images…'))
-      const items=images.slice(0,35)
-      const run=async()=>{
-        while(items.length&&!abort.signal.aborted){
-          const item=items.shift()
-          try{results.set(item,await picture(item,images.length===1?files[0]:null,abort.signal))}catch{}
+      // Keep document order, but never hold the whole unbounded download set.
+      const items=images.slice(0,100),accepted=[]
+      if(images.length>100)warning=say('單次最多 100 個新附件。','Limit of 100 new attachments.')
+      for(let i=0;i<items.length&&!abort.signal.aborted;i+=3){
+        const group=items.slice(i,i+3)
+        const blobs=await Promise.all(group.map(item=>picture(item,images.length===1?files[0]:null,abort.signal).catch(()=>null)))
+        if(!host.active()||abort.signal.aborted)return
+        for(const [j,blob] of blobs.entries()){
+          if(!blob)continue
+          const over=host.attachmentError([...accepted,blob])
+          if(over){warning=over;continue}
+          accepted.push(blob);results.set(group[j],blob)
         }
       }
-      await Promise.all([run(),run(),run()])
     }
     if(!host.active()||abort.signal.aborted)return
     if(cur().md!==before||source!==original){
       toast(say('筆記已變更，請在插入位置重新貼上。','Note changed. Paste again at the insertion point.'));return
     }
     if(atRange)range=atRange
-    let missed=0,total=0
+    let missed=0
     for(const item of images){
       const blob=results.get(item)
-      if(blob&&total+blob.size<=7400000){
-        total+=blob.size
-        const name=newImageName(cur().name,blob.type,media)
+      if(blob){
+        const name=imageName(blob.type)
         if(registerFile(name,blob)){
           const im=document.createElement('img')
           im.dataset.file=name;im.dataset.alt=item.alt
@@ -197,7 +206,8 @@
     const md=visualBlocks(doc)[0].text.trim()||plain
     if(source){src.setSelectionRange(atText,endText);insertBlock(md)}
     else if(!richHTML(md))pasteText(plain)
-    if(missed)toast(say('部分圖片無法下載，已保留可用的原圖連結。','Some images could not be saved. Available links were kept.'))
+    if(warning)toast(warning)
+    else if(missed)toast(say('部分圖片無法下載，已保留可用的原圖連結。','Some images could not be saved. Available links were kept.'))
     else if(images.length)toast(say('已將圖片暫存至 assets/','Images staged in assets/'))
     host.changedSource()
   }
@@ -215,7 +225,7 @@
       else document.execCommand('insertText',false,text)
       return
     }
-    if(!source&&node?.closest('figcaption,pre,code,td,th'))return fallback(e)
+    if(!source&&node?.closest('pre,code,td,th'))return fallback(e)
     if(!html||html.length>3000000||!/<(?:a\s|h[1-6]|strong|b\b|em\b|i\b|img|li|ol|ul|blockquote|table|pre|p\b|div\b)/i.test(html))return fallback(e)
     const files=[...data.files].filter(f=>f.type.startsWith('image/'))
     let content

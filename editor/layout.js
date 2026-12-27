@@ -23,8 +23,7 @@ const MarkdownLayout=(()=>{
       const first=spans[i++]
       if(!first)throw Error('Missing Markdown block')
       if(first.type==='heading'?row.tag!=='H'+first.depth:/^H[1-6]$/.test(row.tag))throw Error('Heading does not match source')
-      let end=first.end
-      if(row.caption&&spans[i]?.type==='paragraph')end=spans[i++].end
+      const end=first.end
       blocks.push({...row,start:first.start,end,raw:body.slice(first.start,end),idx:blocks.length})
     }
     if(i!==spans.length)throw Error('Missing visual block')
@@ -32,12 +31,15 @@ const MarkdownLayout=(()=>{
     return {body,blocks,prefix:body.slice(0,blocks[0]?.start??body.length),
       suffix:blocks.length?body.slice(blocks.at(-1).end):''}
   }
-  function write(layout,rows){
+  function write(layout,rows,locate){
     const {body,blocks,prefix,suffix}=layout
     // Browsers may clone the empty note's placeholder when splitting it.
     // Keep explicit lines, but ignore a lone placeholder again after undo.
     rows=rows.filter((r,i)=>!r.placeholder||r.text||r.continuation||rows[i+1]?.continuation)
-    if(rows.length===blocks.length&&rows.every((r,i)=>r.text===blocks[i].text&&r.tag===blocks[i].tag))return body
+    if(rows.length===blocks.length&&rows.every((r,i)=>r.gap==null&&r.text===blocks[i].text&&r.tag===blocks[i].tag)){
+      if(locate)rows.forEach((r,i)=>locate(r.node,blocks[i].start,blocks[i].raw))
+      return body
+    }
     // DOM identity distinguishes duplicate paragraphs with different raw syntax.
     // When the browser rebuilds a node during undo, match its unchanged content.
     const originals=new Map(blocks.map(b=>[b.node,b]))
@@ -63,19 +65,23 @@ const MarkdownLayout=(()=>{
       // before applying the original gap to the next independent block.
       // The browser can keep the original node on either side of the split.
       if(r.continuation&&prose(r)&&prose(prev)&&!(prev.old&&old)){
+        if(locate)prev.segments.push([r.node,prev.text.length+1,text])
         prev.text+='\n'+text
         prev.old??=old
-      }else parts.push({...r,old,text})
+      }else parts.push({...r,old,text,segments:locate?[[r.node,0,text]]:null})
     }
     let result=prefix
     const emitted=new Set()
     for(let i=0;i<parts.length;i++){
       const here=parts[i],next=parts[i+1]
+      if(locate)for(const [node,offset,raw] of here.segments)locate(node,result.length+offset,raw)
       result+=here.text
       if(!next)continue
       const original=here.old?.after
       if(original!=null)emitted.add(here.old)
-      if(original!=null&&here.old.idx+1===next.old?.idx){
+      if(next.gap!=null&&prose(here)&&prose(next)&&!original?.trim()){
+        result+='\n'.repeat(Number(next.gap))
+      }else if(original!=null&&here.old.idx+1===next.old?.idx){
         // Unmodified neighbors (including a paragraph directly followed by a
         // heading) keep the exact original gap. A newly formatted paragraph
         // may need a blank separator where an ATX heading previously stood.
