@@ -134,8 +134,8 @@ try{
   assert.match(set,/HttpOnly/);assert.match(set,/Secure/);assert.equal(set.includes(githubToken),false)
   sessionCookie=set.split(';')[0]
   const page=await (await send('/',{headers:authHeaders()})).text()
-  assert.match(page,/v1\.6\.0/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
-  for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js']){
+  assert.match(page,/v1\.7\.0/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
+  for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js','/powerpoint.js','/pptx.js','/pptx-canvas.js','/pptx-notes.js','/powerpoint.css']){
     assert.equal((await send(file,{headers:authHeaders()})).status,200)
   }
   assert.equal((await post('tree',{}, {origin:'https://other.example'})).status,403)
@@ -211,6 +211,7 @@ try{
   assert.equal(git(['show',joint.sha+':'+image],null,true).toString('base64'),png)
   const paper='assets/test.pdf',pdf=Buffer.from('%PDF-1.5\n%%EOF').toString('base64')
   const checkpoint=await read()
+  assert.equal((await commit(make(checkpoint,[add('assets/source.pptx',{pptx:'UEsDBA=='})]))).status,400)
   for(const bad of [add(paper,{pdf:png}),add('photo.png',{pdf}),add(paper,{pdf,text:'mixed'})]){
     assert.equal((await commit(make(checkpoint,[bad]))).status,422)
   }

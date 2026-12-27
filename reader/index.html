@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f8f8">
 <meta name="referrer" content="no-referrer">
-<title>Markbay · v1.6.0</title>
+<title>Markbay · v1.7.0</title>
 <link rel="stylesheet" href="/reader.css">
 <script src="/i18n.js" defer></script>
 <script src="/vendor/marked.js" defer></script>
@@ -27,11 +27,17 @@
 <script src="/sources.js" defer></script>
 <script src="/video.js" defer></script>
 <script src="/pdf.js" defer></script>
+<link rel="stylesheet" href="/powerpoint.css">
+<script src="/edit/images.js" defer></script>
+<script src="/pptx.js" defer></script>
+<script src="/pptx-canvas.js" defer></script>
+<script src="/pptx-notes.js" defer></script>
+<script src="/powerpoint.js" defer></script>
 </head>
 <body>
 <div id="shade" hidden></div>
 <aside id="sidebar">
-<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.6.0</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
+<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.7.0</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
 <label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜尋筆記、標籤、屬性" aria-label="搜尋筆記、標籤、屬性" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
 <div id="scopes" class="scopes" hidden></div>
 <div id="addRow"><button id="addNote" class="primary" aria-label="新增筆記">＋ 新增筆記</button><button id="addFolder" aria-label="新增資料夾" title="新增資料夾" data-icon="newFolder"></button></div>

@@ -2,6 +2,26 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.7.0 · 2026-12-27
+
+### English
+
+- **PowerPoint in Sources** · Open or drop one local PPTX. Navigate with thumbnails, slide numbers, search, zoom and fit. Inspect text, tables and speaker notes beside the editor.
+- **Excerpts** · Insert text, tables, original pictures, speaker notes, a filename and slide number, or a PNG of the static preview or a selected area. Complex graphics can differ from the original.
+- **Convert deck** · Insert Markdown into the current note or create a new note in the same folder. Choose headings, list levels, tables, pictures, citations and snapshots. Hidden slides and notes are off by default.
+- **Drafts** · The presentation stays local. Markbay checks the note and attachment limits before staging the selected material in Changes. No new GitHub permissions or deployment settings are needed.
+
+[PowerPoint guide](docs/USER-GUIDE.md#powerpoint)
+
+### 繁體中文
+
+- **PowerPoint 參考資料**　選取或拖入一份本機 PPTX，以縮圖、頁碼或搜尋切換投影片。可縮放、符合視窗，並在編輯器旁檢視文字、表格與講者備忘稿。
+- **單頁摘錄**　插入文字、表格、內嵌原圖、備忘稿或檔名與頁碼，也能將預覽畫面整頁或框選區域存為 PNG。複雜圖形可能與原稿有差異。
+- **整份轉換**　可插入目前筆記或在同資料夾建立新筆記。自選標題、條列階層、表格、圖片、引用和截圖。預設排除隱藏頁及講者備忘稿。
+- **草稿審查**　簡報留在本機。Markbay 先檢查筆記及附件上限，再把選取的內容放入「變更」。無須增加 GitHub 權限或修改部署設定。
+
+[PowerPoint 使用說明](docs/USER-GUIDE.zh-TW.md#powerpoint)
+
 ## 1.6.0 · 2026-12-26
 
 ### English
