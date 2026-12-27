@@ -38,7 +38,7 @@ window.MarkbayPowerPoint=({view,txt,btn,stageSlides,editable,quick})=>{
   const tables=button('表格','Tables',()=>excerpt({tables:true}))
   const notes=button('備忘稿','Speaker notes',()=>excerpt({notes:true,nest:true}))
   const pictures=button('原圖','Pictures',()=>gallery.hidden=!gallery.hidden)
-  const screenshot=button('整頁截圖','Full slide PNG',()=>capture())
+  const screenshot=button('整頁截圖','Full slide snapshot',()=>capture())
   const crop=btn('',()=>cropMode(!cropping),'soft')
   const content=button('插入本頁內容','Insert slide content',()=>excerpt(PptxNotes.full),'stampBtn')
   const gallery=el('div','pptGallery'),summary=el('details','pptSummary'),body=el('div')
@@ -125,7 +125,8 @@ window.MarkbayPowerPoint=({view,txt,btn,stageSlides,editable,quick})=>{
       size:txt('超出本機讀取限制。請使用較小的 PPTX（50 MB、500 頁以內）。','Local reading limit exceeded. Try a smaller PPTX (50 MB, 500 slides max).'),
       browser:txt('請使用支援原生解壓縮的新版瀏覽器。','Use a newer browser with native raw DEFLATE support.'),
       path:txt('名稱無效或已被使用，請檢查筆記名稱及 assets 資料夾。','Name invalid or taken. Check the note name and assets folder.'),
-      capacity:txt('超出單次變更上限。請減少圖片或改用逐頁摘錄。附件合計最多 35 個、7.4 MB，單張 6.2 MB。','Too many changes or images. Reduce pictures or select individual slides. Up to 35 attachments, 7.4 MB total, 6.2 MB each.'),
+      count:Attachments.reason('count'),total:Attachments.reason('total'),single:Attachments.reason('single'),
+      capacity:txt('單次最多 500 項變更。','Up to 500 changes per commit.'),
       length:txt('筆記過長，請改用逐頁摘錄。','Note too long. Insert individual slides instead.'),
       empty:txt('沒有可插入的內容，請調整選項。','Nothing to insert. Change the selection.'),
       busy:txt('編輯器忙碌或筆記已變更，請重試。','Editor busy or note changed. Try again.'),
@@ -151,7 +152,7 @@ window.MarkbayPowerPoint=({view,txt,btn,stageSlides,editable,quick})=>{
   }
   function capture(rect){
     if(!canvas)return
-    stage(async()=>[await PptxCanvas.capture(canvas,rect),PptxNotes.cite(deck,deck.slides[page])])
+    stage(async()=>[await Attachments.prepare(await PptxCanvas.capture(canvas,rect)),PptxNotes.cite(deck,deck.slides[page])])
   }
   function convert(createNote){
     const flags=Object.fromEntries(Object.entries(options).map(([k,v])=>[k,v.checked]))

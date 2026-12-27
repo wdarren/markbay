@@ -134,7 +134,7 @@ try{
   assert.match(set,/HttpOnly/);assert.match(set,/Secure/);assert.equal(set.includes(githubToken),false)
   sessionCookie=set.split(';')[0]
   const page=await (await send('/',{headers:authHeaders()})).text()
-  assert.match(page,/v1\.7\.0/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
+  assert.match(page,/v1\.7\.1/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
   for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js','/powerpoint.js','/pptx.js','/pptx-canvas.js','/pptx-notes.js','/powerpoint.css']){
     assert.equal((await send(file,{headers:authHeaders()})).status,200)
   }
@@ -222,6 +222,34 @@ try{
   assert.equal(Buffer.from(await download.arrayBuffer()).toString('base64'),pdf)
   assert.equal((await post('file',{path:paper,sha:'d'.repeat(40),ticket:state.ticket})).status,409)
   console.log('PASS · staged PDF, binary response, MIME, mixed types and revision guard')
+  const upload=(items,extra={})=>post('attachments',{ticket:state.ticket,base:state.sha,confirm:repo+'@'+branch,items,...extra})
+  const target='assets/new.png',item={to:target,content:png}
+  assert.equal((await upload([item],{ticket:ro.ticket})).status,403)
+  assert.equal((await upload([item],{confirm:repo+'@wrong'})).status,400)
+  guarded=true;assert.equal((await upload([item])).status,403);guarded=false
+  assert.equal((await upload([item,{to:'assets/wrong.pptx',content:png}])).status,422)
+  assert.equal((await upload([{to:'../outside.png',content:png}])).status,422)
+  assert.equal((await upload(Array(9).fill(item))).status,400)
+  assert.equal((await upload([item],{base:'c'.repeat(40)})).status,400)
+  const {receipts:[receipt]}=await json(await upload([item]))
+  assert.equal(receipt.size,Buffer.from(png,'base64').length)
+  assert.equal(head(),state.sha)
+  for(const bad of [
+    add(target,{receipt:{...receipt,size:1}}),add(target,{receipt:{...receipt,sha:'1'.repeat(40)}}),
+    add('assets/wrong.png',{receipt}),add(target,{receipt,image:png}),add(target,{receipt,text:'x'})
+  ])assert.ok((await commit(make(state,[bad]))).status>=400)
+  assert.equal(head(),state.sha)
+  const second='assets/second.pdf'
+  const {receipts:[other]}=await json(await upload([{to:second,content:pdf}]))
+  const batch=make(state,[add(target,{receipt}),add(second,{receipt:other}),add('book.md',{text:'![]('+target+')'})])
+  failTree=true;assert.equal((await commit(batch)).status,502);failTree=false
+  assert.equal(head(),state.sha)
+  const savedBatch=await json(await commit(batch))
+  assert.equal(git(['rev-parse',savedBatch.sha+'^']),state.sha)
+  assert.equal(git(['show',savedBatch.sha+':'+target],null,true).toString('base64'),png)
+  assert.equal(git(['show',savedBatch.sha+':'+second],null,true).toString('base64'),pdf)
+  assert.equal((await upload([item])).status,409)
+  console.log('PASS · scoped attachment batches, protected branch, type, path, size, stale parent, interrupted push, one local Git commit')
   race=true
   assert.equal((await commit(make(await read(),[add('競爭.md',{text})]))).status,409)
   assert.equal(git(['log','-1','--pretty=%s']),'other editor')

@@ -2,6 +2,28 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.7.1 · 2026-12-27
+
+### English
+
+- **Editing** · Remove a blank line between paragraphs with Backspace or Delete. Switching between visual and Markdown modes keeps the caret, text selection and reading position together.
+- **Pictures** · Drag to the insertion line to move an image. Ctrl-drag reuses the file. Undo moves or removals. Standard Markdown links keep alt text, and existing italic lines remain independent paragraphs.
+- **Drafts** · The meter and Changes show attachment usage, remaining space and excluded images. Removing the last reference excludes a new image from uploads and indexes. Undo can restore it. Shared images, committed files and explicitly attached PDFs are preserved.
+- **Local optimization** · Auto WebP tries quality 90 and a 1920 px long edge for PNG and JPEG inserts and PDF or PowerPoint snapshots. Choose Original to keep fine details. Extracted original slide pictures stay unchanged.
+- **Uploads** · Confirm once to send up to 100 new attachments totaling 50 MB in bounded batches. Images can be 10 MB each. Attached PDFs retain their 6.2 MB limit. One commit updates the branch after all batches succeed. An interruption can leave unreferenced files on GitHub. No additional deployment settings are required.
+
+[Image and upload guide](docs/USER-GUIDE.md#pictures-and-attachment-usage)
+
+### 繁體中文
+
+- **編輯**　在圖文模式使用 Backspace 或 Delete 移除段落間的空行。切換 Markdown 時保留游標、選取範圍及閱讀位置。
+- **圖片**　拖曳到指示線可移動圖片，按住 Ctrl 拖曳可複製引用，共用同一個檔案。支援復原移動及移除操作。採標準 Markdown 圖片連結，保留替代文字及原有的獨立斜體段落。
+- **草稿**　底部及「變更」顯示附件用量、剩餘容量及排除圖片。新圖片移除最後一個引用後，不再計入容量、上傳或索引，復原即可取回。共用圖、既有檔案和手動加入的 PDF 會保留。
+- **本機壓縮**　貼入的 PNG、JPEG 及 PDF、PowerPoint 截圖會嘗試轉為 WebP，品質 90%，長邊最多 1920 px。精細圖面可切換「保留原圖」。簡報內嵌原圖維持原檔。
+- **提交**　一次確認後分批傳送，最多 100 個新附件、合計 50 MB，單張圖片 10 MB，PDF 附件仍為每份 6.2 MB。全部傳送完成才以一筆提交更新分支。傳送中斷時，GitHub 可能已收到部分未被引用的檔案。無須新增部署設定。
+
+[圖片與附件操作](docs/USER-GUIDE.zh-TW.md#圖片與附件用量)
+
 ## 1.7.0 · 2026-12-27
 
 ### English

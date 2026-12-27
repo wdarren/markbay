@@ -1,4 +1,4 @@
-# Markbay v1.7.0 user guide
+# Markbay v1.7.1 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
@@ -21,12 +21,12 @@ On a phone, use the sidebar icon at top left to open files and search. Use the e
 
 1. Create a folder named `Drafts` with **New folder**. Choose **New note**, enter `Island` and confirm the destination. The filename is independent of the H1. Type `#` followed by a space and then `Star Sand Island` to add a heading yourself.
 2. On a new line type `The first ferry arrives at dawn.` Paste a screenshot with Ctrl+V or ⌘V, drag an image into the editor, or choose **Insert image**. Use the picker if clipboard access is blocked.
-3. In visual mode, click below the picture and enter `North pier at dawn`. Inspect `Drafts/assets/` in **Files**. Both the image and note are pending. No separate upload is needed.
+3. Check the attachment meter at the bottom. Inspect `Drafts/assets/` in **Files**. Both the image and note are pending. No separate upload is needed.
 4. Choose **Changes** or press Ctrl+S / ⌘S. Expand the note to review the Markdown diff, check the image path, repository, branch and visibility.
 5. Enter a commit message such as `Add island field notes and photo`. Select **Commit and push**, review the final summary and the [index option](#indexes), then choose **Confirm commit and push**. Wait for the count to return to zero. Check the latest commit on the same branch in GitHub.
 
 > [!IMPORTANT]
-> Drafts and new images live only in this tab. Ctrl+S opens the review. A successful push saves your work to GitHub. A browser can discard a tab without delivering a warning.
+> Drafts stay in this tab until you confirm. Ctrl+S opens the review. Once you confirm, GitHub may receive some files even if the branch update fails. A browser can discard a tab without delivering a warning.
 
 ## Editing
 
@@ -39,17 +39,18 @@ Choose **Edit** on a note. Switch between visual editing and Markdown source wit
 | Tasks | Type `- [ ] ` or `- [x] ` including the last space. Click the checkbox to toggle it. |
 | Table | Choose **Insert table**, set columns and data rows. Markbay adds a header. Click a cell to add or delete a row or column. Tab moves across, Enter moves down and Shift reverses direction. Paste a tab-separated spreadsheet range into a cell. |
 | Properties | Open **Properties** to edit simple YAML fields. Use Markdown mode for nested structures and special syntax. |
-| Images | Paste PNG, JPEG, WebP or GIF up to 6 MB per image. Check the [combined commit limits](../README.md#limits). |
+| Images | Paste PNG, JPEG, WebP or GIF up to 10 MB per image after processing. Check the [combined commit limits](../README.md#limits). |
 
-Markdown mode keeps typed shortcuts as literal text. For example, this is how the screenshot and a visible caption can appear in `Drafts/Island.md`. The square brackets carry alternative text. The separate italic line displays below the image.
+At the start of the second paragraph, press Backspace to remove a blank line. Delete at the end of the first paragraph does the same. A single line break remains. Heading margins come from the visual style. Switching modes maps the selection and scroll position to the corresponding text. Markdown delimiters and YAML have no exact visual caret and map to nearby content.
 
-```markdown
-![North pier at dawn](assets/Island20261225-061530.png)
+### Pictures and attachment usage
 
-*North pier at dawn*
-```
+A new picture uses a relative link such as `![](assets/Island20261225-061530.webp)`. Add optional alt text between the brackets in Markdown mode. Existing italic paragraphs below pictures remain ordinary text. Filenames use the note name and Taipei time, plus a suffix when needed.
 
-New image names use the note name, Taipei date and time (`YYYYMMDD-HHmmss`) and an extension. A suffix resolves a collision. Removing an image reference and removing its file are separate concerns. Inspect **Changes** and other references before deleting files.
+- **Move or reuse** · In visual mode, drag a picture to the blue line. Hold Ctrl while dropping to copy its reference. Both placements use the same file. Select the picture and press Delete or use its trash button to remove it. Ctrl+Z or ⌘Z undoes a move or removal in the editor.
+- **Choose quality first** · Select **Auto WebP** in the bottom bar to switch to **Original** for small labels and engineering drawings. The setting affects subsequent inserts in this tab. Auto mode tries WebP quality 90 with a maximum long edge of 1920 px and never upscales. It keeps the input if conversion fails or does not save space. This covers PNG and JPEG inserts, web clips and PDF and slide captures. GIF, animated PNG, existing WebP and original images extracted from a PPTX stay in their original format.
+- **Watch usage** · Click the image count and MB meter to review attachments, remaining space and excluded images. With the last reference removed, a new image no longer counts or goes into the commit or indexes. Undo can bring it back. References in other notes still count, including Markdown links and Wikilinks. Existing repository files and PDFs explicitly staged with **Attach** stay in place.
+- **Confirm once** · Up to 100 new attachments can total 50 MB (50,000,000 bytes). An image can be 10 MB and a PDF attachment 6.2 MB. Check the filenames and destination before confirming. Markbay then transfers up to eight files and 10 MB per request. For more than 64 attachments, Markbay spaces out batches to avoid bursts of requests. After all batches succeed, Markbay publishes one commit with the note changes and any selected indexes. If an upload stops, keep the tab open and check the branch before retrying. A failed upload can leave unreferenced Git objects on GitHub.
 
 ## Finding notes
 
@@ -143,7 +144,7 @@ Choose a repository PDF up to 13 MB, a local file or an HTTPS resource allowing 
 
 Local files are temporary. Choose Attach before citing to stage a PDF up to 6.2 MB for the next reviewed commit. Existing plain-text citations will not change. Repository files use relative paths. Remote citations retain query parameters, so avoid links containing private access tokens.
 
-Use the page field or arrows to navigate. Select the zoom percentage to fit the page. Cite writes a link with `#page=` when a file or URL exists. Select PDF text and choose Quote text to insert a Markdown quotation with its source. For scanned pages, select Crop and drag over the page to insert a PNG and page reference. The original document remains unchanged. Video position and PDF page are stored in this browser only.
+Use the page field or arrows to navigate. Select the zoom percentage to fit the page. Cite writes a link with `#page=` when a file or URL exists. Select PDF text and choose Quote text to insert a Markdown quotation with its source. For scanned pages, select Crop and drag over the page to insert a snapshot and page reference. The original document remains unchanged. Video position and PDF page are stored in this browser only.
 
 ### PowerPoint
 
@@ -151,14 +152,14 @@ Open a note and choose **Sources → PowerPoint → Open local PPTX**, or drag o
 
 **Read a slide.** Select a thumbnail, enter a slide number or use the arrows. Search matches titles, slide text and table cells. Press Enter for the next match. Clear the search to restore all thumbnails. The percentage resets zoom to fit. A crossed-out slide number indicates a hidden slide. Expand **Inspect text, tables and notes** to read the extracted content. Read-only branches allow viewing.
 
-**Take an excerpt.** Place the caret in your note. Under **This slide**, choose Text, Tables or Speaker notes. For a single original picture, choose **Pictures** and select its thumbnail. **Full slide PNG** captures the preview. Choose **Crop** and drag to capture a region. **Cite** inserts the filename and original slide number as plain text, such as `Island.pptx · p. 3`. Excerpts include the same reference. **Insert slide content** combines the slide text, tables, pictures and citation, leaving out speaker notes.
+**Take an excerpt.** Place the caret in your note. Under **This slide**, choose Text, Tables or Speaker notes. For a single original picture, choose **Pictures** and select its thumbnail. **Full slide snapshot** captures the preview using the current quality setting. Choose **Crop** and drag to capture a region. **Cite** inserts the filename and original slide number as plain text, such as `Island.pptx · p. 3`. Excerpts include the same reference. **Insert slide content** combines the slide text, tables, pictures and citation, leaving out speaker notes.
 
 **Convert a presentation.**
 
 1. Choose **Convert deck**. Search filters the thumbnails only. Conversion uses presentation order and keeps the original slide numbers.
 2. By default, slide titles become H2 headings. On a slide without a title placeholder, Markbay tries a large single line near the top, then uses the slide number. Text, nested lists, Markdown tables, original pictures and references are included. The first table row becomes the header. Merged cells may require editing. Speaker notes, snapshots and hidden slides are opt-in. Turn off original pictures to import text without attachments.
 3. Choose **Insert in current note** or edit the proposed filename and choose **Create note**. A new note goes in the current folder. Existing notes are never overwritten by Create note.
-4. Check **Changes**. Picture links are relative to the note’s `assets/` folder. The pending set can contain up to 35 new attachments and 7,400,000 bytes total, with a 6,200,000-byte per-image limit. If the selection exceeds a limit, reduce the options or insert individual slides. Review the Markdown and all staged files before confirming a commit.
+4. Check **Changes**. Picture links are relative to the note’s `assets/` folder. The pending set can contain up to 100 new attachments and 50 MB total, with a 10 MB per-image limit. If the selection exceeds a limit, reduce the options or insert individual slides. Review the Markdown and all staged files before confirming a commit.
 
 **Check the preview.** The static renderer approximates fonts, layout, formatting and shapes. Charts, SmartArt, animations, embedded objects and some image types may be omitted. Use the original presentation to verify details before taking a screenshot. Supported original pictures are PNG, JPEG, GIF and WebP. External media are not fetched. Very large expanded documents may exceed memory safeguards.
 

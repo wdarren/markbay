@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.0" src="https://img.shields.io/badge/version-1.7.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.1" src="https://img.shields.io/badge/version-1.7.1-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.7.0** · Open **Sources → PowerPoint** to read a local `.pptx` alongside your note. Pick an excerpt or turn one presentation into Markdown. [PowerPoint walkthrough](docs/USER-GUIDE.md#powerpoint)
+**New in v1.7.1** · Drag a picture to move it, remove an extra blank line and switch modes without losing your place. The live meter counts pending attachments. [Image and upload controls](docs/USER-GUIDE.md#pictures-and-attachment-usage) · [PowerPoint walkthrough](docs/USER-GUIDE.md#powerpoint)
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 
@@ -46,25 +46,25 @@ You need personal GitHub and Cloudflare accounts and a notes repository with at 
 
 ## From screenshot to commit
 
-Paste a screenshot into `Travel/Island.md` and type a caption under the image. Markbay stages the file in the adjacent `assets/` folder and uses a relative path.
+Paste a screenshot into `Travel/Island.md`. Markbay stages the file beside the note and inserts a relative Markdown link. You can add optional alt text in the brackets.
 
 ```markdown
-![Morning ridge](assets/Island20261225-061530.png)
-
-*Morning ridge*
+![Morning ridge](assets/Island20261225-061530.webp)
 ```
+
+Remove the last reference to a new picture to exclude it from the upload and reclaim capacity. Undo restores the reference. Other notes can share the picture. Files already on GitHub are left alone.
 
 Filenames use the note name and Taipei time, with a suffix for collisions. Open **Changes** with Ctrl+S or ⌘S, review the diff and the image, check the branch, and confirm the commit. GitHub receives the batch in one commit.
 
 > [!IMPORTANT]
-> **Uncommitted changes live only in the current tab.** The shortcut opens review. Wait for a successful push before closing or reloading, especially on mobile.
+> **Before confirmation, drafts live only in this tab.** The shortcut opens review. After confirmation, GitHub can receive individual files even if the final commit fails. Wait for a successful push before closing or reloading, especially on mobile.
 
 ## What you can do
 
 | Task | How |
 | --- | --- |
-| Write | Edit visually or in Markdown. Keep filenames separate from H1 headings. Work with YAML, tables, checklists and captions. |
-| Collect sources | Paste web clips, link YouTube timestamps, quote PDF pages, or insert slide text, tables, images, speaker notes and PNG crops. |
+| Write | Edit visually or in Markdown. Keep filenames separate from H1 headings. Edit YAML, tables, checklists and ordinary Markdown image links. |
+| Collect sources | Paste web clips, link YouTube timestamps, quote PDF pages, or insert slide text, tables, images, speaker notes and cropped snapshots. |
 | Navigate | Jump through the outline, fold by H1, H2 or H3 and resize or hide the sidebar. |
 | Find and connect | Search with `tag:travel path:Drafts [status:ongoing]`. Type `[[` to insert a relative Markdown link or Wikilink. Find backlinks and unlinked mentions. |
 | Organize | Preview path updates on moves and renames. Take exclusive attachments along with a single note and leave shared ones in place. |
@@ -83,11 +83,11 @@ Filenames use the note name and Taipei time, with a suffix for collisions. Open 
 | Area | Scope |
 | --- | --- |
 | Notes | UTF-8 `.md`. Up to 2,500,000 bytes to open and 1,200,000 UTF-16 units per note to commit. Use Markdown mode for custom syntax. |
-| Images | Paste, drop or pick PNG, JPEG, WebP or GIF up to 6 MB each. HTML paste tries to save supported images locally. Note rendering only loads images from the repository. |
+| Images | Paste, drop or pick PNG, JPEG, WebP or GIF up to 10 MB each after processing. Choose **Original** before inserting a drawing, or keep **Auto WebP** to reduce file size. Note rendering only loads images from the repository. |
 | PowerPoint | One local, unencrypted `.pptx` up to 50 MB and 500 slides. Static previews may omit complex graphics. The original stays local. Only material you insert is staged for review. |
 | Other files | Read a PDF in Sources. Open repository Word, Excel and PowerPoint files on GitHub. Arbitrary uploads, Git LFS editing and plugin execution are unsupported. |
 | Folders | Empty folders use `.gitkeep`. Hidden or unsupported items outside the file list may remain at the old path. |
-| Commit | 500 changes plus two indexes of up to 9 MB each. Up to 35 new attachments, 7,400,000 binary bytes total and a 19,900,000-byte encoded request. These limits apply together. |
+| Commit | 500 changes plus two indexes of up to 9 MB each. Up to 100 new attachments totaling 50 MB, including attached PDFs up to 6.2 MB each. After confirmation, uploads run in batches. One final request of up to 19,900,000 bytes carries text, indexes and attachment receipts. |
 | Scale | Up to 2,000 repositories. Markbay stops if a Git tree exceeds 40,000 entries or GitHub returns an incomplete tree. |
 
 ## Roadmap

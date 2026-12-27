@@ -54,6 +54,7 @@ async function runSearch(tree,s,terms,signal){
   s.sync()
   const rows=[]
   for(const f of s.work.visible){
+    if(f.unused)continue
     const row=s.rows.get(f)
     const hit=Knowledge.match(f,row,terms)
     if(hit)rows.push({f,row,...hit})

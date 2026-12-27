@@ -103,7 +103,7 @@
  #sourceToggle{width:33px;flex:none}
  .sourceHint{font-size:13px}
 }
-.withSources footer,.mbTyping footer,.mbTyping #notice{display:none}
+.withSources footer:has(#capacity[hidden]),.mbTyping footer:has(#capacity[hidden]),.mbTyping #notice{display:none}
 .mbTyping{height:var(--visible);transform:translateY(var(--lift))}
 .mbTyping.withSources .sourceQuick{display:flex}
 .mbTyping .stampList,.mbTyping .vidTools>.stampBtn{display:none}

@@ -85,7 +85,7 @@ function problem(code,extra={}){
 async function api(op,query,signal){
   if(Date.now()<pausedUntil)throw problem('rate_limited')
   if(op==='tree'&&!query.repo)query=current.repo?{repo:current.repo,branch:current.branch}:{}
-  if(op==='file'||op==='commit')query={...query,ticket}
+  if(op==='file'||op==='commit'||op==='attachments')query={...query,ticket}
   let response
   try{
     response=await fetch('/api/vault/'+op,{method:'POST',mode:'same-origin',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),signal})
@@ -188,6 +188,7 @@ function layoutTree(){
   if(!db)return
   if(knowledgeTree(q))return
   function row(f,d){
+    if(f.unused||f.kind==='dir'&&db.dirs.get(f.path)?.length&&db.dirs.get(f.path).every(child=>child.unused)&&!files.some(x=>x.path===f.path))return
     const dir=f.kind==='dir',expanded=openDirs.has(f.path)
     const b=button('',()=>{
       if(dir&&!q){
@@ -233,7 +234,7 @@ function counts(list){
   return [list.filter(f=>f.kind==='note').length,list.filter(f=>f.kind==='image').length,list.filter(f=>f.kind==='file').length]
 }
 function directory(dir){
-  const items=db.dirs.get(dir),folders=items.filter(f=>f.kind==='dir'),loose=items.filter(f=>f.kind!=='dir')
+  const items=db.dirs.get(dir).filter(f=>!f.unused),folders=items.filter(f=>f.kind==='dir'),loose=items.filter(f=>f.kind!=='dir')
   const list=dir?files.filter(f=>f.path.startsWith(dir+'/')):files
   const [notes,images,docs]=counts(list)
   const wrap=el('section','directory')

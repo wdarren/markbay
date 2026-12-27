@@ -58,7 +58,8 @@ window.MarkbayPdf=({view,txt,btn,insert,download,progress,quick,editable})=>{
   function stage(){
     if(!info?.local||!doc||working||!editable())return
     const blob=info.local
-    if(blob.size>6200000)return toast(txt('暫存 PDF 上限為 6.2 MB，仍可在本機閱讀。','PDF exceeds the 6.2 MB attachment limit. Local reading is available.'))
+    const over=blob.size>FolioModel.limits.pdf?Attachments.reason('single'):Attachments.check([blob])
+    if(over)return toast(over)
     try{
       const base=blob.name.replace(/\.pdf$/i,'').replace(/[\\:*?"<>|#\[\]\u0000-\u001f]/g,'-').replace(/^\.+/,'').trim().slice(0,80)||'document'
       const dir=join(dirname(active),'assets')

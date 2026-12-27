@@ -93,3 +93,16 @@
 }
 
 @media (max-width:850px){@container (max-width:235px){.brand .version{display:none}}}
+
+/* Keep capacity accessible while the reference dock is open. */
+#capacity,#quality{min-height:26px;padding:2px 6px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#capacity.nearLimit{color:#9e3c12;background:#fff3e8}
+#quality{border:1px solid var(--line)}
+#quality[aria-pressed=true]{color:var(--accent);background:var(--tint)}
+.usage{border-radius:9px;background:var(--tint);padding:9px 12px;margin:0 0 10px;color:var(--ink);font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+.usageRow{display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:10px}
+.usage progress{display:block;width:100%;height:5px;margin:5px 0;accent-color:var(--accent)}
+main footer{gap:8px;padding-inline:12px}
+@container(max-width:780px){footer:has(#capacity:not([hidden])) #footLink{display:none}}
+@container(max-width:560px){footer:has(#capacity:not([hidden])) #status{display:none}main footer{padding-inline:4px;gap:3px;justify-content:space-evenly}}
+@container(max-width:345px){footer:has(#capacity:not([hidden])) #fastChanges{display:none}}

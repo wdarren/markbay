@@ -49,15 +49,71 @@ const FolioModel=(()=>{
     if(f.original?.includes('\r\n'))md=md.replace(/\r?\n/g,'\r\n')
     return md
   }
+  // Decimal MB. Only image insertions are reference-managed. A PDF is an
+  // explicit "Attach" action and remains pending even without an inline link.
+  const limits={image:10_000_000,pdf:6_200_000,bytes:50_000_000,count:100}
+  function capacity(bytes,count,item){
+    if(!item?.size||item.size>(item.type==='application/pdf'?limits.pdf:limits.image))return 'single'
+    if(count>=limits.count)return 'count'
+    if(bytes+item.size>limits.bytes)return 'total'
+    return ''
+  }
   class Drafts{
     constructor(rows){this.entries=rows.map(rawFile);this.rebuild()}
-    rebuild(){this.visible=this.entries.filter(f=>!f.deleted);this.db=build(this.entries)}
-    get dirty(){return this.entries.filter(change)}
+    rebuild(){
+      this.visible=this.entries.filter(f=>!f.deleted)
+      this.db=build(this.entries)
+      this.linkCache=new WeakMap()
+      this.managed=this.visible.filter(f=>!f.base&&f.blob&&f.kind==='image')
+      this.checkImages()
+    }
+    // Keep excluded blobs in the in-memory catalog for Undo and name reservation.
+    // Resolve links from current text first, then the index for unopened notes.
+    checkImages(){
+      if(!this.managed.length)return false
+      const used=new Set()
+      for(const note of this.notes){
+        const input=note.text??this.indexRows?.get(note)?.links
+        if(input==null)continue
+        let cached=this.linkCache.get(note)
+        if(cached?.input!==input){
+          const refs=new Set()
+          const add=(raw,wiki)=>{
+            const hit=resolve(this.db,note.path,raw,wiki)
+            if(hit?.file?.blob)refs.add(hit.file)
+            for(const candidate of hit?.choices||[])if(candidate.blob)refs.add(candidate)
+          }
+          if(typeof input==='string')visit(input,add)
+          else for(const {raw,wiki} of input)add(raw,wiki)
+          cached={input,refs};this.linkCache.set(note,cached)
+        }
+        for(const f of cached.refs)used.add(f)
+      }
+      let changed=false
+      for(const f of this.managed){
+        const unused=!used.has(f)
+        if(unused!==f.unused)changed=true
+        f.unused=unused
+      }
+      return changed
+    }
+    get dirty(){return this.entries.filter(f=>!f.unused&&change(f))}
+    usage(){
+      let bytes=0,count=0,images=0,excluded=0,saved=0
+      for(const f of this.visible){
+        if(!f.blob)continue
+        if(f.unused){excluded++;saved+=f.blob.size;continue}
+        bytes+=f.blob.size;count++
+        if(f.kind==='image')images++
+      }
+      return {bytes,count,images,excluded,saved}
+    }
     get notes(){return this.visible.filter(x=>x.kind==='note')}
     update(f,text){
       const next=denormalize(f,text)
       if(f.text!==next)this.lastMove=null
       f.text=next;f.size=bytes(next)
+      return this.checkImages()
     }
     create(path,kind,blob){
       if(!safe(path))throw Error(mbText('名稱無效，請移除特殊符號或過長文字。'))
@@ -176,5 +232,5 @@ const FolioModel=(()=>{
     for(let r=sx;r<Math.min(x.length,sx+2);r++)out(' ',x[r])
     return lines
   }
-  return {Drafts,change,join,inside,relative,visit,diff,escapePath,rewrite,safe}
+  return {Drafts,limits,capacity,change,join,inside,relative,visit,diff,escapePath,rewrite,safe}
 })()

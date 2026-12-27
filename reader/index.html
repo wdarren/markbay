@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f8f8">
 <meta name="referrer" content="no-referrer">
-<title>Markbay · v1.7.0</title>
+<title>Markbay · v1.7.1</title>
 <link rel="stylesheet" href="/reader.css">
 <script src="/i18n.js" defer></script>
 <script src="/vendor/marked.js" defer></script>
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/switch.css">
 <script src="/model.js" defer></script>
 <script src="/reader.js" defer></script>
+<script src="/attachments.js" defer></script>
 <script src="/studio.js" defer></script>
 <link rel="icon" type="image/webp" href="FOLIO_MARK">
 <link rel="stylesheet" href="/knowledge.css">
@@ -37,7 +38,7 @@
 <body>
 <div id="shade" hidden></div>
 <aside id="sidebar">
-<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.7.0</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
+<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.7.1</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
 <label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜尋筆記、標籤、屬性" aria-label="搜尋筆記、標籤、屬性" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
 <div id="scopes" class="scopes" hidden></div>
 <div id="addRow"><button id="addNote" class="primary" aria-label="新增筆記">＋ 新增筆記</button><button id="addFolder" aria-label="新增資料夾" title="新增資料夾" data-icon="newFolder"></button></div>
@@ -64,7 +65,7 @@
 <div id="notice" role="alert" hidden></div>
 <div id="desk"><section id="sourcePane" hidden></section><div id="sourceSplit" role="separator" tabindex="0" hidden></div><div id="writing"><div id="scroll"><div id="page"><div class="loading"><i class="spin" data-icon="sync"></i>正在連接 GitHub…</div></div></div>
 <div id="editorSlot" hidden></div></div></div>
-<footer><span id="status" role="status">連接中</span><button id="fastChanges" hidden></button><span id="info"></span><button id="footLink" data-icon="branch" title="切換儲存庫與分支">GitHub</button></footer>
+<footer><span id="status" role="status">連接中</span><button id="fastChanges" hidden></button><span id="info"></span><button id="capacity" hidden></button><button id="quality" aria-pressed="false" hidden></button><button id="footLink" data-icon="branch" title="切換儲存庫與分支">GitHub</button></footer>
 </main>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="panelHead"><strong id="panelTitle"></strong><button id="dismiss" data-icon="close" aria-label="關閉"></button></div><div id="panelBody"></div></dialog>
 <dialog id="view"><div class="panelHead"><strong id="imageTitle"></strong><button id="closeImg" data-icon="close" aria-label="關閉圖片"></button></div><div id="zoom"></div></dialog>

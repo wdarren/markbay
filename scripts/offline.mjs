@@ -17,4 +17,4 @@ a['/video.js']=a['/video.js'].replace("hint.textContent=txt(","hint.textContent=
 const scripts=[['downloadScript','/download.js'],['pdfScript','/vendor/pdf.js'],['pdfThread','/vendor/pdf.worker.js']]
 const init=scripts.map(([id,key])=>'window.'+id+'=URL.createObjectURL(new Blob(['+JSON.stringify(a[key])+'],{type:"text/javascript"}));').join('\n')
 const out=page('/').replace('</head>','<script src="'+js(init)+'"></script></head>')
-writeFileSync('dist/Markbay-v1.7.0-Preview.html','<!--\n'+readFileSync('LICENSE','utf8')+'\n'+a['/vendor/pdf-LICENSE.txt']+'\n-->\n'+out)
+writeFileSync('dist/Markbay-v1.7.1-Preview.html','<!--\n'+readFileSync('LICENSE','utf8')+'\n'+a['/vendor/pdf-LICENSE.txt']+'\n-->\n'+out)

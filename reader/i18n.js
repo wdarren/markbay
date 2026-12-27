@@ -3,6 +3,10 @@
 // Never translate arbitrary text from the vault, a path, or a Git diff.
 const mbText=(()=>{
   const english={
+    "文字、索引和附件清單合計超出 19.9 MB。請取消勾選索引或減少變更。": "Text, indexes and the file list exceed 19.9 MB. Omit the indexes or reduce the changes.",
+    "筆記已變更，請重新插入圖片。": "The note changed. Insert the image again.",
+    "正在傳送附件 {0} / {1}，完成後會建立一筆提交。": "Uploading attachments {0} / {1}. One commit follows.",
+    "變更清單已更新，請重新確認。": "The change list has changed. Review it again.",
     "回到知識庫首頁": "Vault home",
     "Markbay 首頁": "Markbay home",
     "關閉側欄": "Close sidebar",
@@ -44,7 +48,6 @@ const mbText=(()=>{
     "檢視變更": "Review changes",
     "開啟": "Open",
     "Markbay · 編輯": "Markbay · Editor",
-    "新增圖片說明": "Add a caption",
     "筆記內文": "Note body",
     "Markdown 原始碼": "Markdown source",
     "拖曳圖片到這裡，或按 ": "Drop images here or press ",
@@ -369,7 +372,7 @@ const mbText=(()=>{
     "收合全部": "Fold all",
     "支援 PNG、JPEG、WebP、GIF": "Supported formats include PNG, JPEG, WebP and GIF",
     "插入失敗，請點內文再試": "Click in the note and try inserting again",
-    "請使用 6 MB 以下的 PNG、JPG、WebP 或 GIF 圖片": "Choose a PNG, JPG, WebP or GIF up to 6 MB",
+    "請使用 10 MB 以下的 PNG、JPG、WebP 或 GIF 圖片": "Choose a PNG, JPG, WebP or GIF up to 10 MB",
     "更多編輯工具": "More editing tools",
     "圖片暫時無法讀取 · ": "Cannot load image · ",
     "完成任務": "Complete task",

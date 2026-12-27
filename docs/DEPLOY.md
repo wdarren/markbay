@@ -1,4 +1,4 @@
-# Deploy Markbay v1.7.0
+# Deploy Markbay v1.7.1
 
 English · [繁體中文](DEPLOY.zh-TW.md)　|　[Home](../README.md) · [User guide](USER-GUIDE.md) · [Changelog](../CHANGELOG.md)
 
@@ -84,9 +84,9 @@ Save and deploy the settings. Visit the configured address and choose **Sign in 
 
 Commit valuable drafts before reloading. Record your current Worker version for rollback. To test unreviewed changes, use a separate Worker, a test GitHub App and a test notes repository with independent credentials.
 
-When upgrading from v1.0 through v1.6, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
+When upgrading from v1.0 through v1.7.0, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
 
-1. Verify **v1.7.0** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
+1. Verify **v1.7.1** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
 2. Open a test repository and watch **Index**. The first run reads Markdown files. If GitHub rate-limits requests, wait and retry.
 3. To persist indexes, select **Index → Commit index only**. Review branch and visibility before confirming. Expect only `.markbay/index.json` and `.markbay/search-index.json`. Readers can see properties and search terms.
 4. Reopen the branch. Test search, tags, `[[`, and moving a note with exclusive and shared attachments. Inspect the preview. You can discard the test changes.
@@ -102,7 +102,7 @@ When upgrading from v1.0 through v1.6, keep the same app, redirect URI and five 
 | Switch language on the sign-in page and again from the workspace menu | Labels change. Filenames, text and drafts stay intact. |
 | Choose the authorized test repository and branch | The picker shows granted repositories. Protected branches are read-only. |
 | Create a note with H1 and H2, then insert a line between them | Both headings survive switching editor modes. Inspect the diff under **Changes**. |
-| Paste a small PNG and type a caption | The file tree shows `assets/NoteYYYYMMDD-HHmmss.png`. The note and file are pending together. GitHub is unchanged. |
+| Select Original and paste a small PNG | The file tree shows `assets/NoteYYYYMMDD-HHmmss.png`. The note and file are pending together. GitHub is unchanged. |
 | Try changing branches and choose **Keep drafts and go back** | The branch and draft stay intact. |
 | Check the target branch, enter a message and confirm the push | One commit contains the note and image. The changes count returns to zero and the image loads after reopening. |
 | Choose **Sign out of Markbay** | The login page returns. Your separate GitHub session may still be active. |
