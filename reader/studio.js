@@ -542,12 +542,12 @@ function switchLanguage(choice){
   }
   layoutTree();crumb()
   if(sample)$('notice').replaceChildren(el('span','',mbText('離線範例 · 無法提交至 GitHub')),action(mbText('重新連線'),refresh))
+  window.Sources?.translate()
   if(editing){
     $('edit').textContent=mbText('閱讀')
     $('edit').title=mbText('切換到閱讀模式')
     frame.title=mbText('圖文與 Markdown 編輯器')
     frame.contentWindow.relabelEditor?.()
-    window.Sources?.translate()
     $('info').textContent=db.exact.get(active).text.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元')
   }else{
     const top=$('scroll').scrollTop

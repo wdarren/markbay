@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.6.0" src="https://img.shields.io/badge/version-1.6.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.0" src="https://img.shields.io/badge/version-1.7.0-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.6.0 新功能**　貼上網頁圖文與表格，從「參考資料」開啟 YouTube 或 PDF，在筆記內插入時間戳記、頁碼、選取文字與局部截圖。請參考[使用手冊](docs/USER-GUIDE.zh-TW.md)。
+**v1.7.0 新功能**　在「參考資料 → PowerPoint」開啟本機 `.pptx`，一邊閱讀一邊摘錄，也可將單份簡報轉成 Markdown。[PowerPoint 操作說明](docs/USER-GUIDE.zh-TW.md#powerpoint)
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 
@@ -69,6 +69,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 | 工作 | 使用方式 |
 | --- | --- |
 | 寫筆記 | 切換圖文與 Markdown 原文模式。檔名獨立於 H1，可編輯 YAML 屬性、表格和圖片說明 |
+| 摘錄資料 | 貼上網頁圖文，插入 YouTube 時間戳記、PDF 引文，或擷取投影片文字、表格、圖片、講者備忘稿及局部截圖 |
 | 閱讀長文 | 使用大綱跳至段落，依 H1、H2 或 H3 收合標題。拖曳調整側欄寬度，手機上可收起側欄 |
 | 找筆記 | 按 `/` 搜尋檔名、內文、標籤或屬性。例 `tag:旅行 path:草稿 [status:ongoing]`。輸入 `[[` 可插入 Markdown 相對連結或 Wikilink。雙向連結面板可列出引用來源及未連結提及 |
 | 移動資料夾 | 拖曳或改名時預覽連結更新。移動筆記時可帶走其專屬附件，共用附件留在原處 |
@@ -88,7 +89,8 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 | --- | --- |
 | 筆記 | UTF-8 `.md`。開啟上限 2,500,000 bytes，提交每篇上限 1,200,000 個 UTF-16 單位。特殊外掛語法建議用原文模式編輯 |
 | 圖片 | 可貼上、拖入或選取 PNG、JPEG、WebP、GIF。建議每張 6 MB 以內。網頁貼上會嘗試下載圖片。閱讀時僅載入庫內圖片 |
-| 其他附件 | 可在參考資料閱讀 PDF。Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
+| PowerPoint | 一次開啟一份未加密的本機 `.pptx`，最多 50 MB、500 頁。靜態預覽可能省略複雜圖形。原始簡報留在本機，只有插入的內容會進入待確認的變更 |
+| 其他附件 | 可在參考資料閱讀 PDF。庫內 Word、Excel、PowerPoint 可前往 GitHub 查看。未提供任意檔案上傳、Git LFS 內容編輯或外掛執行 |
 | 資料夾 | 空資料夾以 `.gitkeep` 追蹤。操作只涵蓋清單內的項目，隱藏檔或未支援的檔案可能留在舊路徑 |
 | 批次提交 | 上限 500 項變更及兩份索引（各 9 MB 以內）、35 個新附件，附件合計最多 7,400,000 bytes，編碼後請求最多 19,900,000 bytes |
 | 規模 | 最多檢索 2,000 個儲存庫。Git tree 超過 40,000 項或 GitHub 回傳不完整時停止載入 |
@@ -110,7 +112,7 @@ npm run test:runtime
 npm run dry-run
 ```
 
-- `npm test` 建置程式，測試 Markdown、連結、草稿、切換保護、模擬介面和 Git 提交。Git 測試使用獨立的暫存儲存庫。
+- `npm test` 建置程式，測試 PPTX 擷取、Markdown、連結、草稿、切換保護、模擬介面和 Git 提交。Git 測試使用獨立的暫存儲存庫。
 - `npm run test:runtime` 在 Miniflare / workerd 中模擬 GitHub 登入與讀取。`npm run dry-run` 驗證 Wrangler 打包，不會部署。
 - `npm run test:browser` 是選用的 Chromium 測試。開發環境需另備 `playwright-core` 與 Chromium，可用 `CHROME_PATH` 指定執行檔。測試使用虛構資料，不連線至真實 GitHub。
 - `reader/` 負責工作區，`editor/` 負責編輯器，`legacy/` 放共用元件和第三方函式庫，`worker/` 負責驗證與 GitHub API。

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.6.0" src="https://img.shields.io/badge/version-1.6.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.0" src="https://img.shields.io/badge/version-1.7.0-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.6.0** · Paste web content and tables. Open Sources for YouTube timestamps, PDF citations, text excerpts and image crops. See the [user guide](docs/USER-GUIDE.md).
+**New in v1.7.0** · Open **Sources → PowerPoint** to read a local `.pptx` alongside your note. Pick an excerpt or turn one presentation into Markdown. [PowerPoint walkthrough](docs/USER-GUIDE.md#powerpoint)
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 
@@ -64,6 +64,7 @@ Filenames use the note name and Taipei time, with a suffix for collisions. Open 
 | Task | How |
 | --- | --- |
 | Write | Edit visually or in Markdown. Keep filenames separate from H1 headings. Work with YAML, tables, checklists and captions. |
+| Collect sources | Paste web clips, link YouTube timestamps, quote PDF pages, or insert slide text, tables, images, speaker notes and PNG crops. |
 | Navigate | Jump through the outline, fold by H1, H2 or H3 and resize or hide the sidebar. |
 | Find and connect | Search with `tag:travel path:Drafts [status:ongoing]`. Type `[[` to insert a relative Markdown link or Wikilink. Find backlinks and unlinked mentions. |
 | Organize | Preview path updates on moves and renames. Take exclusive attachments along with a single note and leave shared ones in place. |
@@ -83,7 +84,8 @@ Filenames use the note name and Taipei time, with a suffix for collisions. Open 
 | --- | --- |
 | Notes | UTF-8 `.md`. Up to 2,500,000 bytes to open and 1,200,000 UTF-16 units per note to commit. Use Markdown mode for custom syntax. |
 | Images | Paste, drop or pick PNG, JPEG, WebP or GIF up to 6 MB each. HTML paste tries to save supported images locally. Note rendering only loads images from the repository. |
-| Other files | Read a PDF in Sources. Open Word, Excel and PowerPoint files on GitHub. Arbitrary uploads, Git LFS editing and plugin execution are unsupported. |
+| PowerPoint | One local, unencrypted `.pptx` up to 50 MB and 500 slides. Static previews may omit complex graphics. The original stays local. Only material you insert is staged for review. |
+| Other files | Read a PDF in Sources. Open repository Word, Excel and PowerPoint files on GitHub. Arbitrary uploads, Git LFS editing and plugin execution are unsupported. |
 | Folders | Empty folders use `.gitkeep`. Hidden or unsupported items outside the file list may remain at the old path. |
 | Commit | 500 changes plus two indexes of up to 9 MB each. Up to 35 new attachments, 7,400,000 binary bytes total and a 19,900,000-byte encoded request. These limits apply together. |
 | Scale | Up to 2,000 repositories. Markbay stops if a Git tree exceeds 40,000 entries or GitHub returns an incomplete tree. |
@@ -105,7 +107,7 @@ npm run test:runtime
 npm run dry-run
 ```
 
-- `npm test` builds the app and checks Markdown, links, drafts, switching, UI and Git commits in an isolated repository.
+- `npm test` builds the app and checks PPTX extraction, Markdown, links, drafts, switching, UI and Git commits in an isolated repository.
 - `npm run test:runtime` exercises sign-in and read requests in Miniflare / workerd with simulated GitHub responses. The Wrangler dry run checks packaging without deploying.
 - For `npm run test:browser`, provide `playwright-core` and Chromium. Set `CHROME_PATH` to the executable. The tests use fictional data.
 - Edit `reader/` for the workspace, `editor/` for editing, `legacy/` for shared components and vendors, and `worker/` for authentication and GitHub access.

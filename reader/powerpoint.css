@@ -1,0 +1,56 @@
+/* Single local PowerPoint source. Keep the slide and controls usable in a
+   narrow split pane, including the stacked tablet layout. */
+.sourceView.pptx{padding:12px;gap:6px;min-height:100%}
+.pptDrop{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:36px 15px;gap:10px;flex:1;border:1px dashed #c6cacf;border-radius:12px;background:#fafafa}
+.pptDrop.over{background:#edf3fa;border-color:#5e85a9}
+.pptDrop .glyph{color:#b9472b;background:#fae9e0;border-radius:10px;width:48px;height:48px;margin-bottom:6px}
+.pptDrop .glyph svg{width:26px;height:26px}
+.pptDrop small,.pptDrop p{max-width:36ch}
+.pptLoaded{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.pptControls,.pptSearch,.pptModes,.pptButtons,.pptDestination{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pptSearch{flex:1;min-width:min(100%,145px);flex-wrap:nowrap}
+.pptSearch input,.pptDestination input{width:100%;flex:1}
+.pptSearch small:empty,.pptWarning:empty{display:none}
+.pptControls .pdfTools{flex:1;min-width:min(100%,285px);gap:3px}
+.pptControls .pdfTools input{width:52px;padding-inline:3px}
+.pptControls .pdfTools button{padding-inline:6px}
+.pptControls .pdfTools span{min-width:32px}
+.pptViewport{background:#eceef0;border-radius:8px;overflow:auto;overscroll-behavior:contain;position:relative;height:clamp(128px,57cqw,46dvh);flex:none}
+.pptViewport .pdfSheet{top:50%;transform:translateY(-50%)}
+.pptViewport .pdfSheet.enlarged{top:0;transform:none}
+.pptStrip{display:flex;align-items:stretch;overflow:auto;gap:6px;padding:2px;scrollbar-width:thin}
+.pptThumb{display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-width:80px;font-size:11px;line-height:1.2;background:#f6f7f8;border:1px solid #e3e5e7;padding:3px;font-variant-numeric:tabular-nums}
+.pptThumb canvas{width:74px;height:41px;object-fit:contain}
+.pptThumb[aria-pressed=true]{border-color:#ae4027;box-shadow:0 0 0 1px #ae4027;color:#972f19;background:#fff6f2}
+.pptThumb.isHidden{text-decoration:line-through;border-style:dashed}
+.pptWarning{color:#91551e}
+.pptModes{background:#f1f2f3;border-radius:9px;padding:3px;flex-wrap:nowrap;gap:0}
+.pptModes button{flex:1;min-height:32px}
+.pptModes [aria-pressed=true]{background:white;box-shadow:0 1px 4px #0001;color:var(--ink);font-weight:600}
+.pptButtons button{flex:1 0 auto}
+.pptButtons [aria-pressed=true]{background:#e6edfa;color:#1e466c}
+.pptGallery{display:flex;gap:8px;overflow:auto}
+.pptGallery button{flex-direction:column;font-size:12px}
+.pptGallery img{width:94px;height:64px;object-fit:contain}
+.pptSummary{color:#51585e;font-size:13px;overflow-wrap:anywhere}
+.pptSummary summary{cursor:pointer;padding-block:6px}
+.pptSummary>div{max-height:255px;overflow:auto;padding:8px;background:#f8f9fa;white-space:pre-wrap;user-select:text}
+.pptForm{display:grid;gap:10px}
+.pptOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:4px 8px}
+.pptOptions label{display:flex;gap:7px;align-items:center;cursor:pointer;min-height:30px;font-size:13px}
+.pptOptions input{width:17px;height:17px;min-height:0;margin:0;accent-color:#282828}
+.pptDestination{flex-wrap:nowrap}
+.pptx .srcFeedback{color:#8b4228}
+@container (width < 480px){
+ .sourceTabs{padding:0 5px;gap:2px;overflow-x:auto}
+ .sourceTabs button{padding-inline:6px;gap:4px}
+ .sourceTab .glyph,.sourceTab .ytMark{display:none}
+ .sourceView.pptx{padding:8px;font-size:13px}
+ .pptLoaded{gap:7px}
+ .pptButtons button{padding-inline:7px}
+}
+@container (width < 315px){
+ .sourceTabs button{padding-inline:4px;font-size:12px}
+ .pptControls .pdfTools button{min-width:28px;padding-inline:4px}
+ .pptDestination{flex-wrap:wrap}
+}

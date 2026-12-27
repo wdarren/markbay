@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {JSDOM} from 'jsdom'
+import {fixture,png} from './deck.mjs'
+
+const dom=new JSDOM('',{runScripts:'outside-only'})
+Object.assign(dom.window,{TextDecoder,TextEncoder,Blob,DecompressionStream,setTimeout})
+const code=['reader/links.js','reader/model.js','legacy/images.js','reader/pptx.js','reader/pptx-notes.js']
+  .map(file=>readFileSync(file,'utf8')).join('\n')
+const {Pptx,PptxNotes,FolioModel}=dom.window.eval(code+'\n;({Pptx,PptxNotes,FolioModel})')
+const open=(data,name='Field notes.pptx')=>Pptx.open(new File([data],name))
+const signal=new AbortController().signal,txt=(_,en)=>en
+const deck=await open(fixture()),[a,b,c]=deck.slides
+assert.equal(a.title,'Island')
+assert.equal(b.hidden,true)
+assert.equal(c.title,'潮汐')
+assert.equal(c.pictures.length,0)
+assert.equal(c.partial,true)
+assert.equal(a.notes.length,1)
+assert.equal(a.pictures.length,1)
+assert.deepEqual(Buffer.from(await a.pictures[0].arrayBuffer()),png)
+assert.match(PptxNotes.searchText(a),/08:30/)
+const blocks=await PptxNotes.convert(deck,[a,c],PptxNotes.full,txt,signal)
+const note='Trip/Island guide.md'
+const drafts=new FolioModel.Drafts([])
+const {images,md}=PptxNotes.plan(drafts,note,blocks,true)
+assert.equal(drafts.dirty.length,0)
+assert.match(md,/^## Island\n\n- Ferry\n    - Map/)
+assert.ok(md.includes('| Wind \\| Sea | 08:30 |'))
+assert.ok(md.includes('Field notes.pptx · p. 3'))
+assert.doesNotMatch(md,/FOOTER|Private rehearsal|Secret slide|example.invalid/)
+assert.equal(images.length,1)
+assert.ok(md.includes('![](assets/Island%20guide'))
+const f=drafts.create(note,'note')
+drafts.update(f,md)
+for(const im of images)drafts.create(im.path,'image',im.blob)
+assert.equal(drafts.refs(f).missing.size,0)
+assert.equal(drafts.refs(f).targets.size,1)
+const opts=await PptxNotes.convert(deck,deck.slides,{text:true,notes:true},txt,signal)
+assert.match(opts.join(' '),/Private rehearsal.*Secret slide/s)
+assert.doesNotMatch(opts.join(' '),/##|\.pptx|08:30|FOOTER/)
+const many=Array(35).fill(a.pictures[0])
+assert.throws(()=>PptxNotes.plan(drafts,note,many,false),/capacity/)
+assert.throws(()=>PptxNotes.plan(drafts,note,[{size:4000000,type:'image/png'},{size:4000000}],false),/capacity/)
+assert.throws(()=>PptxNotes.plan(drafts,note,['a'.repeat(1200001)],false),/length/)
+assert.equal(drafts.dirty.length,2)
+await assert.rejects(open(fixture(),'legacy.ppt'))
+await assert.rejects(open(fixture().subarray(0,512)))
+await assert.rejects(open(fixture({prefix:'<!DOCTYPE root>'})))
+const damaged=fixture()
+damaged[damaged.indexOf(png)+1]^=1
+await assert.rejects(open(damaged))
+const [drawn]=(await open(fixture({drawn:true}))).slides
+assert.equal(drawn.title,'Field guide')
+assert.equal(drawn.texts.length,1)
+const unusable=await open(fixture({flip:true}))
+assert.equal(unusable.slides[0].partial,true)
+const escaped=await open(fixture({source:'![link](https://example.invalid/image) &lt;img&gt;'}))
+const [title]=await PptxNotes.convert(escaped,[escaped.slides[0]],{text:true},txt,signal)
+assert.ok(title.includes('!\\[link\\]')&&title.includes('\\<img\\>'))
+console.log('PASS · PPTX order, hidden slides, speaker notes, nested lists, tables, media, paths, limits and invalid input')
+dom.window.close()

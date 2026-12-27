@@ -1,10 +1,10 @@
-# Markbay v1.6.0 user guide
+# Markbay v1.7.0 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
 This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
 
-[First note](#your-first-note) · [Editing](#editing) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
+[First note](#your-first-note) · [Editing](#editing) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
 
 ![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
 
@@ -123,7 +123,7 @@ With no drafts, 15 minutes of inactivity clears the workspace. On a shared devic
 
 ## Paste from the web and use Sources
 
-Open a note and choose Edit. Put the caret where the reference should go. If you have not chosen a position, the first citation goes at the end. Sources opens beside your note or above it in portrait. Drag its divider to resize it or double-click to reset. YouTube and PDF share the same writing area. Switching tabs preserves the editor.
+Open a note and choose Edit. Put the caret where the reference should go. If you have not chosen a position, the first citation goes at the end. Sources opens beside your note or above it in portrait. Drag its divider to resize it or double-click to reset. YouTube, PDF and PowerPoint share the same writing area. Switching tabs preserves the editor.
 
 ### Web clips
 
@@ -144,3 +144,22 @@ Choose a repository PDF up to 13 MB, a local file or an HTTPS resource allowing 
 Local files are temporary. Choose Attach before citing to stage a PDF up to 6.2 MB for the next reviewed commit. Existing plain-text citations will not change. Repository files use relative paths. Remote citations retain query parameters, so avoid links containing private access tokens.
 
 Use the page field or arrows to navigate. Select the zoom percentage to fit the page. Cite writes a link with `#page=` when a file or URL exists. Select PDF text and choose Quote text to insert a Markdown quotation with its source. For scanned pages, select Crop and drag over the page to insert a PNG and page reference. The original document remains unchanged. Video position and PDF page are stored in this browser only.
+
+### PowerPoint
+
+Open a note and choose **Sources → PowerPoint → Open local PPTX**, or drag one file onto the PowerPoint pane. Use a recent browser with native raw DEFLATE support. Choose an unencrypted `.pptx` of up to 50 MB and 500 slides. Older `.ppt` files must first be saved as `.pptx`. Repository presentations still open on GitHub.
+
+**Read a slide.** Select a thumbnail, enter a slide number or use the arrows. Search matches titles, slide text and table cells. Press Enter for the next match. Clear the search to restore all thumbnails. The percentage resets zoom to fit. A crossed-out slide number indicates a hidden slide. Expand **Inspect text, tables and notes** to read the extracted content. Read-only branches allow viewing.
+
+**Take an excerpt.** Place the caret in your note. Under **This slide**, choose Text, Tables or Speaker notes. For a single original picture, choose **Pictures** and select its thumbnail. **Full slide PNG** captures the preview. Choose **Crop** and drag to capture a region. **Cite** inserts the filename and original slide number as plain text, such as `Island.pptx · p. 3`. Excerpts include the same reference. **Insert slide content** combines the slide text, tables, pictures and citation, leaving out speaker notes.
+
+**Convert a presentation.**
+
+1. Choose **Convert deck**. Search filters the thumbnails only. Conversion uses presentation order and keeps the original slide numbers.
+2. By default, slide titles become H2 headings. On a slide without a title placeholder, Markbay tries a large single line near the top, then uses the slide number. Text, nested lists, Markdown tables, original pictures and references are included. The first table row becomes the header. Merged cells may require editing. Speaker notes, snapshots and hidden slides are opt-in. Turn off original pictures to import text without attachments.
+3. Choose **Insert in current note** or edit the proposed filename and choose **Create note**. A new note goes in the current folder. Existing notes are never overwritten by Create note.
+4. Check **Changes**. Picture links are relative to the note’s `assets/` folder. The pending set can contain up to 35 new attachments and 7,400,000 bytes total, with a 6,200,000-byte per-image limit. If the selection exceeds a limit, reduce the options or insert individual slides. Review the Markdown and all staged files before confirming a commit.
+
+**Check the preview.** The static renderer approximates fonts, layout, formatting and shapes. Charts, SmartArt, animations, embedded objects and some image types may be omitted. Use the original presentation to verify details before taking a screenshot. Supported original pictures are PNG, JPEG, GIF and WebP. External media are not fetched. Very large expanded documents may exceed memory safeguards.
+
+**Privacy.** The original file is read in this tab and never attached, uploaded or sent to an AI service. Closing Sources or changing notes releases the presentation. Drafts remain in the tab. A confirmed commit sends the selected material to GitHub through your Worker. Original pictures may include areas cropped out in PowerPoint. Review those images, filenames, hidden slides and notes for sensitive information. Only commit material you are allowed to share.

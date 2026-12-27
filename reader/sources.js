@@ -51,6 +51,46 @@ window.Sources=(()=>{
     if(!editor()?.insertCitation){toast(txt('編輯器準備中','Editor is loading'));return false}
     return blob?editor().addClip(blob,md):editor().insertCitation(md,block)
   }
+  async function stageSlides(blocks,name,valid){
+    const currentNote=fileNow(),draft=work
+    const ready=()=>valid()&&enabled()&&canEdit()&&!updating&&!switchBusy&&work===draft&&currentNote===fileNow()&&session===work
+    if(!ready())throw Error('busy')
+    const create=name!==undefined
+    let path=active
+    if(create){
+      name=name.trim().replace(/\.md$/i,'')
+      path=join(dirname(active),name+'.md')
+      if(!name||name.includes('/')||!FolioModel.safe(path)||draft.taken(path))throw Error('path')
+    }else if(!editing){
+      mountEditor(currentNote)
+      await new Promise(resolve=>{
+        const timeout=setTimeout(resolve,8000)
+        frame.addEventListener('load',()=>{clearTimeout(timeout);resolve()},{once:true})
+      })
+    }
+    if(!ready()||!create&&!editor()?.insertCitation)throw Error('busy')
+    const {md,images}=PptxNotes.plan(draft,path,blocks,create)
+    const staged=[],last=draft.lastMove
+    try{
+      for(const {path,blob} of images)staged.push(draft.create(path,'image',blob))
+      if(create){
+        const note=draft.create(path,'note')
+        staged.push(note);draft.update(note,md+'\n')
+      }
+      sync()
+      if(!create&&!editor().insertCitation(md,true))throw Error('busy')
+    }catch(err){
+      for(const f of staged)draft.discard(f)
+      draft.lastMove=last;sync()
+      throw err
+    }
+    document.body.classList.remove('sourceFocus')
+    if(create){
+      await go(path)
+      if(!editing&&draft===work&&active===path)mountEditor(fileNow())
+    }
+    toast(txt('已暫存，請在「變更」檢查。','Staged for review in Changes.'))
+  }
   function schedule(){
     clearTimeout(refreshTimer)
     refreshTimer=setTimeout(()=>{if(!pane.hidden)modules[kind]?.refresh?.()},250)
@@ -68,7 +108,7 @@ window.Sources=(()=>{
     if(pane.hidden)return
     clearTimeout(refreshTimer)
     for(const m of Object.values(modules))m.destroy()
-    for(const k of Object.keys(modules))delete modules[k]
+    for(const k of Object.keys(modules)){delete modules[k];delete views[k]}
     topRow.replaceChildren();body.replaceChildren();bottom.replaceChildren()
     pane.hidden=splitter.hidden=bottom.hidden=true
     kind='';session=null
@@ -89,8 +129,8 @@ window.Sources=(()=>{
   }
   function controls(){
     topRow.replaceChildren()
-    for(const key of ['video','pdf']){
-      const b=tabs[key]=buttonFor(key==='video'?'YouTube':'PDF',()=>open(key),'sourceTab '+key)
+    for(const key of ['video','pdf','pptx']){
+      const b=tabs[key]=buttonFor({video:'YouTube',pdf:'PDF',pptx:'PowerPoint'}[key],()=>open(key),'sourceTab '+key)
       b.prepend(key==='video'?el('i','ytMark'):icon('file'))
       b.setAttribute('aria-pressed',String(key===kind))
       topRow.append(b)
@@ -135,8 +175,8 @@ window.Sources=(()=>{
     }
     for(const [k,v] of Object.entries(views))v.hidden=k!==kind
     if(!modules[kind]){
-      const init=kind==='video'?window.MarkbayVideo:window.MarkbayPdf
-      modules[kind]=init({view:views[kind],txt,btn:buttonFor,insert,download,progress,quick,
+      const init={video:window.MarkbayVideo,pdf:window.MarkbayPdf,pptx:window.MarkbayPowerPoint}[kind]
+      modules[kind]=init({view:views[kind],txt,btn:buttonFor,insert,stageSlides,download,progress,quick,
         text:()=>fileNow()?.text||'',editable:canEdit})
     }
     modules[kind].refresh?.();quick();layout()
