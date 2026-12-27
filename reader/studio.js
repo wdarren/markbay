@@ -432,7 +432,7 @@ function changesPanel(){
     bottom.append(label,msg)
     const push=action(mbText('提交並推送'),confirmPush,'primary')
     push.disabled=blocking||!!pendingHead
-    if(pendingHead)bottom.append(action(mbText('確認上次提交結果'),()=>{$('panel').close();refresh()}))
+    if(pendingHead)bottom.append(checkLastCommit())
     items.push(push)
   }else if(sample){
     bottom.append(hint(mbText('離線範例只保留在這個分頁。')))
@@ -489,98 +489,93 @@ function packChange(f){
   }
   return c
 }
-// Limit peak memory to a single batch. Never send attachment bytes during
-// preview, conversion, editing or review. Receipts stay local to one push.
-async function uploadBatches(rows,data,signal,progress){
-  const files=rows.flatMap(([f],i)=>f.blob?[{blob:f.blob,change:data.changes[i]}]:[])
-  const start=Date.now()
-  for(let offset=0;offset<files.length;){
-    // Each attachment is one GitHub write. Pace long runs at the browser,
-    // outside the Worker and without retrying any write automatically.
-    if(files.length>64&&offset){
-      const wait=start+offset*1000-Date.now()
-      if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait))
-      signal.throwIfAborted()
-    }
-    const batch=[]
-    let bytes=0
-    while(batch.length<8&&offset<files.length){
-      const next=files[offset]
-      if(bytes+next.blob.size>10_000_000)break
-      batch.push(next);bytes+=next.blob.size;offset++
-    }
-    if(!batch.length)throw problem('too_large')
-    progress.textContent=mbText('正在傳送附件 {0} / {1}，完成後會建立一筆提交。',offset,files.length)
-    const items=[]
-    for(const {blob,change} of batch){
-      const content=await new Promise((resolve,reject)=>{
-        const r=new FileReader()
-        r.onload=()=>resolve(r.result.slice(r.result.indexOf(',')+1))
-        r.onerror=()=>reject(r.error)
-        r.readAsDataURL(blob)
-      })
-      items.push({to:change.to,content})
-    }
-    signal.throwIfAborted()
-    if(!unchanged(rows))throw problem('revision_changed')
-    const result=await api('attachments',{base:data.base,confirm:data.confirm,items},signal)
-    if(result.receipts?.length!==batch.length)throw problem('tool_error')
-    for(const [i,item] of batch.entries()){
-      const receipt=result.receipts[i]
-      if(!receipt?.sha||!receipt.proof||receipt.size!==item.blob.size)throw problem('tool_error')
-      item.change.receipt=receipt
-    }
-  }
-}
 async function push(only,include,reviewed){
   if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length)||!message.trim()||!$('panel').open)return
-  const box=modal(mbText('提交至 GitHub')),signal=controller.signal
+  const box=modal(mbText('提交至 GitHub')),session=controller.signal
+  const attempt=new AbortController(),signal=attempt.signal
+  const cancel=()=>attempt.abort()
+  session.addEventListener('abort',cancel,{once:true})
   working=true;status();$('dismiss').disabled=true
-  const progress=hint(mbText('正在檢查遠端版本並提交，請保持分頁開啟。'))
-  box.append(progress)
   try{
-    const over=Attachments.check([])
-    if(over)throw Error(over)
-    const changes=reviewed.map(([f])=>packChange(f))
-    if(include)changes.push(...await indexSession.pack())
-    if(signal.aborted)return
+    const {update,waiting}=Submission.progress(box,cancel)
     const verify=()=>{
+      signal.throwIfAborted()
       work.checkImages()
       if(!unchanged(reviewed))throw Error(mbText('變更清單已更新，請重新確認。'))
     }
     verify()
+    const over=Attachments.check([])
+    if(over)throw Error(over)
+    const uploads=new Map()
+    const changes=reviewed.map(([f])=>{
+      const change=packChange(f)
+      if(change.receipt)uploads.set(change.to,{change,blob:f.blob})
+      return change
+    })
+    if(include){
+      const count=work.notes.length
+      const progress=n=>update(mbText('正在準備索引'),mbText('已處理 {0} / {1} 篇筆記',n,count),n,count)
+      progress(0)
+      changes.push(...await Submission.bounded(signal,Submission.requestMs,mbText('準備索引逾時。可取消勾選索引後再提交。'),
+        s=>indexSession.pack({signal:s,progress,uploads})))
+    }
+    verify()
     const data={base:sha,message,changes,confirm:current.repo+'@'+current.branch}
     if(new TextEncoder().encode(JSON.stringify(data)).length>19900000)throw Error(mbText('文字、索引和附件清單合計超出 19.9 MB。請取消勾選索引或減少變更。'))
-    await uploadBatches(reviewed,data,signal,progress)
-    if(signal.aborted)return
+    await Submission.upload(uploads,data,signal,update,verify)
     verify()
-    progress.textContent=mbText('正在檢查遠端版本並提交，請保持分頁開啟。')
-    submitted=reviewed;pendingHead=sha
-    const result=await api('commit',data,signal)
-    if(signal.aborted)return
-    checkAfter=result.sha
-    unlock()
-    $('panel').close();await refresh()
-    if(only&&sha===result.sha){checkAfter='';message='';toast(mbText('索引已提交'))}
-    if(checkAfter)toast(mbText('已推送，請重新整理確認版本。'))
-  }catch(e){
-    if(signal.aborted)return
-    unlock();checkAfter=e.candidate||''
-    box.replaceChildren(hint(mbText('草稿已保留。請先檢查遠端分支，再決定是否重新提交。')))
-    if(pendingHead&&e.code!=='reauthentication_required'){
-      try{
-        const latest=await api('tree',{},signal)
-        if(signal.aborted)return
-        if(latest.sha===checkAfter||latest.sha!==sha){$('panel').close();await refresh();return}
-        if(latest.sha===sha)pendingHead=''
-      }catch{}
+    if(include&&uploads.size){
+      const index=changes.find(c=>c.to===Knowledge.paths.links)
+      const links=JSON.parse(index.text)
+      for(const file of links.files){
+        const upload=uploads.get(file.path)
+        if(upload)file.sha=upload.change.receipt.sha
+      }
+      index.text=JSON.stringify(links)
     }
-    const error=el('div','error')
-    box.append(error)
-    if(!e.code)error.textContent=e.message
-    else showError(error,e,()=>{$('panel').close();refresh()})
-    addActions(box,action(mbText('查看變更'),changesPanel))
+    waiting()
+    submitted=reviewed;pendingHead=sha
+    const result=await Submission.bounded(signal,Submission.requestMs,mbText('等待 GitHub 回應逾時。'),s=>api('commit',data,s))
+    signal.throwIfAborted()
+    checkAfter=result.sha
+  }catch(e){
+    if(session.aborted)return
+    checkAfter=e.candidate||''
+    // A definite rejection (e.g. the branch moved before the write) must
+    // not lock later edits. A candidate ID, stopped wait or lost response
+    // still requires a branch check, even for an index-only submission.
+    if(!checkAfter&&['revision_changed','read_only','invalid_commit','empty_commit','no_push',
+      'collision','too_large','target_changed','invalid_image','reauthentication_required'].includes(e.code)){
+      pendingHead='';submitted=[]
+    }
+    const uncertain=!!pendingHead
+    const msg=uncertain?mbText('提交結果尚未確認。請先核對 GitHub 分支，再確認上次提交結果。'):
+      signal.aborted?mbText('已取消提交。草稿與附件仍保留在這個分頁。'):mbText('草稿已保留。請先檢查遠端分支，再決定是否重新提交。')
+    box.replaceChildren(hint(msg))
+    if(!signal.aborted){
+      const error=el('div','error')
+      box.append(error)
+      if(e.code)showError(error,e,()=>{$('panel').close();refresh()})
+      else error.textContent=e.message
+    }
+    const actions=[]
+    if(uncertain)actions.push(checkLastCommit())
+    if(!only)actions.push(action(mbText('查看變更'),changesPanel))
+    else if(!uncertain)actions.push(action(mbText('返回'),indexPanel))
+    addActions(box,...actions)
+    return
+  }finally{
+    session.removeEventListener('abort',cancel)
+    if(!session.aborted)unlock()
   }
+  $('panel').close()
+  const committed=checkAfter
+  await refresh()
+  if(only&&sha===committed){checkAfter='';message='';toast(mbText('索引已提交'))}
+  if(checkAfter)toast(mbText('已推送，請重新整理確認版本。'))
+}
+function checkLastCommit(){
+  return action(mbText('確認上次提交結果'),()=>{$('panel').close();refresh()})
 }
 $('panel').addEventListener('cancel',e=>{if(working)e.preventDefault()})
 $('panel').addEventListener('click',e=>{if(working&&e.target===$('panel'))e.stopImmediatePropagation()},true)

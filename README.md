@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.1" src="https://img.shields.io/badge/version-1.7.1-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.2" src="https://img.shields.io/badge/version-1.7.2-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.7.1** · Drag a picture to move it, remove an extra blank line and switch modes without losing your place. The live meter counts pending attachments. [Image and upload controls](docs/USER-GUIDE.md#pictures-and-attachment-usage) · [PowerPoint walkthrough](docs/USER-GUIDE.md#powerpoint)
+**New in v1.7.2** · See which attachment is being read and how many have uploaded. If a read stalls, Markbay tries a second method. You can cancel before the final commit and keep your drafts. [Commit progress and cancellation](docs/USER-GUIDE.md#commit-progress-and-cancellation)
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 

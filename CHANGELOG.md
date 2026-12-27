@@ -2,6 +2,24 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.7.2 · 2026-12-27
+
+### English
+
+- **Attachment reads** · A failed, incomplete or stalled file read now switches to a second local reader. Each attempt has a 10-second limit. If both fail, Markbay identifies the file and keeps the drafts. Indexes reuse the GitHub attachment IDs, avoiding a second read.
+- **Progress** · See the index count, current file, alternate read, upload batch and final GitHub request. Acknowledged batches advance the upload count. Index preparation, each batch and the final request have separate time limits.
+- **Cancellation** · Cancel before the final request to keep drafts and stop the commit. Once sent, **Stop waiting** leaves the outcome unconfirmed. Check the branch before submitting again. No writes are retried automatically.
+
+[Commit progress and cancellation](docs/USER-GUIDE.md#commit-progress-and-cancellation)
+
+### 繁體中文
+
+- **附件讀取**　讀取失敗、大小不符或逾時會自動改用第二種本機讀法，每次最多 10 秒。兩次都失敗會指出檔名並保留草稿。索引沿用 GitHub 回傳的附件識別碼，免去重複讀取。
+- **提交進度**　顯示索引處理數量、目前檔案、替代讀取、傳送批次及最終提交狀態。伺服器確認收妥後才更新已傳送數量。準備索引、每批傳送及最終提交分別設有逾時上限。
+- **取消與核對**　送出最終請求前可按「取消提交」並保留草稿。送出後可按「停止等待」，需先核對分支才能再次提交。系統不會自動重送。
+
+[提交進度與取消操作](docs/USER-GUIDE.zh-TW.md#提交進度與取消操作)
+
 ## 1.7.1 · 2026-12-27
 
 ### English

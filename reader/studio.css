@@ -106,3 +106,6 @@ main footer{gap:8px;padding-inline:12px}
 @container(max-width:780px){footer:has(#capacity:not([hidden])) #footLink{display:none}}
 @container(max-width:560px){footer:has(#capacity:not([hidden])) #status{display:none}main footer{padding-inline:4px;gap:3px;justify-content:space-evenly}}
 @container(max-width:345px){footer:has(#capacity:not([hidden])) #fastChanges{display:none}}
+.submitProgress{padding:16px;overflow-wrap:anywhere}
+.submitProgress progress{height:6px;margin:12px 0 8px}
+.submitProgress strong{font-size:15px}

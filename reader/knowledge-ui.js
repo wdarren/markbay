@@ -71,7 +71,8 @@ function indexPanel(){
       if(sample){s.start();indexPanel();return}
       $('panel').close();await refresh()
     }),action(mbText('重建索引'),()=>{s.start(true);indexPanel()}))
-    if(s.ready&&writable()){
+    if(pendingHead)box.append(checkLastCommit())
+    else if(s.ready&&writable()){
       box.append(action(work.dirty.length?mbText('檢視變更與索引'):mbText('只提交索引'),()=>{
         if(work.dirty.length)return changesPanel()
         message='Update Markbay indexes';confirmPush(true)

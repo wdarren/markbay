@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createHash,randomUUID} from 'node:crypto'
 import worker from '../dist/markbay.js'
+import pkg from '../package.json' with {type:'json'}
 const dir=mkdtempSync(join(tmpdir(),'markbay-test-'))
 const branch='topic/notes',repo='fixture/Notes',origin='https://test.example'
 const env={APP_ORIGIN:origin,GITHUB_CLIENT_ID:'app-test',GITHUB_OWNER_ID:'123',
@@ -134,7 +135,7 @@ try{
   assert.match(set,/HttpOnly/);assert.match(set,/Secure/);assert.equal(set.includes(githubToken),false)
   sessionCookie=set.split(';')[0]
   const page=await (await send('/',{headers:authHeaders()})).text()
-  assert.match(page,/v1\.7\.1/);assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
+  assert.ok(page.includes('v'+pkg.version));assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
   for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js','/powerpoint.js','/pptx.js','/pptx-canvas.js','/pptx-notes.js','/powerpoint.css']){
     assert.equal((await send(file,{headers:authHeaders()})).status,200)
   }
