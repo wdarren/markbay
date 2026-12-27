@@ -278,7 +278,7 @@ async function refresh(){
   $('notice').hidden=true;$('status').textContent=mbText('正在讀取 GitHub…')
   if(!db){crumb();loading(mbText('正在讀取知識庫…'))}
   try{
-    const data=await api('tree',{},signal)
+    const data=pendingHead?await Submission.bounded(signal,30_000,mbText('核對分支逾時，請稍後再確認。'),s=>api('tree',{},s)):await api('tree',{},signal)
     if(signal.aborted)return
     if(!acceptTree(data))return
     lastSync=new Date().toLocaleTimeString(mbText.locale(),{hour12:false})

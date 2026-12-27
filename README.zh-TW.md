@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.1" src="https://img.shields.io/badge/version-1.7.1-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.2" src="https://img.shields.io/badge/version-1.7.2-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.7.1 更新**　圖文模式可以直接刪除段落間的空行、拖曳移動圖片，切換 Markdown 時保留編輯位置。底部即時顯示附件用量。可參考[圖片與附件用量](docs/USER-GUIDE.zh-TW.md#圖片與附件用量)與 [PowerPoint 操作說明](docs/USER-GUIDE.zh-TW.md#powerpoint)。
+**v1.7.2 更新**　提交時可查看正在讀取的檔案與已上傳數量。讀取卡住時會自動改用另一種方式。送出最終提交前可取消並保留草稿。[提交進度與取消操作](docs/USER-GUIDE.zh-TW.md#提交進度與取消操作)
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 

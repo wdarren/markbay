@@ -1,10 +1,10 @@
-# Markbay v1.7.1 user guide
+# Markbay v1.7.2 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
 This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
 
-[First note](#your-first-note) · [Editing](#editing) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
+[First note](#your-first-note) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Recovery](#recovering-your-work)
 
 ![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
 
@@ -51,6 +51,20 @@ A new picture uses a relative link such as `![](assets/Island20261225-061530.web
 - **Choose quality first** · Select **Auto WebP** in the bottom bar to switch to **Original** for small labels and engineering drawings. The setting affects subsequent inserts in this tab. Auto mode tries WebP quality 90 with a maximum long edge of 1920 px and never upscales. It keeps the input if conversion fails or does not save space. This covers PNG and JPEG inserts, web clips and PDF and slide captures. GIF, animated PNG, existing WebP and original images extracted from a PPTX stay in their original format.
 - **Watch usage** · Click the image count and MB meter to review attachments, remaining space and excluded images. With the last reference removed, a new image no longer counts or goes into the commit or indexes. Undo can bring it back. References in other notes still count, including Markdown links and Wikilinks. Existing repository files and PDFs explicitly staged with **Attach** stay in place.
 - **Confirm once** · Up to 100 new attachments can total 50 MB (50,000,000 bytes). An image can be 10 MB and a PDF attachment 6.2 MB. Check the filenames and destination before confirming. Markbay then transfers up to eight files and 10 MB per request. For more than 64 attachments, Markbay spaces out batches to avoid bursts of requests. After all batches succeed, Markbay publishes one commit with the note changes and any selected indexes. If an upload stops, keep the tab open and check the branch before retrying. A failed upload can leave unreferenced Git objects on GitHub.
+
+### Commit progress and cancellation
+
+Keep this tab open after **Confirm commit and push**. For example, **Reading attachment 3 of 7** identifies the current file. The uploaded count advances only when the server acknowledges a whole batch. It can stay at zero while Markbay reads all seven files.
+
+| What you see | What to do |
+| --- | --- |
+| Preparing indexes | If you included indexes, the counter shows notes processed. A timeout here lets you review the changes and submit without indexes. |
+| Reading an attachment | Markbay shows the path. If the read fails, returns the wrong number of bytes or takes over 10 seconds, Markbay tries a second local method once with its own 10-second limit. No action is needed. |
+| Both reads failed | The message names the affected file. Choose **View changes**, check that file and its links, then retry or reattach it. Markbay keeps the draft and stops the entire commit. |
+| Uploading or waiting for a batch | **Cancel commit** stops this attempt before Markbay asks GitHub to update the branch. Your drafts, attachments and message stay in this tab. A batch already in flight can leave unreferenced files on GitHub. |
+| Committing to GitHub | **Stop waiting** ends the local wait. GitHub may still complete the commit. Check the target branch on GitHub, then use **Check last commit** in Markbay. If the branch changed, compare the versions before deciding what to keep. |
+
+Index preparation, each upload batch and the final request each have a two-minute limit. A branch check after submission has a 30-second limit. Markbay never resends a write automatically. If the outcome is uncertain, it blocks another submission until the branch is checked. Use the in-app check and keep the tab open. Reloading the browser can erase pending work.
 
 ## Finding notes
 

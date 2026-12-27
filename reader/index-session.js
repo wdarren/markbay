@@ -135,19 +135,27 @@ class IndexSession{
     this.search.set(f,chunks)
     return chunks
   }
-  async pack(){
+  async pack({signal,progress,uploads}={}){
     await this.ensure()
     const updated=new Date().toISOString(),links=[],search=[]
+    let done=0
     for(const f of this.work.visible){
+      signal?.throwIfAborted()
       if(f.kind==='dir'||f.unused)continue
-      const sha=f.blob?await Knowledge.blobId(f.blob):f.kind==='note'&&(!f.base||f.text!==f.original)?await Knowledge.blobId(f.text):f.base.sha
+      // A reviewed upload reserves a 40-character ID for the size check.
+      // Its final GitHub receipt supplies the ID without reading the blob again.
+      const sha=f.blob?(uploads?uploads.get(f.path).change.receipt.sha:await Knowledge.blobId(f.blob)):
+        f.kind==='note'&&(!f.base||f.text!==f.original)?await Knowledge.blobId(f.text):f.base.sha
       const identity={path:f.path,kind:f.kind,sha}
       if(f.kind==='note'){
         search.push({...identity,chunks:await this.chunks(f)})
+        signal?.throwIfAborted()
+        progress?.(++done)
         const {tags,headings,props,aliases,links:refs}=this.rows.get(f)
         links.push({...identity,tags,headings,props,aliases,links:refs})
       }else links.push(identity)
     }
+    signal?.throwIfAborted()
     this.check()
     return Object.entries({links,search}).map(([type,files])=>{
       const to=Knowledge.paths[type],old=this.remote.get(to)
