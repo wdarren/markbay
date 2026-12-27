@@ -15,11 +15,11 @@ let resolve,reject
 const dirty={path:'資料夾/草稿.md',text:'測試中'}
 const env={
   mbText:Object.assign(key=>key,{locale:()=>'zh-TW'}),
-  $,AbortController,working:false,sample:false,disconnected:false,
+  $,AbortController,working:false,pendingHead:'',sample:false,disconnected:false,
   document:{},current:{repo:'test/one',branch:'main',mode:'read'},
   controller:new AbortController(),ticket:{},work:{dirty:[dirty]},
   mobile:{matches:false},db:{exact:new Map(),dirs:new Map()},openDirs:new Set(),
-  status(){},startIndex(){},sync(){},refresh(){},changesPanel(){},resetIdle(){},renderSelection(){},disposePage(){},
+  status(){},startIndex(){},sync(){},refresh(){},changesPanel(){},renderSelection(){},disposePage(){},
   el(){},repoName(){return 'one'},target(){return 'test/one'},writable(){return false},
   hasDrafts(){return env.work.dirty.length>0},snapshot(){return env.work.dirty.map(f=>[f,f.text])},
   api:()=>new Promise((yes,no)=>{resolve=yes;reject=no}),

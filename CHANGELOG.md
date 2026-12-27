@@ -2,6 +2,24 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.7.3 · 2026-12-27
+
+### English
+
+- **No idle timeout** · Reading, watching a video or switching tabs no longer clears the workspace after 15 minutes. The sign-in lifetime and network timeouts are unchanged.
+- **Tab memory** · Drafts and staged files stay in memory. Markbay now also keeps YouTube playback positions and PDF page numbers in memory only. It ignores older saved positions.
+- **Leaving safely** · A dot in the tab title flags pending work. Before ending a session or signing out, review counts by item type, keep editing, commit or confirm discard. Automatic exit requires a verified commit on the selected branch. Browser warnings may be skipped if a tab is discarded.
+
+[Leaving the workspace](docs/USER-GUIDE.md#leaving-the-workspace)
+
+### 繁體中文
+
+- **取消閒置時限**　閱讀、看影片或切換分頁時，工作區不再因閒置 15 分鐘而清空。登入授權期限及網路請求逾時設定不變。
+- **分頁記憶體**　保留原本的草稿與附件暫存方式。YouTube 播放秒數與 PDF 頁碼也改為只存在記憶體，不再讀取舊版儲存的位置。
+- **離開前提醒**　分頁標題以 ● 標示待處理的變更。結束工作階段或登出時，先核對各類變更數量，再選擇繼續編輯、提交或二次確認捨棄。選擇提交後，必須核對 GitHub 目標分支成功才自動離開。瀏覽器回收分頁時可能無法提醒。
+
+[離開工作區](docs/USER-GUIDE.zh-TW.md#離開工作區)
+
 ## 1.7.2 · 2026-12-27
 
 ### English

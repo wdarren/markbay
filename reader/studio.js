@@ -23,19 +23,27 @@ function sync(){
   $('noteCount').textContent=work.notes.length
   layoutTree();status()
 }
+function warnBeforeLeave(event){
+  event.preventDefault()
+  event.returnValue=true
+}
 function status(){
   const count=work?.dirty.length||0
+  const pending=count>0||working||!!pendingHead
+  if(pending)window.addEventListener('beforeunload',warnBeforeLeave)
+  else window.removeEventListener('beforeunload',warnBeforeLeave)
   $('dirtyN').textContent=String(count)
   $('changes').classList.toggle('pending',count>0)
   $('fastChanges').hidden=!count
   $('fastChanges').textContent=mbText.count(count,' 個變更')
   $('addNote').disabled=$('addFolder').disabled=!canEdit()||!work||working
-  renderSelection();indexLabel()
+  renderSelection(pending);indexLabel()
   Attachments.status()
   if(!work||working||updating)return
   $('status').textContent=blocking?mbText('需處理衝突'):count?mbText('暫存於此分頁'):sample?mbText('離線範例'):mbText('已讀取 · ')+lastSync
 }
 function resetWorking(){
+  window.Sources?.reset()
   stopIndex();work=null;working=sample=blocking=false
   submitted=[];conflicts=[];message=checkAfter=pendingHead='';dragging=''
   $('dismiss').disabled=false
@@ -60,22 +68,52 @@ function receiveTree(data){
   submitted=[];sample=blocking=false;conflicts=[];checkAfter=pendingHead=''
   return true
 }
-window.addEventListener('beforeunload',e=>{if(hasDrafts()){e.preventDefault();e.returnValue=true}})
-function requestClose(exit){
-  if(working)return block(mbText('作業進行中，請稍候。'))
-  const leave=async()=>{
-    closeSession(mbText('已結束工作階段'))
-    if(!exit)return
-    try{
-      const res=await fetch('/auth/logout',{method:'POST',credentials:'same-origin',redirect:'error'})
-      if(!res.ok)throw Error()
-      location.replace('/')
-    }catch{toast(mbText('無法確認登出，請重新連線後再登出。'))}
+async function leaveWorkspace(signOut){
+  closeSession(mbText('已結束工作階段'))
+  if(!signOut)return
+  try{
+    const res=await fetch('/auth/logout',{method:'POST',credentials:'same-origin',redirect:'error'})
+    if(!res.ok)throw Error()
+    location.replace('/')
+  }catch{toast(mbText('無法確認登出，請重新連線後再登出。'))}
+}
+function changeSummary(dirty){
+  const groups={note:0,image:0,dir:0,file:0}
+  for(const f of dirty)groups[Object.hasOwn(groups,f.kind)?f.kind:'file']++
+  const units={note:' 篇筆記',image:' 張圖片',dir:' 個資料夾',file:' 個其他附件'}
+  return Object.keys(groups).filter(k=>groups[k]).map(k=>mbText.count(groups[k],units[k])).join(' · ')
+}
+function requestClose(signOut,discard=false){
+  if(working||(updating&&hasDrafts()))return block(mbText('作業進行中，請稍候。'))
+  if(work?.checkImages()){layoutTree();status()}
+  if(!hasDrafts()&&!pendingHead)return leaveWorkspace(signOut)
+  const rows=snapshot()
+  const question=signOut?mbText('確定捨棄並登出？'):mbText('確定捨棄並離開？')
+  const box=modal(discard?question:mbText('離開前確認'))
+  const warning=el('div','leaveWarning')
+  warning.setAttribute('role','alert')
+  if(rows.length){
+    warning.append(el('strong','',changeSummary(work.dirty)),hint(mbText('變更僅存於本分頁，捨棄後無法復原。')))
   }
-  if(!hasDrafts())return leave()
-  const box=modal(mbText('離開前確認'))
-  box.append(hint(mbText('還有 {0} 個變更只存在本分頁，離開後就會清除。',work.dirty.length)))
-  addActions(box,action(mbText('繼續編輯'),()=>$('panel').close()),action(mbText('檢視變更'),changesPanel),action(mbText('清除並離開'),leave,'danger'))
+  if(pendingHead)warning.append(hint(mbText('提交結果尚未確認。離開不會撤回已送出的請求。')))
+  box.append(warning)
+  const keep=action(mbText('繼續編輯'),()=>$('panel').close())
+  const discardLabel=signOut?mbText('捨棄並登出'):mbText('捨棄並離開')
+  const drop=action(discard?mbText('確定捨棄'):discardLabel,()=>{
+    if(!discard)return requestClose(signOut,true)
+    if(!unchanged(rows))return requestClose(signOut)
+    leaveWorkspace(signOut)
+  },discard?'danger':'remove')
+  const items=discard?[keep,drop]:[drop,keep]
+  if(!discard){
+    if(pendingHead)items.push(checkLastCommit())
+    else if(writable()&&!blocking){
+      const afterCommit=signOut?'signOut':'end'
+      items.push(action(signOut?mbText('提交並登出'):mbText('提交並離開'),()=>changesPanel({afterCommit}),'primary'))
+    }else items.push(action(mbText('檢視變更'),changesPanel,'primary'))
+  }
+  addActions(box,...items)
+  keep.focus()
 }
 function setupHelp(box,e){
   box.append(action(mbText('選擇儲存庫'),openPicker,'primary'))
@@ -158,7 +196,6 @@ function mountEditor(f,raw=false){
     attachmentError:extra=>Attachments.check(extra),
     imageTaken:name=>work.taken(join(assetDir,name)),
     names:files.filter(x=>dirname(x.path)===assetDir).map(x=>basename(x.path)),
-    touch:resetIdle,
     newNote:()=>addItem('note',dir),
     changes:changesPanel,
     update(md){
@@ -379,7 +416,7 @@ function discardItem(f){
     if(!work.dirty.length)message=''
   },'danger'))
 }
-function changesPanel(){
+function changesPanel({afterCommit}={}){
   if(!work||working||updating)return
   if(work.checkImages()){layoutTree();status()}
   const dirty=work.dirty,canSubmit=writable()
@@ -430,7 +467,8 @@ function changesPanel(){
     msg.id='commitMessage';msg.oninput=()=>message=msg.value
     const label=el('label','captionLabel',mbText('提交訊息'));label.htmlFor=msg.id
     bottom.append(label,msg)
-    const push=action(mbText('提交並推送'),confirmPush,'primary')
+    if(afterCommit)bottom.append(hint(leaveHint(afterCommit)))
+    const push=action(mbText('提交並推送'),()=>confirmPush(false,afterCommit),'primary')
     push.disabled=blocking||!!pendingHead
     if(pendingHead)bottom.append(checkLastCommit())
     items.push(push)
@@ -457,11 +495,14 @@ function conflictPanel(){
   }
   addActions(box,action(mbText('查看全部變更'),changesPanel),action(mbText('稍後處理'),()=>$('panel').close()))
 }
-function confirmPush(only=false){
+function leaveHint(afterCommit){
+  return afterCommit==='signOut'?mbText('確認 GitHub 分支已更新後，將自動登出 Markbay。'):mbText('確認 GitHub 分支已更新後，將自動結束工作階段。')
+}
+function confirmPush(only=false,afterCommit){
   only=only===true
   if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length))return
   if(!message.trim())return block(mbText('請填寫提交訊息。'))
-  if(work.checkImages()){status();changesPanel();return}
+  if(work.checkImages()){status();changesPanel({afterCommit});return}
   const over=Attachments.check([])
   if(over)return block(over)
   if(work.dirty.length>500)return block(mbText('單次最多 500 項變更。'))
@@ -474,7 +515,8 @@ function confirmPush(only=false){
   const include=choiceBox(box,mbText('一併儲存索引與全文詞彙至 .markbay/（同一筆提交）'),true)
   include.disabled=only
   box.append(hint(mbText('索引包含檔名、連結、標籤、屬性與搜尋詞彙。能讀取此分支的人也能讀取索引。')))
-  addActions(box,action(mbText('返回'),only?indexPanel:changesPanel),action(mbText('確認提交並推送'),()=>push(only,include.checked,reviewed),'primary'))
+  if(afterCommit)box.append(hint(leaveHint(afterCommit)))
+  addActions(box,action(mbText('返回'),only?indexPanel:()=>changesPanel({afterCommit})),action(mbText('確認提交並推送'),()=>push(only,include.checked,reviewed,afterCommit),'primary'))
 }
 function unlock(){
   working=false;$('dismiss').disabled=false;status()
@@ -489,7 +531,7 @@ function packChange(f){
   }
   return c
 }
-async function push(only,include,reviewed){
+async function push(only,include,reviewed,afterCommit){
   if(!writable()||working||blocking||pendingHead||(only?work.dirty.length:!work.dirty.length)||!message.trim()||!$('panel').open)return
   const box=modal(mbText('提交至 GitHub')),session=controller.signal
   const attempt=new AbortController(),signal=attempt.signal
@@ -538,9 +580,19 @@ async function push(only,include,reviewed){
     const result=await Submission.bounded(signal,Submission.requestMs,mbText('等待 GitHub 回應逾時。'),s=>api('commit',data,s))
     signal.throwIfAborted()
     checkAfter=result.sha
+    // Exit belongs to this confirmed attempt only. Keep the editor locked
+    // through verification and never carry an exit over to a manual retry.
+    if(afterCommit){
+      update(mbText('正在核對 GitHub 分支'),target())
+      const tree=await verifyBranch(signal)
+      verify()
+      checkIdentity(tree)
+      if(!checkAfter||tree.sha!==checkAfter||!sameTarget(tree))throw problem('verify_commit')
+      return leaveWorkspace(afterCommit==='signOut')
+    }
   }catch(e){
     if(session.aborted)return
-    checkAfter=e.candidate||''
+    checkAfter=e.candidate||checkAfter
     // A definite rejection (e.g. the branch moved before the write) must
     // not lock later edits. A candidate ID, stopped wait or lost response
     // still requires a branch check, even for an index-only submission.

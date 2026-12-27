@@ -60,7 +60,7 @@ const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.ceil(n/1024)+' K
 const title=f=>basename(f.path).replace(/\.md$/i,'')
 let files=[],db=null,sha='',lastSync='',active='',head='',stack=[],openDirs=new Set(),headers=[],serial=0
 let controller=new AbortController(),pageCtrl=new AbortController(),urls=new Set(),observer,queue=[],running=0,pausedUntil=0
-let updating=false,disconnected=false,timer,noticeTimer,idleTime
+let updating=false,disconnected=false,noticeTimer
 const retryTimers=new Set()
 const mobile=matchMedia('(max-width:850px)')
 function toast(text){
@@ -148,7 +148,7 @@ function disposePage(){
   $('scroll').scrollTop=0
 }
 function closeSession(reason=mbText('已結束本次閱讀')){
-  clearSelection();resetWorking();disconnected=true;controller.abort();clearTimeout(timer);updating=false
+  clearSelection();resetWorking();disconnected=true;controller.abort();updating=false
   for(const retryTimer of retryTimers)clearTimeout(retryTimer)
   retryTimers.clear()
   disposePage();$('panel').close();$('panelBody').replaceChildren()
@@ -166,19 +166,7 @@ function closeSession(reason=mbText('已結束本次閱讀')){
   box.append(icon('shield'),el('h2','',reason),el('p','',mbText('已清除本頁的筆記、檔案清單及圖片。')),button(mbText('重新連線'),refresh,'sync','primary'))
   $('page').append(box)
 }
-function resetIdle(){
-  if(disconnected)return
-  idleTime=Date.now()+15*60*1000
-  clearTimeout(timer);timer=setTimeout(checkIdle,15*60*1000)
-}
-function checkIdle(){
-  if(disconnected)return
-  if(Date.now()>=idleTime){if(hasDrafts()){resetIdle();return}closeSession(mbText('閒置 15 分鐘，已結束閱讀'))}
-  else{clearTimeout(timer);timer=setTimeout(checkIdle,idleTime-Date.now())}
-}
-for(const event of ['pointerdown','keydown','wheel','touchmove'])document.addEventListener(event,()=>{if(!disconnected&&Date.now()>=idleTime)checkIdle();else resetIdle()},{passive:true})
 window.addEventListener('pagehide',()=>closeSession())
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkIdle()})
 function layoutTree(){
   const root=$('tree'),q=key($('query').value.trim()),list=document.createDocumentFragment()
   root.replaceChildren()
@@ -268,17 +256,20 @@ function directory(dir){
   $('page').replaceChildren(wrap)
   $('info').textContent=mbText.count(notes,' 篇筆記')
 }
+function verifyBranch(signal){
+  return Submission.bounded(signal,30_000,mbText('核對分支逾時，請稍後再確認。'),s=>api('tree',{},s))
+}
 async function refresh(){
   if(updating||working)return
   if(sample&&hasDrafts())return toast(mbText('請先捨棄離線範例的變更。'))
-  updating=true;disconnected=false;resetIdle()
+  updating=true;disconnected=false
   controller.abort();controller=new AbortController()
   const signal=controller.signal
   $('refresh').disabled=true;$('refresh').classList.add('busy')
   $('notice').hidden=true;$('status').textContent=mbText('正在讀取 GitHub…')
   if(!db){crumb();loading(mbText('正在讀取知識庫…'))}
   try{
-    const data=pendingHead?await Submission.bounded(signal,30_000,mbText('核對分支逾時，請稍後再確認。'),s=>api('tree',{},s)):await api('tree',{},signal)
+    const data=pendingHead?await verifyBranch(signal):await api('tree',{},signal)
     if(signal.aborted)return
     if(!acceptTree(data))return
     lastSync=new Date().toLocaleTimeString(mbText.locale(),{hour12:false})
@@ -530,7 +521,7 @@ function options(){
   const box=openPanel(mbText('工作區'))
   const intro=el('div','intro')
   if(db&&active&&!updating)fileButtons(box,active)
-  intro.append(el('b','',sample?mbText('離線範例'):current.repo),el('p','', (sample?mbText('分頁暫存'):current.branch+' · '+(writable()?mbText('讀寫'):mbText('唯讀')))+(sha?' · '+sha.slice(0,7):'')),el('p','',mbText('修改只暫存在分頁中。沒有草稿時，閒置 15 分鐘會清除資料。')))
+  intro.append(el('b','',sample?mbText('離線範例'):current.repo),el('p','', (sample?mbText('分頁暫存'):current.branch+' · '+(writable()?mbText('讀寫'):mbText('唯讀')))+(sha?' · '+sha.slice(0,7):'')),el('p','',mbText('工作區沒有閒置時限。草稿和附件只暫存在本分頁，關閉前請先提交。')))
   const language=el('label','language')
   const select=el('select','control')
   select.id='language'

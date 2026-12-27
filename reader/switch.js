@@ -3,14 +3,14 @@
 const picker=$('picker'), repoInput=$('pickRepo'), branchInput=$('pickBranch')
 let pickerRun=null,branchRun=null,repoChoices=new Map(),branchChoices=new Map()
 let switchBusy=false,warning=false
-function renderSelection(){
+function renderSelection(pending=hasDrafts()||pendingHead){
   const mode=sample?mbText('範例'):writable()?mbText('讀寫'):mbText('唯讀')
   $('repoName').textContent=repoName()
   $('branchName').replaceChildren(el('span','',sample?mbText('僅此分頁'):current.branch||mbText('選擇儲存庫')),el('em','',sample||!current.repo?'':mode))
   $('repo').title=sample||!current.repo?mbText('選擇 GitHub 儲存庫'):target()+' · '+mode+mbText('　切換儲存庫與分支')
   $('footLink').lastChild.textContent=sample?mbText('離線範例'):!current.repo?'GitHub':current.branch+(sha?' · '+sha.slice(0,7):'')
   $('footLink').title=$('repo').title
-  document.title='Markbay · '+repoName()+' · '+mode
+  document.title=(pending?'● ':'')+'Markbay · '+repoName()+' · '+mode
 }
 function clearSelection(){
   picker.close();stopPicking()
@@ -151,7 +151,7 @@ $('pickOpen').onclick=async()=>{
     }
     checkIdentity(data)
     controller.abort();controller=new AbortController()
-    updating=false;disconnected=false;resetIdle()
+    updating=false;disconnected=false
     $('refresh').disabled=false;$('refresh').classList.remove('busy')
     $('notice').hidden=true;$('notice').replaceChildren()
     clearTimeout(noticeTimer);$('toast').hidden=true;$('toast').textContent=''

@@ -27,6 +27,13 @@
 .scanCheck input{accent-color:var(--accent);width:17px;height:17px}
 .danger,.danger:hover{background:#545454;color:#ffffff;padding:7px 13px}
 .remove,.failure{color:#505050}
+.leaveWarning{border-radius:9px;padding:13px 15px;background:var(--tint);line-height:1.6}
+.leaveWarning .explain{margin:5px 0 0;color:var(--ink)}
+.leaveWarning+.actions .remove{margin-right:auto}
+@media(max-width:510px){
+  .leaveWarning+.actions{flex-direction:column-reverse;align-items:stretch}
+  .leaveWarning+.actions button{min-height:42px;width:100%}
+}
 .pill{background:#ededed;color:#5a5a5a;padding:2px 6px;border-radius:5px;font-size:12px;white-space:nowrap}
 .pill.deleted{color:#535353;background:#eeeeee}
 .change{border-top:1px solid var(--line)}

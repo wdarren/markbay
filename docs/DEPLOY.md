@@ -1,4 +1,4 @@
-# Deploy Markbay v1.7.2
+# Deploy Markbay v1.7.3
 
 English · [繁體中文](DEPLOY.zh-TW.md)　|　[Home](../README.md) · [User guide](USER-GUIDE.md) · [Changelog](../CHANGELOG.md)
 
@@ -84,15 +84,17 @@ Save and deploy the settings. Visit the configured address and choose **Sign in 
 
 Commit valuable drafts before reloading. Record your current Worker version for rollback. To test unreviewed changes, use a separate Worker, a test GitHub App and a test notes repository with independent credentials.
 
-When upgrading from v1.0 through v1.7.1, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
+When upgrading from v1.0 through v1.7.2, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
 
-1. Verify **v1.7.2** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
+1. Verify **v1.7.3** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
 2. Open a test repository and watch **Index**. The first run reads Markdown files. If GitHub rate-limits requests, wait and retry.
 3. To persist indexes, select **Index → Commit index only**. Review branch and visibility before confirming. Expect only `.markbay/index.json` and `.markbay/search-index.json`. Readers can see properties and search terms.
 4. Reopen the branch. Test search, tags, `[[`, and moving a note with exclusive and shared attachments. Inspect the preview. You can discard the test changes.
 5. Rebuild a stale or damaged index and commit it again if desired. Version 1.0 ignores these hidden files. A later upgrade rechecks the files.
 
 6. Open **Sources → PowerPoint** with a sample local PPTX. Insert one slide. Confirm that **Changes** lists only the draft and its extracted images. Discard the test.
+
+7. Leave a clean tab open for over 15 minutes. Confirm the workspace stays open. Add a draft and choose **End session → Keep editing**. Verify the tab still has the draft and the title shows **●**.
 
 ## First-run checks
 
@@ -127,7 +129,7 @@ If the clipboard is restricted, use the image picker. Keep the tab open while yo
 - **Update** · With Workers Builds, changes to the production branch trigger a build. `keep_vars` in `wrangler.jsonc` retains dashboard variables.
 - **Restore the app** · Roll back to a known good version under **Deployments** and correct the code repository before the next build. The notes repository remains unchanged.
 - **Restore a note** · In the notes repository, use **History** to find the desired version. Copy the content to the current branch and make a new commit. Check image paths and moved files too. Follow the repository's PR process for protected branches.
-- **Session** · The encrypted Secure, HttpOnly cookie lasts up to about eight hours. Closing a tab or clearing the workspace leaves sign-in active. Rotate `SESSION_SECRET` to invalidate sessions. If you suspect exposure, revoke access or remove the installation on GitHub, rotate both secrets, redeploy and inspect the notes history.
+- **Session** · The encrypted Secure, HttpOnly cookie lasts up to about eight hours. There is no idle lock. Closing a tab or ending a workspace session leaves sign-in active. Use **Sign out of Markbay** on shared devices. Rotate `SESSION_SECRET` to invalidate sessions. If you suspect exposure, revoke access or remove the installation on GitHub, rotate both secrets, redeploy and inspect the notes history.
 
 ## Official references
 
