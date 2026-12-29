@@ -1,10 +1,10 @@
-# Markbay v1.7.3 user guide
+# Markbay v1.7.4 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
 This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
 
-[First note](#your-first-note) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Leaving](#leaving-the-workspace) · [Recovery](#recovering-your-work)
+[First note](#your-first-note) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Multi-select](#moving-or-deleting-multiple-files) · [Leaving](#leaving-the-workspace) · [Recovery](#recovering-your-work)
 
 ![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
 
@@ -94,6 +94,10 @@ An exact hit inside formatting or hidden metadata may open the note without sele
 
 ## Links and backlinks
 
+Click or tap a regular web link in the visual editor to open a new tab. Your draft stays in Markbay. To edit the label, Alt-click or Option-click it. You can also edit both the text and the URL in Markdown mode. Dragging to select text does not open a tab.
+
+Note links open inside the vault. YouTube timestamps and supported PDF links open in Sources. Ctrl-click or ⌘-click an external URL to open it in a new tab instead.
+
 1. Create `Packing.md` at the repository root. In either editor mode type `[[Island`. Choose the correct path with the arrow keys and Enter, or tap a result. Esc cancels. Use `[[Island|Trip notes` before choosing for a custom label.
 2. Open **⋯ → Index and link settings**. New links default to relative Markdown, for example `[Trip notes](Drafts/Island.md)`. Choose Wikilinks for future insertions such as `[[Drafts/Island|Trip notes]]`. Existing links keep their format.
 3. Open `Island.md` and **Links and backlinks**. The link you wrote goes from Packing to Island. The backlink on Island lists Packing as its source, with no second link written to Island.
@@ -115,6 +119,15 @@ Suppose you move `Drafts/Island.md` to `Travel/Island.md`. The following filenam
 Choose **Apply to draft**, then review **Changes**. Before further edits, **Undo last move and link updates** reverses the move while keeping earlier drafts. **Discard all** clears all pending work. Discarding only one side of a move can leave a broken reference.
 
 The exclusive-file rule applies to supported files in the single note's adjacent `assets/` folder. Ambiguous files stay put. Name conflicts can add a suffix. Moving an entire folder moves its listed contents together. Verify hidden files, unsupported formats, HTML and plugin references yourself. The index cannot verify every heading anchor or external URL.
+
+## Moving or deleting multiple files
+
+1. In a writable workspace, choose **Select** in the sidebar. Click or tap files to select or deselect them. You can still expand folders. The count includes files selected before you changed your search.
+2. **Move** · Choose **Move to…**, select a folder and choose **Preview move**. Review the paths, links and attachments, then choose **Apply to draft**. Files already in the destination stay in place. If two selected files have the same name or a file would overwrite another, choose a different destination or rename the files first.
+3. **Delete** · Choose **Delete**, check the count and full paths, then choose **Mark for deletion**. Only selected files are marked. Unselected shared attachments stay in place. Links to deleted files may break. Choose **Cancel** to return to your selection.
+4. Open **Changes** to review the drafts. Before editing further or starting another operation, choose **Undo last move and link updates** or **Undo last batch deletion** to restore your earlier drafts. GitHub changes only after you commit.
+
+For example, select A and C to move them while leaving B in its original folder. If B links to A and link updates are on, B’s revised link appears in the preview.
 
 ## Indexes
 

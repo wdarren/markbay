@@ -174,6 +174,7 @@ function layoutTree(){
   $('foldTree').hidden=!!q
   $('root').classList.toggle('selected',active==='')
   if(!db)return
+  batchStatus()
   if(knowledgeTree(q))return
   function row(f,d){
     if(f.unused||f.kind==='dir'&&db.dirs.get(f.path)?.length&&db.dirs.get(f.path).every(child=>child.unused)&&!files.some(x=>x.path===f.path))return
@@ -580,6 +581,7 @@ window.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();changesPanel()}
   if(e.key==='/'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();setSidebar(true);$('query').focus()}
+  if(e.key==='Escape'&&pickedFiles&&e.target!==$('query'))return endBatch()
   if(e.key==='Escape'&&mobile.matches&&e.target!==$('query'))setSidebar(false)
 })
 const grip=$('grip'),nav=$('sidebar')

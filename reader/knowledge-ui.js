@@ -14,6 +14,7 @@ function choiceBox(box,text,value,fn){
   return input
 }
 function stopIndex(){
+  pickedFiles=null
   indexSession?.close();indexSession=null
   searchJob?.abort();panelJob?.abort()
   clearTimeout(searchTimer);clearTimeout(editTimer)
@@ -218,29 +219,42 @@ async function findMentions(box,path,s){
 }
 function editPath(path,parent=dirname(path)){
   if(!canEdit())return
-  const box=modal(mbText('重新命名或移動')),dir=db.dirs.has(path)
-  const [input,select]=pathFields(box,parent,basename(path),dir?path:null)
+  const batch=Array.isArray(path)
+  const box=modal(batch?mbText('批次移動'):mbText('重新命名或移動')),dir=!batch&&db.dirs.has(path)
+  let input,select
+  if(batch){
+    select=folderSelect(parent)
+    box.append(hint(mbText('已選 {0} 個檔案',path.length)),el('label','captionLabel',mbText('所在資料夾')),select)
+    select.focus()
+  }else [input,select]=pathFields(box,parent,basename(path),dir?path:null)
   const check=choiceBox(box,mbText('更新連入、連出及附件路徑'),autoLinks)
-  const assets=db.exact.get(path)?.kind==='note'?choiceBox(box,mbText('搬移專屬附件，共用附件保留原位'),autoAssets):null
+  const hasNotes=(batch?path:[path]).some(p=>db.exact.get(p)?.kind==='note')
+  const assets=hasNotes?choiceBox(box,mbText('搬移專屬附件，共用附件保留原位'),autoAssets):null
   if(assets){assets.disabled=!check.checked;check.onchange=()=>assets.disabled=!check.checked}
-  applyBox(box,mbText('預覽移動'),input,async()=>{
-    let name=input.value.trim()
-    if(!name||name.includes('/'))throw Error(mbText('請輸入有效名稱。'))
-    if(!dir&&/\.md$/i.test(path)&&!name.toLowerCase().endsWith('.md'))name+='.md'
-    if(!dir&&name.split('.').at(-1).toLowerCase()!==path.split('.').at(-1).toLowerCase())throw Error(mbText('請保留原副檔名。'))
-    const to=join(select.value,name)
-    if(to===path){$('panel').close();return}
+  applyBox(box,mbText('預覽移動'),input||select,async()=>{
+    let to=select.value
+    if(!batch){
+      let name=input.value.trim()
+      if(!name||name.includes('/'))throw Error(mbText('請輸入有效名稱。'))
+      if(!dir&&/\.md$/i.test(path)&&!name.toLowerCase().endsWith('.md'))name+='.md'
+      if(!dir&&name.split('.').at(-1).toLowerCase()!==path.split('.').at(-1).toLowerCase())throw Error(mbText('請保留原副檔名。'))
+      to=join(to,name)
+      if(to===path){$('panel').close();return}
+    }
     const signal=job(),s=indexSession
-    const meter=hint(mbText('確認索引與檔案中…'));box.append(meter)
+    box.querySelector('.failure')?.remove()
+    const meter=hint(mbText('確認索引與檔案中…'));meter.classList.add('moveProgress');box.append(meter)
     if(check.checked)await s.ensure()
     if(signal.aborted||s!==indexSession)return
-    const graph=s.graph(),plan=Knowledge.plan(work,graph,path,to,assets?.checked,check.checked)
+    const graph=s.graph(),planner=batch?Knowledge.planFiles:Knowledge.plan
+    const plan=planner(work,graph,path,to,assets?.checked,check.checked)
     if(plan.update)for(const p of plan.affected){
       await getFile(db.exact.get(p),signal)
       if(signal.aborted)return
     }
     const preview=modal(mbText('確認移動'))
-    preview.append(hint(path+' → '+to),el('strong','',mbText('共 {0} 個項目 · 專屬附件 {1} · 留在原處 {2}',plan.map.size,plan.moved.length,plan.kept.size)))
+    if(!batch)preview.append(hint(path+' → '+to))
+    preview.append(el('strong','',mbText('共 {0} 個項目 · 專屬附件 {1} · 留在原處 {2}',plan.map.size,plan.moved.length,plan.kept.size)))
     if(!plan.update)preview.append(hint(mbText('自動更新已關閉。連結可能失效，專屬附件不會另外搬移。')))
     if(graph.broken.length)preview.append(hint(mbText('目前有 {0} 個失效或同名連結，無法判定的連結將保留原文。',graph.broken.length)))
     for(const [from,target] of plan.map)preview.append(el('div','confirmRow',from+' → '+target))
@@ -253,7 +267,8 @@ function editPath(path,parent=dirname(path)){
       if(s!==indexSession||!canEdit()||working)return
       try{
         const count=work.moveMany(plan.map,plan.update)
-        $('panel').close();sync();reopen(plan.map.get(active)||(inside(active,path)?to+active.slice(path.length):active))
+        if(batch)pickedFiles=null
+        $('panel').close();sync();reopen(plan.map.get(active)||(!batch&&inside(active,path)?to+active.slice(path.length):active))
         toast(mbText('已暫存移動，更新 {0} 篇筆記的連結',count))
       }catch(e){block(e.message)}
     },'primary'))

@@ -62,7 +62,7 @@ function gate(req,reason='',status=200){
   const page=`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Markbay · ${title}</title><link rel="icon" href="${BRAND}">
 <style>*{box-sizing:border-box}body{margin:0;background:#f6f6f5;color:#232426;font:15px/1.7 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;display:grid;place-items:center;padding:20px}main{background:white;border:1px solid #e5e5e4;border-radius:20px;width:min(398px,100%);padding:36px;box-shadow:0 8px 40px #1111}header{display:flex;align-items:center;gap:10px;font-size:26px;letter-spacing:-1px;font-weight:650}img{width:40px}small{font-size:12px;letter-spacing:.3px;color:#686868;margin-left:auto}h1{font-size:22px;line-height:1.5;margin:32px 0 8px}p{color:#646568;margin:0 0 24px}a{display:block;border-radius:9px;background:#242425;color:white;text-align:center;padding:11px;text-decoration:none;font-weight:600}a:hover{background:#414142}footer{font-size:12px;color:#767676;text-align:center;margin-top:17px}a.lang{background:transparent;color:#555;font-size:13px;margin:15px auto -16px;text-decoration:underline;width:fit-content}</style></head>
-<body><main><header><img alt="" src="${BRAND}">Markbay <small>v1.7.3</small></header>
+<body><main><header><img alt="" src="${BRAND}">Markbay <small>v1.7.4</small></header>
 <h1>${title}</h1>
 <p>${message}</p>
 ${setup?'':'<a href="/auth/login">'+(en?'Sign in with GitHub':'使用 GitHub 登入')+'</a><footer>'+(en?'Owner only · Drafts stay in this tab':'只允許站主登入 · 草稿僅保留在本分頁')+'</footer>'}
@@ -86,7 +86,7 @@ async function finishLogin(req,env,url){
     const payload=new URLSearchParams({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,
       redirect_uri:env.APP_ORIGIN+callbackPath,code:q.get('code'),code_verifier:flow.verifier})
     const res=await fetch('https://github.com/login/oauth/access_token',{method:'POST',redirect:'manual',headers:{
-      'User-Agent':'Markbay/1.7.3','Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:payload})
+      'User-Agent':'Markbay/1.7.4','Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:payload})
     if(!res.ok)return redirect('/?auth=retry',drop)
     const auth=await res.json()
     if(typeof auth.access_token!=='string'||!auth.access_token)return redirect('/?auth=retry',drop)

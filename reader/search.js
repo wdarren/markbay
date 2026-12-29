@@ -83,6 +83,7 @@ async function runSearch(tree,s,terms,signal){
     const b=action('',()=>openResult(f.path,snippet?term:''),'result')
     b.append(excerpt(f.path,term))
     if(snippet)b.append(excerpt(snippet,term))
+    if(pickedFiles&&f.kind!=='dir')pickButton(b,f)
     hits.append(b);count++
     if(count%50===0)await new Promise(r=>setTimeout(r,0))
   }

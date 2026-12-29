@@ -2,6 +2,18 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.7.4 · 2026-12-29
+
+### English
+
+- [#8](https://github.com/wdarren/markbay/issues/8) · Open web links from the visual editor by mouse or touch without leaving the draft. Note links, YouTube timestamps and PDF links retain their in-app behavior.
+- [#9](https://github.com/wdarren/markbay/issues/9) · [Select multiple files](docs/USER-GUIDE.md#moving-or-deleting-multiple-files) in folders or search results. Preview moves with link and attachment updates, check for name conflicts, or confirm deletion by path. Undo the last batch in Changes.
+
+### 繁體中文
+
+- [#8](https://github.com/wdarren/markbay/issues/8)　修正圖文編輯時點選網頁連結沒有反應的問題。滑鼠與觸控皆可另開分頁，保留原草稿、筆記內連、YouTube 時間戳記與 PDF 的操作方式。
+- [#9](https://github.com/wdarren/markbay/issues/9)　支援從資料夾或搜尋結果[多選檔案](docs/USER-GUIDE.zh-TW.md#批次移動或刪除檔案)。移動前可預覽連結與附件更新、檢查同名衝突。刪除前可核對完整路徑，兩種操作都可在「變更」整批復原。
+
 ## 1.7.3 · 2026-12-27
 
 ### English

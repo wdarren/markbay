@@ -3,6 +3,14 @@
 // Never translate arbitrary text from the vault, a path, or a Git diff.
 const mbText=(()=>{
   const english={
+    "多選": "Select",
+    "已選 {0} 個檔案": "{0} selected",
+    "移動至…": "Move to…",
+    "批次移動": "Move selected files",
+    "選取的檔案都已在這個資料夾。": "All selected files are already in this folder.",
+    "將列入刪除 {0} 個檔案。請核對路徑，其他筆記的連結可能失效。提交前可在「變更」復原。": "Files to delete: {0}. Check the paths. Links in other notes may break. You can undo this in Changes before committing.",
+    "已暫存刪除，可在「變更」復原。": "Deletion staged. Undo in Changes.",
+    "復原上次批次刪除": "Undo last batch deletion",
     "文字、索引和附件清單合計超出 19.9 MB。請取消勾選索引或減少變更。": "Text, indexes and the file list exceed 19.9 MB. Omit the indexes or reduce the changes.",
     "筆記已變更，請重新插入圖片。": "The note changed. Insert the image again.",
     "無法讀取附件「{0}」。請保留分頁，檢查或重新加入該檔案。": "Could not read “{0}”. Keep this tab open and check or reattach the file.",

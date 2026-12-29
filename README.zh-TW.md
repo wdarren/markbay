@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.3" src="https://img.shields.io/badge/version-1.7.3-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.4" src="https://img.shields.io/badge/version-1.7.4-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.7.3 更新**　長時間看影片、閱讀或切換分頁，Markbay 都不會因閒置清空工作區。分頁標題的 ● 提醒你還有待處理的變更。結束工作階段時，可以先[核對變更並提交](docs/USER-GUIDE.zh-TW.md#離開工作區)。
+**v1.7.4 更新**　在圖文編輯器點選外部網址即可另開分頁。整理筆記時，按側欄的「多選」就能[批次移動或刪除檔案](docs/USER-GUIDE.zh-TW.md#批次移動或刪除檔案)。確認後先暫存於分頁，提交前可在「變更」復原。
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 
@@ -72,7 +72,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 | 摘錄資料 | 貼上網頁圖文，插入 YouTube 時間戳記、PDF 引文，或擷取投影片文字、表格、圖片、講者備忘稿及局部截圖 |
 | 閱讀長文 | 使用大綱跳至段落，依 H1、H2 或 H3 收合標題。拖曳調整側欄寬度，手機上可收起側欄 |
 | 找筆記 | 按 `/` 搜尋檔名、內文、標籤或屬性。例 `tag:旅行 path:草稿 [status:ongoing]`。輸入 `[[` 可插入 Markdown 相對連結或 Wikilink。雙向連結面板可列出引用來源及未連結提及 |
-| 移動資料夾 | 拖曳或改名時預覽連結更新。移動筆記時可帶走其專屬附件，共用附件留在原處 |
+| 整理檔案 | 多選檔案後可移動或刪除。移動前預覽連結更新，可帶走各篇筆記的專屬附件，共用附件留在原處 |
 | 處理遠端更新 | 遠端版本變動時會停止推送。重新整理後檢查衝突，必要時將草稿保留為另一篇筆記 |
 
 ## 權限與資料

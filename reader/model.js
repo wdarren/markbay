@@ -128,8 +128,30 @@ const FolioModel=(()=>{
       const k=key(path)
       return this.visible.some(f=>!except.includes(f)&&(key(f.path)===k||key(f.path).startsWith(k+'/')||f.kind!=='dir'&&k.startsWith(key(f.path)+'/')))
     }
-    remove(path){
+    // Keep the actual draft objects (including new files) until undo or commit.
+    removeFiles(paths){
+      const files=[...new Set(paths)].map(path=>this.db.exact.get(path))
+      if(!files.length||files.some(f=>!f||f.unused))throw Error(mbText('目標已存在或找不到來源。'))
       this.lastMove=null
+      this.lastDeletion=files
+      for(const f of files)f.deleted=true
+      // New files have no Git deletion to submit. Only the undo record owns them.
+      this.entries=this.entries.filter(f=>!f.deleted||f.base)
+      this.rebuild()
+    }
+    undoDeletion(){
+      if(!this.lastDeletion)return
+      const conflict=this.lastDeletion.find(f=>this.taken(f.path))
+      if(conflict)throw Error(mbText('原路徑已被占用，請先移開同名檔案。')+' '+conflict.path)
+      for(const f of this.lastDeletion){
+        f.deleted=false
+        if(!f.base)this.entries.push(f)
+      }
+      this.lastDeletion=null
+      this.rebuild()
+    }
+    remove(path){
+      this.lastDeletion=this.lastMove=null
       for(const f of this.visible)if(inside(f.path,path))f.deleted=true
       this.entries=this.entries.filter(f=>!f.deleted||f.base)
       this.rebuild()
@@ -157,6 +179,7 @@ const FolioModel=(()=>{
       for(const f of group)f.path=map.get(f.path)
       for(const [n,md] of edits)this.update(n,md)
       this.lastMove=snapshot
+      this.lastDeletion=null
       this.rebuild()
       return edits.length
     }
@@ -174,10 +197,10 @@ const FolioModel=(()=>{
         if(!f.deleted&&f.path!==f.base.path)this.move(f.path,f.base.path,f)
         Object.assign(f,f.base,{text:f.original,deleted:false})
       }
-      this.lastMove=null;this.rebuild()
+      this.lastDeletion=this.lastMove=null;this.rebuild()
     }
     reset(){
-      this.lastMove=null
+      this.lastDeletion=this.lastMove=null
       this.entries=this.entries.filter(f=>f.base).map(f=>({...rawFile(f.base),original:f.original,text:f.original}))
       this.rebuild()
     }
@@ -191,7 +214,7 @@ const FolioModel=(()=>{
       return {targets,missing}
     }
     reconcile(rows){
-      this.lastMove=null
+      this.lastDeletion=this.lastMove=null
       // A remote edit of an original, or a new occupant of the destination,
       // must be resolved before replacing the baseline.
       const remote=new Map(rows.map(f=>[f.path,f]))

@@ -32,8 +32,9 @@ try{
   const bytes=await page.pdf()
   const files=[{kind:'note',path:file,size:md.length,sha:'b'.repeat(40)},{kind:'file',path:pdf,size:bytes.length,sha:'c'.repeat(40)}]
   await page.exposeFunction('collectCommand',c=>commands.push(c))
-  await page.route('**/*',async r=>{
+  await page.context().route('**/*',async r=>{
     const req=r.request(),u=new URL(req.url()),path=u.pathname
+    if(['example.org','youtu.be'].includes(u.hostname))return r.fulfill({contentType:'text/html',body:'<p>External link</p>'})
     if(u.hostname==='www.youtube-nocookie.com'){
       network.push(req.url())
       return r.fulfill({contentType:'text/html',body:`<body style="background:#345;color:white">Fixture player<script>
@@ -75,6 +76,25 @@ try{
   assert.doesNotMatch(pasted,/javascript:|parent\.bad/)
   assert.equal(await page.evaluate(()=>work.dirty.filter(f=>f.kind==='image').length),1)
   console.log('PASS web clip, local image, table, blocked image fallback, inert HTML')
+  async function follow(url,gesture){
+    const anchor=edit.locator('#paper a[href="'+url+'"]').first()
+    await anchor.waitFor()
+    const [tab]=await Promise.all([page.context().waitForEvent('page',{timeout:3000}),gesture(anchor)])
+    await tab.waitForLoadState('domcontentloaded')
+    assert.equal(tab.url(),url)
+    assert.deepEqual(await tab.evaluate(()=>[window.opener===null,document.referrer]),[true,''])
+    await tab.close()
+    assert.equal(await content(),pasted)
+  }
+  const web=edit.locator('#paper a[href="https://example.org/sample"]').first()
+  await web.click({modifiers:['Alt']})
+  assert.ok(await web.evaluate(a=>a.contains(getSelection().focusNode)))
+  assert.equal(page.context().pages().length,1)
+  await follow('https://example.org/sample',a=>a.click())
+  await follow('https://example.org/sample',a=>a.click({modifiers:['Meta']}))
+  await follow('https://example.org/sample',a=>a.tap())
+  await follow('https://youtu.be/AbCdEfGhI_1?t=15',a=>a.click({modifiers:['Control']}))
+  console.log('PASS editor links by mouse, touch, Alt, Meta and Ctrl, no referrer or draft changes')
   await end()
   await page.click('#sourceToggle');await page.click('.refChoice')
   await page.waitForSelector('.stampBtn:not(:disabled)')

@@ -237,8 +237,20 @@
   }
   P.addEventListener('click',e=>{
     const a=e.target.closest('a')
-    if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-    if(host.sourceLink(a.dataset.local||a.getAttribute('href'),true)){e.preventDefault();e.stopImmediatePropagation()}
+    if(!a||e.defaultPrevented||e.button!==0)return
+    const href=a.getAttribute('href')
+    // Keep text selection and Alt/Option-click available for editing the label.
+    if(e.shiftKey||e.altKey||!getSelection().isCollapsed){
+      e.preventDefault();e.stopImmediatePropagation();return
+    }
+    if(!e.metaKey&&!e.ctrlKey&&host.sourceLink(a.dataset.local||href,true)){
+      e.preventDefault();e.stopImmediatePropagation();return
+    }
+    // Browsers suppress normal anchor navigation inside contenteditable.
+    // Local links still go through the vault resolver in frame.js.
+    if(!href)return
+    e.preventDefault()
+    if(/^(?:https?:\/\/|mailto:)/i.test(href))window.open(a.href,'_blank','noopener,noreferrer')
   },true)
   P.addEventListener('input',()=>host.changedSource())
   src.addEventListener('input',()=>host.changedSource())
