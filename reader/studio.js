@@ -14,6 +14,7 @@ const addActions=(node,...items)=>{const row=el('div','actions');row.append(...i
 function block(msg){
   const box=$('panelBody')
   box.querySelector('.failure')?.remove()
+  box.querySelector('.moveProgress')?.remove()
   box.append(el('p','failure',msg))
   box.lastChild.scrollIntoView({block:'nearest'})
 }
@@ -37,6 +38,7 @@ function status(){
   $('fastChanges').hidden=!count
   $('fastChanges').textContent=mbText.count(count,' 個變更')
   $('addNote').disabled=$('addFolder').disabled=!canEdit()||!work||working
+  batchStatus()
   renderSelection(pending);indexLabel()
   Attachments.status()
   if(!work||working||updating)return
@@ -251,10 +253,78 @@ $('edit').onclick=()=>{
   if(!editing)mountEditor(db.exact.get(active))
   else{dropEditor();go(active,'',false)}
 }
+// Selection follows file objects across folder expansion and search redraws.
+let pickedFiles=null
+function batchStatus(){
+  if(pickedFiles)for(const f of pickedFiles){
+    if(f.unused||db?.exact.get(f.path)!==f)pickedFiles.delete(f)
+  }
+  const disabled=!canEdit()||!work||working||blocking||!!pendingHead
+  $('selectFiles').disabled=disabled
+  $('addRow').hidden=!!pickedFiles
+  $('batchRow').hidden=!pickedFiles
+  if(!pickedFiles)return
+  $('batchCount').textContent=mbText('已選 {0} 個檔案',pickedFiles.size)
+  $('batchMove').disabled=$('batchDelete').disabled=disabled||!pickedFiles.size
+}
+function endBatch(){
+  pickedFiles=null
+  layoutTree()
+  $('selectFiles').focus()
+}
+function pickButton(b,f){
+  b.classList.remove('selected')
+  b.removeAttribute('aria-current')
+  b.setAttribute('role','checkbox')
+  b.setAttribute('aria-label',f.path)
+  b.setAttribute('aria-checked',String(pickedFiles.has(f)))
+  b.onclick=()=>{
+    if(!pickedFiles||working||updating)return
+    if(!pickedFiles.delete(f))pickedFiles.add(f)
+    b.setAttribute('aria-checked',String(pickedFiles.has(f)))
+    batchStatus()
+  }
+}
+$('selectFiles').onclick=()=>{
+  if(working||updating||!canEdit())return
+  pickedFiles=new Set()
+  facet='files'
+  layoutTree()
+  $('endBatch').focus()
+}
+$('endBatch').onclick=endBatch
+function batchPaths(){
+  batchStatus()
+  if(!pickedFiles?.size||working||updating||$('batchMove').disabled)return
+  return [...pickedFiles].map(f=>f.path)
+}
+$('batchMove').onclick=()=>{
+  const paths=batchPaths()
+  if(paths)editPath(paths,dirname(paths[0]))
+}
+$('batchDelete').onclick=()=>{
+  const paths=batchPaths()
+  if(!paths)return
+  const box=modal(mbText('刪除前確認')),session=indexSession
+  box.append(hint(mbText('將列入刪除 {0} 個檔案。請核對路徑，其他筆記的連結可能失效。提交前可在「變更」復原。',paths.length)))
+  for(const path of paths)box.append(el('div','confirmRow',path))
+  addActions(box,action(mbText('取消'),()=>$('panel').close()),action(mbText('列入刪除'),()=>{
+    if(working||updating||!canEdit()||session!==indexSession)return
+    try{work.removeFiles(paths)}catch(e){block(e.message);return}
+    pickedFiles=null
+    $('panel').close();sync()
+    reopen(paths.includes(active)?dirname(active):active)
+    toast(mbText('已暫存刪除，可在「變更」復原。'))
+  },'danger'))
+}
 function treeActions(b,f){
   const row=el('div','treeRow')
   if(!canEdit()){row.append(b);return row}
   if(f.kind!=='dir'&&change(f)||f.kind==='dir'&&work?.dirty.some(x=>inside(x.path,f.path)))row.classList.add('touched')
+  if(pickedFiles){
+    if(f.kind!=='dir')pickButton(b,f)
+    row.append(b);return row
+  }
   const show=()=>{if(working||updating)return;fileButtons(modal(basename(f.path)),f.path)}
   const more=button('',show,'more','rowMore')
   more.title=mbText('管理 ')+basename(f.path);more.setAttribute('aria-label',more.title)
@@ -286,15 +356,19 @@ function fileButtons(box,path){
   box.append(button(mbText('重新命名或移動'),()=>editPath(path),'dir','option'))
   box.append(button(dir?mbText('刪除資料夾'):mbText('刪除檔案'),()=>deletePath(path),'close','option remove'))
 }
-function pathFields(box,parent,initial,exclude){
-  const input=el('input','control');input.value=initial;input.placeholder=mbText('名稱');input.autocomplete='off'
-  input.setAttribute('aria-label',mbText('名稱'))
+function folderSelect(parent,exclude){
   const select=el('select','control');select.setAttribute('aria-label',mbText('所在資料夾'))
   for(const dir of [...db.dirs.keys()].sort()){
     if(exclude&&inside(dir,exclude))continue
     select.add(new Option(dir||mbText('我的知識庫（根目錄）'),dir))
   }
   select.value=parent
+  return select
+}
+function pathFields(box,parent,initial,exclude){
+  const input=el('input','control');input.value=initial;input.placeholder=mbText('名稱');input.autocomplete='off'
+  input.setAttribute('aria-label',mbText('名稱'))
+  const select=folderSelect(parent,exclude)
   box.append(el('label','captionLabel',mbText('名稱')),input,el('label','captionLabel',mbText('所在資料夾')),select)
   input.focus();input.select()
   return [input,select]
@@ -427,6 +501,10 @@ function changesPanel({afterCommit}={}){
     el('span','modeLabel',sample?mbText('分頁暫存'):canSubmit?mbText('讀寫'):mbText('唯讀')))
   review.append(where)
   Attachments.summary(review)
+  if(work.lastDeletion&&!pendingHead&&!blocking)review.append(action(mbText('復原上次批次刪除'),()=>{
+    try{work.undoDeletion()}catch(e){block(e.message);return}
+    sync();$('panel').close();reopen()
+  }))
   if(!dirty.length){review.append(hint(mbText('目前沒有未提交的變更。')));return}
   if(blocking)review.append(action(mbText('處理遠端衝突'),conflictPanel))
   if(work.lastMove&&!pendingHead&&!blocking)review.append(action(mbText('復原上次搬移與連結更新'),()=>{

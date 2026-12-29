@@ -108,21 +108,41 @@ const Knowledge=(()=>{
     const group=work.visible.filter(f=>inside(f.path,path))
     if(!group.length||!safe(to)||inside(to,path)||work.taken(to,group))throw Error(mbText('目的地重複、名稱無效或位於來源內。'))
     const map=new Map(group.map(f=>[f.path,to+f.path.slice(path.length)]))
+    return finishPlan(work,g,map,[[path,to]],assets,update)
+  }
+  // Reserve all explicit destinations first. Resolve links only once, against
+  // the final catalog, even when the selected notes reference each other.
+  function planFiles(work,g,paths,folder,assets=true,update=true){
+    if(!work.db.dirs.has(folder))throw Error(mbText('目標已存在或找不到來源。'))
+    const map=new Map(),used=new Set()
+    for(const path of paths){
+      const to=join(folder,basename(path))
+      if(!work.db.exact.has(path))throw Error(mbText('目標已存在或找不到來源。'))
+      if(path===to)continue
+      if(!safe(to)||used.has(key(to))||work.taken(to))throw Error(mbText('檔名或位置衝突，請先調整目的地。')+' '+to)
+      map.set(path,to);used.add(key(to))
+    }
+    if(!map.size)throw Error(mbText('選取的檔案都已在這個資料夾。'))
+    return finishPlan(work,g,map,[...map],assets,update)
+  }
+  function finishPlan(work,g,map,notes,assets,update){
     const kept=new Set(),moved=[],unknown=new Set()
     for(const e of g.broken)for(const f of e.choices)unknown.add(f.path)
-    if(work.db.exact.get(path)?.kind==='note'&&dirname(path)!==dirname(to)){
+    const used=new Set([...map.values()].map(key))
+    for(const [path,to] of notes){
+      if(work.db.exact.get(path)?.kind!=='note'||dirname(path)===dirname(to))continue
       const dir=join(dirname(path),'assets'),dest=join(dirname(to),'assets')
       for(const e of g.outgoing.get(path)||[]){
         const p=e.target
         if(!p||map.has(p)||!inside(p,dir)||work.db.exact.get(p).kind==='note')continue
         if(!assets||!update||g.incoming.get(p)?.size!==1||unknown.has(p)){kept.add(p);continue}
-        const next=dest+p.slice(dir.length),used=new Set([...map.values()].map(key))
+        const next=dest+p.slice(dir.length)
         let target=next,i=1
         while(work.taken(target)||used.has(key(target))){
           if(++i>1000)throw Error(mbText('附件目的地衝突，請先檢查 assets。'))
           target=next.replace(/(\.[^./]+)$/, ' ('+i+')$1')
         }
-        map.set(p,target);moved.push(p)
+        used.add(key(target));map.set(p,target);moved.push(p)
       }
     }
     const after=catalog(work.visible.map(f=>({path:map.get(f.path)||f.path,kind:f.kind})))
@@ -183,5 +203,5 @@ const Knowledge=(()=>{
     buf.set(prefix);buf.set(bytes,prefix.length)
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',buf)),x=>x.toString(16).padStart(2,'0')).join('')
   }
-  return {paths,name,meta,postings,possible,unpack,graph,link,retarget,plan,mentions,query,match,blobId}
+  return {paths,name,meta,postings,possible,unpack,graph,link,retarget,plan,planFiles,mentions,query,match,blobId}
 })()

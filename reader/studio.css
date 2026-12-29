@@ -1,5 +1,20 @@
-#addRow{display:flex;gap:6px;margin:0 0 9px}
+#addRow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
 #addRow .primary{flex:1;font-weight:600}
+#selectFiles{padding-inline:7px}
+@container (max-width:210px){
+  #addRow{gap:4px}
+  #addRow button,#batchRow button{font-size:13px;padding-inline:4px}
+  #batchRow #batchCount{padding:0;font-size:12px}
+}
+#batchRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;margin-bottom:6px}
+#batchCount{padding-inline:5px;font-size:13px;font-variant-numeric:tabular-nums}
+#batchRow button{min-width:62px}
+#batchDelete{border:1px solid var(--line);color:#a52c25;background:white}
+#tree [role=checkbox]{position:relative;padding-right:32px;min-height:36px}
+#tree [role=checkbox]::after{position:absolute;top:50%;transform:translateY(-50%);right:6px;content:"";border:1px solid #aaa;border-radius:4px;width:16px;height:16px;text-align:center;font:600 13px/16px system-ui}
+#tree [aria-checked=true]{background:var(--tint)}
+#tree [aria-checked=true]::after{content:"✓";background:var(--ink);border-color:var(--ink);color:white}
+@media(pointer:coarse){#tree [role=checkbox],#batchRow button,#selectFiles{min-height:44px}}
 #addFolder{background:white;border:1px solid var(--line);padding-inline:10px}
 #changes{width:100%;justify-content:flex-start;margin-top:6px;padding:8px 10px;gap:10px}
 #dirtyN{margin-left:auto;background:#ebebeb;border-radius:5px;padding:0 7px;font-size:12px}

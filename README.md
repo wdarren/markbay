@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.7.3" src="https://img.shields.io/badge/version-1.7.3-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.7.4" src="https://img.shields.io/badge/version-1.7.4-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.7.3** · Watch a long video or step away without losing your workspace to an idle timer. A dot in the tab title flags pending work. When you end a session, you can [review and commit before leaving](docs/USER-GUIDE.md#leaving-the-workspace).
+**New in v1.7.4** · Open web links in a new tab from the visual editor. Use **Select** in the sidebar to [move or delete multiple files](docs/USER-GUIDE.md#moving-or-deleting-multiple-files). Review and undo the last batch in **Changes** before committing.
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 
@@ -67,7 +67,7 @@ Filenames use the note name and Taipei time, with a suffix for collisions. Open 
 | Collect sources | Paste web clips, link YouTube timestamps, quote PDF pages, or insert slide text, tables, images, speaker notes and cropped snapshots. |
 | Navigate | Jump through the outline, fold by H1, H2 or H3 and resize or hide the sidebar. |
 | Find and connect | Search with `tag:travel path:Drafts [status:ongoing]`. Type `[[` to insert a relative Markdown link or Wikilink. Find backlinks and unlinked mentions. |
-| Organize | Preview path updates on moves and renames. Take exclusive attachments along with a single note and leave shared ones in place. |
+| Organize | Preview path updates on moves and renames. Move or delete selected files together. Move each note’s exclusive attachments and leave shared ones in place. |
 | Handle conflicts | If the branch advances, refresh from GitHub and resolve conflicting drafts before retrying. |
 
 ## Access and data
