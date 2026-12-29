@@ -3,7 +3,7 @@ icons.addfolder=icons.folder+'M12 10v7m-3.5-3.5h7';const icon=k=>'<svg viewBox="
 document.querySelectorAll('[data-i]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.i)));
 const P=$('paper'),uid=()=>crypto.randomUUID(),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
-const host=window.parent.FolioBridge
+const host=window.frameElement?.markbayHost||window.parent.FolioBridge
 let nodes=host.notes(),id=host.current,range,drag,pic,timer,source=false,pendingNotice='',reading=false
 const at=i=>nodes.find(n=>n.id===i),cur=()=>at(id),path=p=>p?p.replace(/\.md$/i,'').split('/'):[]
 const media=new Map(host.names.map(n=>[n,null]))

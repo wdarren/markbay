@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f8f8">
 <meta name="referrer" content="no-referrer">
-<title>Markbay · v1.7.4</title>
+<title>Markbay · v1.8.0</title>
 <link rel="stylesheet" href="/reader.css">
 <script src="/i18n.js" defer></script>
 <script src="/vendor/marked.js" defer></script>
@@ -24,6 +24,9 @@
 <script src="/index-session.js" defer></script>
 <script src="/knowledge-ui.js" defer></script>
 <script src="/search.js" defer></script>
+<link rel="stylesheet" href="/workspace.css">
+<script src="/workspace.js" defer></script>
+<script src="/library.js" defer></script>
 <script src="/switch.js" defer></script>
 <link rel="stylesheet" href="/sources.css">
 <script src="/sources.js" defer></script>
@@ -39,7 +42,7 @@
 <body>
 <div id="shade" hidden></div>
 <aside id="sidebar">
-<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.7.4</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
+<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.8.0</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
 <label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜尋筆記、標籤、屬性" aria-label="搜尋筆記、標籤、屬性" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
 <div id="scopes" class="scopes" hidden></div>
 <div id="addRow"><button id="addNote" class="primary" aria-label="新增筆記">＋ 新增筆記</button><button id="addFolder" aria-label="新增資料夾" title="新增資料夾" data-icon="newFolder"></button><button id="selectFiles" class="soft" disabled>多選</button></div>
@@ -50,6 +53,7 @@
 <button id="root" class="root" data-icon="book"><span>我的知識庫</span><small id="noteCount"></small></button>
 <div class="treeLabel"><div id="facets" class="scopes"></div><span id="treeHeading" hidden>檔案總管</span><button id="foldTree" data-icon="fold" aria-label="收合所有資料夾" title="收合所有資料夾"></button></div>
 <nav id="tree" aria-label="檔案總管"></nav>
+<button id="assetManager" data-icon="file" disabled>附件管理</button>
 <button id="indexStatus" title="管理索引與連結格式" disabled>索引</button>
 <button id="changes" data-icon="diff"><span>變更</span><b id="dirtyN">0</b></button>
 <div class="account"><button id="repo" title="切換 GitHub 儲存庫與分支" aria-label="切換 GitHub 儲存庫與分支" aria-describedby="repoName branchName" aria-haspopup="dialog"><i data-icon="branch"></i><span><b id="repoName">GitHub</b><small id="branchName">選擇儲存庫</small></span><i data-icon="fold"></i></button><button id="accountMenu" data-icon="more" aria-label="工作區選單" title="工作區選單"></button></div>
@@ -67,9 +71,20 @@
 <button id="outline" data-icon="list" aria-label="筆記大綱" title="筆記大綱" hidden></button>
 <button id="menu" data-icon="more" aria-label="更多選項" title="更多選項"></button>
 </header>
+<div id="noteBar" hidden>
+  <nav id="noteTabs" aria-label="筆記分頁"></nav>
+  <button id="openTab" aria-label="開啟筆記分頁" title="開啟筆記分頁">＋</button>
+  <button id="splitNotes" aria-label="雙筆記" title="雙筆記" data-icon="pair"><span>雙筆記</span></button>
+</div>
 <div id="notice" role="alert" hidden></div>
 <div id="desk"><section id="sourcePane" hidden></section><div id="sourceSplit" role="separator" tabindex="0" hidden></div><div id="writing"><div id="scroll"><div id="page"><div class="loading"><i class="spin" data-icon="sync"></i>正在連接 GitHub…</div></div></div>
-<div id="editorSlot" hidden></div></div></div>
+<div id="editorSlot" hidden></div></div>
+<div id="noteGrip" role="separator" aria-label="調整雙筆記比例" tabindex="0" aria-valuemin="25" aria-valuemax="75" hidden></div>
+<section id="peer" hidden><div class="peerHead">
+<button id="peerName"></button>
+<button id="swapNotes" aria-label="交換兩篇筆記" title="交換兩篇筆記">⇄</button>
+<button id="unpinNote" data-icon="close" aria-label="收合雙筆記" title="收合雙筆記"></button>
+</div><div id="peerBody"></div></section></div>
 <footer><span id="status" role="status">連接中</span><button id="fastChanges" hidden></button><span id="info"></span><button id="capacity" hidden></button><button id="quality" aria-pressed="false" hidden></button><button id="footLink" data-icon="branch" title="切換儲存庫與分支">GitHub</button></footer>
 </main>
 <dialog id="panel" aria-labelledby="panelTitle"><div class="panelHead"><strong id="panelTitle"></strong><button id="dismiss" data-icon="close" aria-label="關閉"></button></div><div id="panelBody"></div></dialog>

@@ -1,10 +1,10 @@
-# Markbay v1.7.4 user guide
+# Markbay v1.8.0 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
 This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
 
-[First note](#your-first-note) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Multi-select](#moving-or-deleting-multiple-files) · [Leaving](#leaving-the-workspace) · [Recovery](#recovering-your-work)
+[First note](#your-first-note) · [Tabs and split view](#note-tabs-and-split-view) · [Attachments](#attachments) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Multi-select](#moving-or-deleting-multiple-files) · [Leaving](#leaving-the-workspace) · [Recovery](#recovering-your-work)
 
 ![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
 
@@ -27,6 +27,22 @@ On a phone, use the sidebar icon at top left to open files and search. Use the e
 
 > [!IMPORTANT]
 > Drafts stay in this tab until you confirm. Ctrl+S opens the review. Once you confirm, GitHub may receive some files even if the branch update fails. A browser can discard a tab without delivering a warning.
+
+## Note tabs and split view
+
+1. Open the itinerary. Select another note in the sidebar, follow a note link or use **+** to search by path. Each note gets one tab. Switch back to resume reading or editing at the previous position. A dot marks an uncommitted draft.
+2. Choose **Split view** and select the packing list, or Shift-click a note in the sidebar, a tab or an internal note link. You can edit both notes with write access. Select the second title to replace that note, or use the swap button to exchange panes.
+3. Drag the divider or focus it and press an arrow key. Double-click to reset. Narrow and portrait windows stack the notes. Opening **Sources** returns the second note to the tab strip.
+4. Close a note tab with **×**. Its draft stays in **Changes** with all other edits. Reopen the note to continue. Commit before reloading or closing the **browser tab**. The workspace lives only in memory.
+
+## Attachments
+
+Open **Attachments** in the sidebar. Search by path, sort by size or filter for shared files, duplicates and missing or ambiguous references. Expand a path to open the notes that link to it. Click a thumbnail to zoom. Read-only access permits inspection only.
+
+- Select one or more files to move or delete, or use **Rename** on a row. Check the full list before applying. Selections persist across filters and pages.
+- For identical files, choose **Merge**, select the copy to keep and check each removal and affected note. **Apply to draft** updates supported Markdown and wiki links. Resolve ambiguous names before merging.
+- In **Changes**, inspect the diffs and pending deletions. Undo the latest merge here before committing. Undo stops if an affected note has since changed.
+- **No known links** means the current index found no recognized references. Check HTML, plugins and links from outside the vault before deleting anything. Markbay never deletes these files automatically.
 
 ## Editing
 

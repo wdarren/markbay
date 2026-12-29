@@ -3,6 +3,7 @@ mbText.prepare(mbText.preference())
 const $=id=>document.getElementById(id)
 const {dirname,basename,key,resolve,catalog,split}=VaultLinks
 const icons={
+  pair:'M3 4h18v16H3zM12 4v16M6 8h3m6 0h3M6 12h3m6 0h3',
   newFolder:'M3 6a2 2 0 0 1 2-2h4l3 3h8a1 1 0 0 1 1 1v11H3ZM12 10v6m-3-3h6',
   diff:'M8 4h13M8 12h13M8 20h13M3 2v4M1 4h4M1 12h4M2 19l2 2m0-2-2 2',
   links:'M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.5-1.5',
@@ -179,7 +180,8 @@ function layoutTree(){
   function row(f,d){
     if(f.unused||f.kind==='dir'&&db.dirs.get(f.path)?.length&&db.dirs.get(f.path).every(child=>child.unused)&&!files.some(x=>x.path===f.path))return
     const dir=f.kind==='dir',expanded=openDirs.has(f.path)
-    const b=button('',()=>{
+    const b=button('',e=>{
+      if(e.shiftKey&&f.kind==='note')return Workspace.beside(f)
       if(dir&&!q){
         if(expanded)openDirs.delete(f.path);else openDirs.add(f.path)
         layoutTree()
@@ -346,7 +348,8 @@ function renderImage(f,alt='',width=0){
   outer.loadFromRepo=load;observer.observe(outer)
   return outer
 }
-function followTarget(hit){
+function followTarget(hit,beside=false){
+  if(beside&&hit.file?.kind==='note')return Workspace.beside(hit.file,hit.head)
   if(hit.file&&/\.pdf$/i.test(hit.file.path)&&window.Sources?.openPDF(hit.file,hit.head))return
   if(hit.choices){
     const box=openPanel(mbText('選擇同名筆記'))
@@ -373,7 +376,7 @@ function resolveNode(raw,label,embed,wiki=false,width){
     x.title=mbText('找不到目標 · ')+raw;return x
   }
   if(embed&&hit.file?.kind==='image')return renderImage(hit.file,label,width)
-  const btn=button(label||(hit.file?title(hit.file):raw),()=>followTarget(hit),null,'internalLink')
+  const btn=button(label||(hit.file?title(hit.file):raw),e=>followTarget(hit,e.shiftKey),null,'internalLink')
   btn.title=hit.file?.path||raw
   return btn
 }
@@ -474,10 +477,12 @@ async function go(path='',anchor='',push=true,keepShell=false){
   if(!db){if(!updating&&!disconnected)refresh();return}
   if(!db.dirs.has(path)&&!db.exact.has(path))return
   if(working&&!keepShell)return
-  const editNext=canEdit()&&editing&&db.exact.get(path)?.kind==='note'
+  const tab=Workspace.enter(db.exact.get(path))
+  const editNext=canEdit()&&tab?.editing
   if(push&&path!==active)stack.push({path:active,head})
   if(stack.length>50)stack.shift()
   active=path;head=anchor
+  Workspace.paint()
   disposePage()
   const signal=pageCtrl.signal
   if(mobile.matches&&!keepShell)setSidebar(false)
@@ -501,8 +506,11 @@ async function go(path='',anchor='',push=true,keepShell=false){
     const data=await getFile(f,signal)
     if(signal.aborted)return
     $('edit').hidden=!canEdit();$('refs').hidden=false
-    if(editNext)mountEditor(f)
-    else renderDoc(f,data.text)
+    if(editNext)mountEditor(f,tab.raw,anchor)
+    else{
+      renderDoc(f,data.text)
+      if(!anchor)$('scroll').scrollTop=tab.scroll||0
+    }
   }catch(e){
     if(signal.aborted)return
     const wrap=el('section','empty')
@@ -537,6 +545,7 @@ function options(){
   box.append(intro,button(mbText("切換儲存庫與分支"),openPicker,"branch","option"))
   const repo=link(mbText('在 GitHub 開啟儲存庫'),rootURL(),'option');repo.prepend(icon('external'))
   if(!sample&&current.repo)box.append(repo)
+  if(work)box.append(button(mbText('附件管理'),AssetLibrary.open,'file','option'))
   if(work)box.append(button(mbText('索引與連結設定'),indexPanel,'links','option'))
   box.append(button(mbText('檢視變更'),changesPanel,'diff','option'))
   box.append(button(mbText('結束工作階段'),()=>requestClose(false),'shield','option'))

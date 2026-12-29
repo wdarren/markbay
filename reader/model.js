@@ -129,11 +129,13 @@ const FolioModel=(()=>{
       return this.visible.some(f=>!except.includes(f)&&(key(f.path)===k||key(f.path).startsWith(k+'/')||f.kind!=='dir'&&k.startsWith(key(f.path)+'/')))
     }
     // Keep the actual draft objects (including new files) until undo or commit.
-    removeFiles(paths){
+    removeFiles(paths,edits=[]){
       const files=[...new Set(paths)].map(path=>this.db.exact.get(path))
       if(!files.length||files.some(f=>!f||f.unused))throw Error(mbText('目標已存在或找不到來源。'))
+      if(edits.some(({f,original})=>this.db.exact.get(f.path)!==f||f.text!==original))throw Error(mbText('原文已變動，請重新檢查。'))
       this.lastMove=null
-      this.lastDeletion=files
+      this.lastDeletion={files,edits}
+      for(const {f,next} of edits){f.text=next;f.size=bytes(next)}
       for(const f of files)f.deleted=true
       // New files have no Git deletion to submit. Only the undo record owns them.
       this.entries=this.entries.filter(f=>!f.deleted||f.base)
@@ -141,9 +143,12 @@ const FolioModel=(()=>{
     }
     undoDeletion(){
       if(!this.lastDeletion)return
-      const conflict=this.lastDeletion.find(f=>this.taken(f.path))
+      const {files,edits}=this.lastDeletion
+      if(edits.some(({f,next})=>f.text!==next))throw Error(mbText('原文已變動，請重新檢查。'))
+      const conflict=files.find(f=>this.taken(f.path))
       if(conflict)throw Error(mbText('原路徑已被占用，請先移開同名檔案。')+' '+conflict.path)
-      for(const f of this.lastDeletion){
+      for(const {f,original} of edits){f.text=original;f.size=bytes(original)}
+      for(const f of files){
         f.deleted=false
         if(!f.base)this.entries.push(f)
       }

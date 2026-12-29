@@ -159,6 +159,7 @@ window.Sources=(()=>{
   function open(target='video'){
     if(!enabled())return
     if(pane.hidden){
+      Workspace.unpin()
       session=work;oldSide=!document.body.classList.contains('closed')
       setSidebar(false)
       pane.hidden=splitter.hidden=false
@@ -211,12 +212,15 @@ window.Sources=(()=>{
     const h=Math.round(scale===1&&vv?vv.height:innerHeight)
     if(lastWidth!==innerWidth){lastWidth=innerWidth;lastHeight=innerHeight}
     if(!lastHeight||h>lastHeight)lastHeight=h
-    const writing=!!editing&&document.activeElement===frame
+    const writing=editing&&document.activeElement===frame||!!document.activeElement?.closest('#peer')
     const keyboard=writing&&scale===1&&(innerHeight-h>105||lastHeight-h>140&&matchMedia('(pointer:coarse)').matches)
     document.body.classList.toggle('mbTyping',keyboard)
     document.body.style.setProperty('--visible',h+'px')
     document.body.style.setProperty('--lift',(keyboard?Math.round(vv?.offsetTop||0):0)+'px')
-    if(pane.hidden)return
+    if(pane.hidden){
+      if(keyboard)requestAnimationFrame(()=>document.activeElement?.contentWindow?.keepCaret?.())
+      return
+    }
     const stack=stacked()
     desk.classList.toggle('stack',stack)
     const percent=stack?portrait:landscape

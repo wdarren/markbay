@@ -20,6 +20,7 @@ function block(msg){
 }
 function sync(){
   files=work.visible;db=work.db
+  Workspace.sync()
   indexSession?.sync();indexLabel()
   $('noteCount').textContent=work.notes.length
   layoutTree();status()
@@ -41,10 +42,14 @@ function status(){
   batchStatus()
   renderSelection(pending);indexLabel()
   Attachments.status()
+  Workspace.paint()
+  $('assetManager').disabled=!work||working
   if(!work||working||updating)return
   $('status').textContent=blocking?mbText('需處理衝突'):count?mbText('暫存於此分頁'):sample?mbText('離線範例'):mbText('已讀取 · ')+lastSync
 }
 function resetWorking(){
+  Workspace.reset()
+  AssetLibrary.clear()
   window.Sources?.reset()
   stopIndex();work=null;working=sample=blocking=false
   submitted=[];conflicts=[];message=checkAfter=pendingHead='';dragging=''
@@ -151,6 +156,7 @@ const chineseSample=()=>[
 ]
 function startSample(){
   if(hasDrafts())return
+  Workspace.reset()
   const demo=mbText.isEnglish()?englishSample():chineseSample()
   ticket=identity=null;current.mode='read';sample=true;sha='';lastSync=''
   work=new Drafts(demo.map(([path,text])=>({path,size:new TextEncoder().encode(text).length,kind:'note'})))
@@ -169,15 +175,23 @@ function dropEditor(){
   $('refs').hidden=$('edit').hidden=true
   frame=null
 }
-function mountEditor(f,raw=false){
+function mountEditor(f,raw=false,anchor=''){
   if(!canEdit())return
   disposePage()
   editing=true
   $('scroll').hidden=true;$('editorSlot').hidden=false
   $('refs').hidden=$('edit').hidden=false
   $('edit').textContent=mbText('閱讀');$('edit').title=mbText('切換到閱讀模式')
+  frame=editorFrame(f,raw,pageCtrl.signal,urls,false,anchor)
+  window.FolioBridge=frame.markbayHost
+  $('editorSlot').append(frame)
+  window.Sources?.note(f)
+  status()
+}
+// Each iframe owns its bridge and abort signal. Only the drafts are shared.
+function editorFrame(f,raw,signal,urls,peer=false,anchor=''){
   const dir=dirname(f.path),assetDir=join(dir,'assets')
-  const signal=pageCtrl.signal,cache=new Map()
+  const cache=new Map()
   const temp=blob=>{const src=URL.createObjectURL(blob);urls.add(src);return src}
   const queue=[],runningSet=new Set()
   function pump(){
@@ -186,10 +200,13 @@ function mountEditor(f,raw=false){
       run().finally(()=>{runningSet.delete(run);pump()})
     }
   }
-  window.FolioBridge={
-    locale:mbText.locale,
-    active:()=>!signal.aborted&&!working&&editing,
-    sourceLink:(url,force)=>window.Sources?.link(url,force),
+  const frame=el('iframe')
+  const live=()=>!signal.aborted&&!working&&canEdit()&&db?.exact.get(f.path)===f
+  frame.markbayHost={
+    locale:mbText.locale,peer,anchor,readOnly:!canEdit(),
+    position:Workspace.position(f),
+    active:live,
+    sourceLink:(url,force)=>!peer&&window.Sources?.link(url,force),
     changedSource:()=>window.Sources?.schedule(),
     makeLink:(path,label)=>Knowledge.link(db,f.path,path,wikiDefault,label),
     current:f.path,md:f.text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),raw,
@@ -201,12 +218,13 @@ function mountEditor(f,raw=false){
     newNote:()=>addItem('note',dir),
     changes:changesPanel,
     update(md){
-      if(signal.aborted||working)return
+      if(!live())return
       const was=change(f)
       const imagesChanged=work.update(f,md)
+      Workspace.edited(f)
       noteChanged(f)
       if(imagesChanged||was!==change(f))layoutTree()
-      $('info').textContent=md.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元')
+      if(!peer)$('info').textContent=md.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元')
       status()
     },
     imagePath(ref,wiki){
@@ -228,7 +246,7 @@ function mountEditor(f,raw=false){
       return cache.get(path)
     },
     addImage(name,blob){
-      if(signal.aborted||working)return ''
+      if(!live())return ''
       const error=Attachments.check([blob])
       if(error)throw Error(error)
       const file=work.create(join(assetDir,name),'image',blob)
@@ -241,17 +259,15 @@ function mountEditor(f,raw=false){
       row?.scrollIntoView({block:'nearest'})
     },
     zoom:openZoom,
-    jump(raw,wiki){const hit=resolve(db,f.path,raw,wiki);if(hit)followTarget(hit);else toast(mbText('找不到連結目標'))}
+    jump(raw,wiki,beside){const hit=resolve(db,f.path,raw,wiki);if(hit)followTarget(hit,beside);else toast(mbText('找不到連結目標'))}
   }
-  frame=el('iframe');frame.title=mbText('圖文與 Markdown 編輯器');frame.src='/edit/index.html'
-  $('editorSlot').append(frame)
-  window.Sources?.note(f)
-  status()
+  frame.title=mbText('圖文與 Markdown 編輯器');frame.src='/edit/index.html'
+  return frame
 }
 $('edit').onclick=()=>{
   if(working||!work||updating)return
   if(!editing)mountEditor(db.exact.get(active))
-  else{dropEditor();go(active,'',false)}
+  else{Workspace.save();dropEditor();go(active,'',false)}
 }
 // Selection follows file objects across folder expansion and search redraws.
 let pickedFiles=null
@@ -302,8 +318,8 @@ $('batchMove').onclick=()=>{
   const paths=batchPaths()
   if(paths)editPath(paths,dirname(paths[0]))
 }
-$('batchDelete').onclick=()=>{
-  const paths=batchPaths()
+$('batchDelete').onclick=()=>confirmDeleteFiles(batchPaths())
+function confirmDeleteFiles(paths){
   if(!paths)return
   const box=modal(mbText('刪除前確認')),session=indexSession
   box.append(hint(mbText('將列入刪除 {0} 個檔案。請核對路徑，其他筆記的連結可能失效。提交前可在「變更」復原。',paths.length)))
@@ -347,6 +363,8 @@ function dropTo(row,path){
 }
 dropTo($('root'),'')
 function fileButtons(box,path){
+  const f=db.exact.get(path)
+  if(f?.kind==='note'&&path!==active&&db.exact.get(active)?.kind==='note')box.append(button(mbText('在另一側開啟'),()=>{$('panel').close();Workspace.beside(f)},'pair','option'))
   if(!canEdit())return
   const dir=db.dirs.has(path)
   if(dir){
@@ -501,7 +519,7 @@ function changesPanel({afterCommit}={}){
     el('span','modeLabel',sample?mbText('分頁暫存'):canSubmit?mbText('讀寫'):mbText('唯讀')))
   review.append(where)
   Attachments.summary(review)
-  if(work.lastDeletion&&!pendingHead&&!blocking)review.append(action(mbText('復原上次批次刪除'),()=>{
+  if(work.lastDeletion&&!pendingHead&&!blocking)review.append(action(mbText(work.lastDeletion.edits.length?'復原附件合併與連結更新':'復原上次批次刪除'),()=>{
     try{work.undoDeletion()}catch(e){block(e.message);return}
     sync();$('panel').close();reopen()
   }))
@@ -731,6 +749,7 @@ function switchLanguage(choice){
   layoutTree();crumb()
   if(sample)$('notice').replaceChildren(el('span','',mbText('離線範例 · 無法提交至 GitHub')),action(mbText('重新連線'),refresh))
   window.Sources?.translate()
+  Workspace.translate()
   if(editing){
     $('edit').textContent=mbText('閱讀')
     $('edit').title=mbText('切換到閱讀模式')

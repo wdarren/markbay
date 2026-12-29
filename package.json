@@ -1,6 +1,6 @@
 {
   "name": "markbay",
-  "version": "1.7.4",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,7 @@
     "test": "npm run build && node tests/docs.mjs && node tests/pptx.mjs && node tests/markdown.mjs && node tests/model.mjs && node tests/knowledge.mjs && node tests/switch.mjs && node tests/ui.cjs && node tests/worker.mjs",
     "deploy": "npm test && wrangler deploy",
     "dry-run": "npm test && wrangler deploy --dry-run",
-    "test:browser": "npm run build && node tests/browser.mjs && node tests/batch.mjs && node tests/editing.mjs && node tests/submission.mjs && node tests/session.mjs && node tests/sources.mjs && node tests/powerpoint.mjs",
+    "test:browser": "npm run build && node tests/browser.mjs && node tests/batch.mjs && node tests/workspace.mjs && node tests/editing.mjs && node tests/submission.mjs && node tests/session.mjs && node tests/sources.mjs && node tests/powerpoint.mjs",
     "test:runtime": "npm run build && node tests/runtime.mjs",
     "preview": "node scripts/preview.mjs"
   },

@@ -203,5 +203,47 @@ const Knowledge=(()=>{
     buf.set(prefix);buf.set(bytes,prefix.length)
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',buf)),x=>x.toString(16).padStart(2,'0')).join('')
   }
-  return {paths,name,meta,postings,possible,unpack,graph,link,retarget,plan,planFiles,mentions,query,match,blobId}
+  // Use the same Git blob identity for committed and in-memory attachments.
+  // Unknown references are never classified as unreferenced.
+  async function assetIndex(work,graph,signal){
+    const ambiguous=new Set(),groups=new Map(),items=[]
+    for(const edge of graph.broken)for(const f of edge.choices)ambiguous.add(f)
+    for(const f of work.visible){
+      if(f.kind==='note'||f.kind==='dir'||f.unused)continue
+      signal?.throwIfAborted()
+      const sha=f.base?.sha||(f.blob&&await blobId(f.blob))
+      const sources=[...graph.incoming.get(f.path)||[]]
+      const item={f,sources,ambiguous:ambiguous.has(f),group:[]}
+      if(sha){
+        if(!groups.has(sha))groups.set(sha,[])
+        item.group=groups.get(sha)
+        item.group.push(item)
+      }
+      items.push(item)
+    }
+    return items
+  }
+  function mergePlan(work,keep){
+    const group=keep.group,others=group.filter(i=>i!==keep)
+    if(!others.length||!group.includes(keep)||group.some(i=>i.ambiguous||
+      work.db.exact.get(i.f.path)!==i.f||i.f.kind!==keep.f.kind))
+      throw Error(mbText('請先檢查同名連結或附件類型。'))
+    const paths=others.map(i=>i.f.path)
+    const redirects=new Map(paths.map(p=>[p,keep.f.path]))
+    const after=catalog(work.visible.filter(f=>!redirects.has(f.path)))
+    const edits=[]
+    for(const path of new Set(others.flatMap(i=>i.sources))){
+      const f=work.db.exact.get(path)
+      if(f?.text===undefined)throw Error(mbText('原文已變動，請重新檢查。'))
+      const next=FolioModel.rewrite(f.text,path,path,work.db,after,redirects)
+      // Verify every previously resolved target in the transformed Markdown.
+      const targets=(text,db)=>meta(text).links.map(l=>resolve(db,path,l.raw,l.wiki)?.file?.path)
+      const original=targets(f.text,work.db),updated=targets(next,after)
+      if(original.length!==updated.length||original.some((p,i)=>(redirects.get(p)||p)!==updated[i]))
+        throw Error(mbText('請先檢查同名連結或附件類型。'))
+      if(next!==f.text)edits.push({f,original:f.text,next})
+    }
+    return {paths,edits}
+  }
+  return {assetIndex,mergePlan,paths,name,meta,postings,possible,unpack,graph,link,retarget,plan,planFiles,mentions,query,match,blobId}
 })()
