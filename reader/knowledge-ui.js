@@ -1,6 +1,7 @@
 'use strict'
 let indexSession=null,facet='files',scope='all',wikiDefault=false,autoLinks=true,autoAssets=true
 let searchJob,panelJob,searchTimer,editTimer
+const editedNotes=new Set()
 try{
   wikiDefault=localStorage.getItem('markbay:links')==='wiki'
   autoLinks=localStorage.getItem('markbay:rewrite')!=='off'
@@ -14,6 +15,7 @@ function choiceBox(box,text,value,fn){
   return input
 }
 function stopIndex(){
+  editedNotes.clear()
   pickedFiles=null
   indexSession?.close();indexSession=null
   searchJob?.abort();panelJob?.abort()
@@ -39,11 +41,13 @@ function startIndex(data){
   job.start()
 }
 function noteChanged(f){
+  editedNotes.add(f)
   clearTimeout(editTimer)
   const session=indexSession
   editTimer=setTimeout(()=>{
     if(!session||session!==indexSession)return
-    session.index(f)
+    for(const note of editedNotes)if(db.exact.get(note.path)===note)session.index(note)
+    editedNotes.clear()
     if($('query').value||facet!=='files')layoutTree()
   },220)
 }

@@ -37,7 +37,7 @@ const monitor=new MutationObserver(watch)
 monitor.observe(P,{childList:true,subtree:true})
 P.addEventListener('click',e=>{
   const a=e.target.closest('[data-wiki],[data-local]')
-  if(a){e.preventDefault();host.jump(a.dataset.wiki?.split('|')[0]||a.dataset.local,!!a.dataset.wiki)}
+  if(a){e.preventDefault();host.jump(a.dataset.wiki?.split('|')[0]||a.dataset.local,!!a.dataset.wiki,e.shiftKey)}
 })
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){
@@ -60,5 +60,23 @@ cur().md=host.md
 applySource(cur().md)
 mode(host.raw)
 watch()
-if(!source)P.focus({preventScroll:true})
+window.tabState=()=>({raw:source,caret:EditorCaret.capture(),scroll:$('scroll').scrollTop})
+if(host.readOnly){
+  P.contentEditable='false'
+  for(const el of document.querySelectorAll('#bar,footer,#properties,#meta,#paste'))el.hidden=true
+  for(const el of P.querySelectorAll('input,button'))el.disabled=true
+  for(const event of ['beforeinput','cut','paste','drop','keydown'])document.addEventListener(event,e=>{
+    if(e.type!=='keydown')e.preventDefault()
+    e.stopImmediatePropagation()
+  },true)
+}
+if(!host.peer&&!source)P.focus({preventScroll:true})
+if(host.anchor){
+  const norm=t=>t.trim().toLowerCase().replace(/[\s-]+/g,'-')
+  const h=[...P.querySelectorAll('h1,h2,h3,h4,h5,h6')].find(n=>norm(n.textContent)===norm(host.anchor))
+  h?.scrollIntoView({block:'start'})
+}else if(host.position){
+  if(!host.readOnly)EditorCaret.restore(host.position.caret)
+  $('scroll').scrollTop=host.position.scroll
+}
 window.addEventListener('pagehide',()=>{monitor.disconnect();watcher.disconnect()})

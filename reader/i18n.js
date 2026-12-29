@@ -3,6 +3,23 @@
 // Never translate arbitrary text from the vault, a path, or a Git diff.
 const mbText=(()=>{
   const english={
+    "復原附件合併與連結更新": "Undo attachment merge and link updates",
+    "請先檢查同名連結或附件類型。": "Check ambiguous links or incompatible attachment types first.",
+    "筆記分頁": "Note tabs",
+    "開啟筆記分頁": "Open note tab",
+    "雙筆記": "Split view",
+    "附件管理": "Attachments",
+    "調整雙筆記比例": "Resize note panes",
+    "交換兩篇筆記": "Swap notes",
+    "收合雙筆記": "Close split view",
+    "未提交": "Uncommitted",
+    "關閉分頁　": "Close tab · ",
+    "開啟雙筆記": "Open split view",
+    "將關閉參考資料。本機簡報需要重新載入。": "This closes Sources. Local presentations will need to be reloaded.",
+    "在另一側開啟": "Open alongside",
+    "搜尋筆記路徑": "Search note paths",
+    "已關閉分頁，草稿仍保留在「變更」。": "Tab closed. Draft retained in Changes.",
+    "顯示更多": "Show more",
     "多選": "Select",
     "已選 {0} 個檔案": "{0} selected",
     "移動至…": "Move to…",

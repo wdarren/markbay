@@ -196,3 +196,40 @@ for(const item of saved){
   assert.ok(index.files.some(f=>f.path==='移動/2.md'))
 }
 console.log('PASS · 300 notes, 2 new or changed bodies read, deletion and unchanged move resolved by path and SHA')
+
+{
+  const md='![photo](New%20copy.png) ![[New copy.png|160]]\n`![](New%20copy.png)`\n![[same.png]]'
+  const tree=new Drafts([
+    {path:'editor.md',kind:'note',text:md,original:md,sha:id(md)},
+    ...['first image.png','x/same.png','y/same.png','unused.pdf'].map(path=>({
+      path,kind:path.endsWith('.pdf')?'file':'image',sha:id(path.includes('same')?'other':path.endsWith('pdf')?'doc':'photo')
+    }))
+  ])
+  const copy=tree.create('New copy.png','image',new Blob(['photo']))
+  const graph=K.graph(tree,new Map(tree.notes.map(f=>[f,K.meta(f.text)])))
+  const items=await K.assetIndex(tree,graph)
+  const keep=items.find(i=>i.f.path==='first image.png')
+  assert.equal(keep.group.length,2)
+  assert.equal(keep.group[1].f,copy)
+  assert.deepEqual(items.filter(i=>!i.ambiguous&&!i.sources.length&&i.group.length===1).map(i=>i.f.path),['unused.pdf'])
+  assert.equal(items.filter(i=>i.ambiguous).length,2)
+  assert.throws(()=>K.mergePlan(tree,items.find(i=>i.ambiguous)))
+  const plan=K.mergePlan(tree,keep)
+  assert.deepEqual(plan.paths,['New copy.png'])
+  assert.equal(plan.edits.length,1)
+  const f=tree.notes[0]
+  f.text+=' changed'
+  assert.throws(()=>tree.removeFiles(plan.paths,plan.edits))
+  assert.equal(tree.db.exact.get(copy.path),copy)
+  f.text=md
+  tree.removeFiles(plan.paths,plan.edits)
+  assert.equal(f.text,'![photo](first%20image.png) ![[first image.png|160]]\n`![](New%20copy.png)`\n![[same.png]]')
+  f.text+=' later'
+  assert.throws(()=>tree.undoDeletion())
+  f.text=plan.edits[0].next
+  tree.undoDeletion()
+  assert.equal(f.text,md)
+  assert.equal(tree.db.exact.get(copy.path),copy)
+  assert.equal(copy.unused,false)
+  console.log('PASS · attachment identity, ambiguous links, encoded paths, wiki aliases, merge and protected undo')
+}

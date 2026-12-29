@@ -237,7 +237,7 @@
   }
   P.addEventListener('click',e=>{
     const a=e.target.closest('a')
-    if(!a||e.defaultPrevented||e.button!==0)return
+    if(!a||e.defaultPrevented||e.button!==0||e.shiftKey&&(a.dataset.local||a.dataset.wiki))return
     const href=a.getAttribute('href')
     // Keep text selection and Alt/Option-click available for editing the label.
     if(e.shiftKey||e.altKey||!getSelection().isCollapsed){

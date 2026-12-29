@@ -2,6 +2,20 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.8.0 · 2026-12-29
+
+### English
+
+- Inspect attachment previews, sizes and linked notes. Filter shared and unreferenced files, rename or move files, and review identical copies before merging. Undo the latest merge and its link updates together.
+- Open multiple notes in one workspace. Each tab keeps its mode, caret and scroll position. Closing a note tab leaves its edits in Changes.
+- View and edit two different notes side by side or stacked in portrait. Resize or swap the panes. All edits share one in-memory review and commit.
+
+### 繁體中文
+
+- 新增附件管理，可看縮圖、大小、引用筆記，篩選共用與未找到引用的附件，並支援改名、批次移動與刪除。合併相同內容前可預覽，最近一次合併與連結更新可一起復原。
+- 新增多分頁，分別記住模式、游標與捲動位置。關閉筆記分頁後，草稿仍留在「變更」。
+- 雙筆記可並排編輯、調整比例和交換位置，直向畫面改為上下排列。所有修改共用同一份記憶體草稿清單，可一起檢查後提交。
+
 ## 1.7.4 · 2026-12-29
 
 ### English
