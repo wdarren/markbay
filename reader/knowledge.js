@@ -245,5 +245,37 @@ const Knowledge=(()=>{
     }
     return {paths,edits}
   }
-  return {assetIndex,mergePlan,paths,name,meta,postings,possible,unpack,graph,link,retarget,plan,planFiles,mentions,query,match,blobId}
+  const assetImage=f=>f.kind==='image'&&!f.unused&&/(^|\/)assets\//i.test(f.path)
+  function exclusiveImages(work,g,paths){
+    const removing=new Set(paths),unknown=new Set(g.broken.flatMap(e=>e.choices))
+    return work.visible.filter(f=>{
+      if(!assetImage(f)||unknown.has(f)||removing.has(f.path))return false
+      const sources=g.incoming.get(f.path)
+      return sources?.size&&[...sources].every(p=>removing.has(p))
+    })
+  }
+  // An unlinked image needs evidence from BEFORE a note disappeared. Match both
+  // its original path and blob. A renamed, replaced or shared file stays out.
+  function traceImages(work,items,history){
+    const live=new Set(work.notes.flatMap(f=>[key(f.path),key(basename(f.path)),f.base?.sha]).filter(Boolean))
+    const candidates=new Map()
+    for(const i of items){
+      if(!assetImage(i.f)||i.sources.length||i.ambiguous||!i.f.base)continue
+      candidates.set(i.f.base.path,i)
+    }
+    for(const {files,notes} of history){
+      const previous=catalog(files)
+      for(const note of notes){
+        if(live.has(key(note.path))||live.has(key(basename(note.path)))||live.has(note.sha))continue
+        for(const link of meta(note.text).links){
+          const hit=resolve(previous,note.path,link.raw,link.wiki)
+          const image=hit?.file,item=candidates.get(image?.path)
+          if(!item||item.f.base.sha!==image.sha)continue
+          item.origins??=new Set()
+          item.origins.add(note.path)
+        }
+      }
+    }
+  }
+  return {assetImage,exclusiveImages,traceImages,assetIndex,mergePlan,paths,name,meta,postings,possible,unpack,graph,link,retarget,plan,planFiles,mentions,query,match,blobId}
 })()

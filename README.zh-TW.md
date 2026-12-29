@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.8.0" src="https://img.shields.io/badge/version-1.8.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.8.1" src="https://img.shields.io/badge/version-1.8.1-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.8.0 更新**　用[多分頁與雙筆記](docs/USER-GUIDE.zh-TW.md#多分頁與雙筆記)對照編輯兩篇筆記，在同一份變更清單核對草稿。[附件管理](docs/USER-GUIDE.zh-TW.md#附件管理)可查看大小、路徑與引用筆記，合併重複檔案前能預覽刪除清單及連結更新。
+**v1.8.1 更新**　精簡側欄，支援 Ctrl、⌘ 與 Shift 多選。[附件管理](docs/USER-GUIDE.zh-TW.md#附件管理)可跨頁全選及追查孤兒圖片。刪除筆記時可選擇一併清理專屬圖片，也可在單篇筆記中[預覽並整理 Markdown 格式](docs/USER-GUIDE.zh-TW.md#整理-markdown-格式)。
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 

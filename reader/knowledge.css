@@ -1,6 +1,6 @@
 #indexStatus,.scopes button,.searchHead{font-size:12px;color:#666}
 #indexStatus{justify-content:flex-start;padding:7px 10px;border-top:1px solid #e4e4e4;border-radius:0}
-#sidebar .treeLabel{margin:8px 0 5px}
+#sidebar .treeLabel{margin:4px 0 3px}
 .scopes,.searchHead{display:flex;gap:2px;align-items:center}
 #scopes{justify-content:space-between;margin:-6px 0 9px;flex-wrap:wrap}
 .scopes button,.searchHead button{padding:4px 6px;min-height:27px}

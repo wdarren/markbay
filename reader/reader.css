@@ -38,7 +38,7 @@ kbd{font:12px/18px system-ui;padding:0 5px;border:1px solid var(--line);border-r
 .treeLabel button{padding:4px;min-height:26px}
 .treeLabel svg{width:15px}
 #tree{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
-.treeItem{min-height:31px;padding:4px 6px;gap:5px;font-size:14px;vertical-align:top}
+.treeItem{min-height:26px;padding:2px 6px;gap:5px;font-size:14px;vertical-align:top}
 .treeItem .glyph{color:#878787}
 .treeItem .glyph svg{width:15px;height:15px}
 .selected .glyph{color:var(--accent)}
@@ -179,7 +179,7 @@ dialog::backdrop{background:#2121214a}
  header{height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
  footer{padding-bottom:env(safe-area-inset-bottom)}
  label.search input{font-size:16px}
- .treeItem{min-height:41px;font-size:14px}
+ .treeItem{min-height:34px;font-size:14px}
  header button,.brand button,.root,.option,.panelHead button{min-width:38px;min-height:41px}
  #grip{width:18px;right:-9px}
  .section>summary>i{left:-34px;width:34px;height:34px}

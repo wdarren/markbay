@@ -2,6 +2,22 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.8.1 · 2026-12-29
+
+### English
+
+- #12 and #17 · A denser sidebar leaves more space for files. Use **⋯ → Attachments** to select all filtered results across pages.
+- #13 · Ctrl/⌘ toggles files. Shift selects a range in the tree or search results. Long-press on touchscreens. Shift-clicking a note tab or internal link still opens split view.
+- #14 and #15 · Check Git history on demand for images left by deleted notes. Optionally stage exclusive images with a single or batch deletion and undo the batch together.
+- #16 · Preview spacing and simple list changes in the active Markdown note. Apply to the draft or cancel, with undo available in Changes.
+
+### 繁體中文
+
+- #12、#17　精簡側欄，改從「⋯ → 附件管理」開啟附件清單，可跨頁全選篩選結果。
+- #13　側欄及搜尋結果支援 Ctrl／⌘ 個別多選、Shift 連續選取與觸控長按。Shift 點分頁或內部連結仍可開啟雙筆記。
+- #14、#15　可按需查詢 Git 歷史以辨識已刪筆記留下的孤兒圖片。刪除單篇或多篇筆記時可一併選取專屬圖片，整批操作可復原。
+- #16　可預覽目前筆記的 Markdown 空行、標題及簡單清單調整，確認後才套用到草稿，可在「變更」復原。
+
 ## 1.8.0 · 2026-12-29
 
 ### English

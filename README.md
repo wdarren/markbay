@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.8.0" src="https://img.shields.io/badge/version-1.8.0-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.8.1" src="https://img.shields.io/badge/version-1.8.1-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.8.0** · Open [note tabs or two editable panes](docs/USER-GUIDE.md#note-tabs-and-split-view) and review all drafts together. [Manage attachments](docs/USER-GUIDE.md#attachments) by size, path and linked notes. Preview which copies to remove and which links to update before merging identical files.
+**New in v1.8.1** · Select files with Ctrl, ⌘ or Shift in the compact sidebar. Use [Attachments](docs/USER-GUIDE.md#attachments) to select all matching files across pages or trace orphan images. When deleting notes, optionally remove their exclusive images. [Preview Markdown formatting](docs/USER-GUIDE.md#format-markdown) before applying it to one draft.
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 

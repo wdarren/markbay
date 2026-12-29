@@ -233,3 +233,23 @@ console.log('PASS · 300 notes, 2 new or changed bodies read, deletion and uncha
   assert.equal(copy.unused,false)
   console.log('PASS · attachment identity, ambiguous links, encoded paths, wiki aliases, merge and protected undo')
 }
+
+{
+  const note=(path,text)=>({path,kind:'note',sha:id(text),text,original:text})
+  const image=path=>({path,kind:'image',sha:id(path)})
+  const photos=['assets/solo.png','assets/shared.png','assets/changed.png','assets/never.png','other.png','x/assets/same.png','y/assets/same.png'].map(image)
+  const entries=[...photos,note('Kept.md','![[same.png]]\n![now](assets/shared.png)'),note('Renamed.md','moved text'),note('to-delete.md','![[x/assets/same.png]] ![](assets/shared.png) ![](assets/solo.png)')]
+  const tree=new Drafts(entries)
+  const graph=()=>K.graph(tree,new Map(tree.notes.map(f=>[f,K.meta(f.text)])))
+  assert.deepEqual(K.exclusiveImages(tree,graph(),['to-delete.md']).map(f=>f.path),['assets/solo.png'])
+  tree.removeFiles(['to-delete.md'])
+  const items=await K.assetIndex(tree,graph())
+  const old=photos.map(f=>f.path.endsWith('changed.png')?{...f,sha:id('different')}:f)
+  K.traceImages(tree,items,[{files:old,notes:[
+    note('Deleted.md','![[solo.png]] ![[shared.png]] ![[changed.png]] ![[other.png]] ![[x/assets/same.png]]'),
+    {...note('Old name.md','![[never.png]]'),sha:id('moved text')},
+    note('other/Kept.md','![[never.png]]')
+  ]}])
+  assert.deepEqual(items.filter(i=>i.origins?.size).map(i=>i.f.path),['assets/solo.png'])
+  console.log('PASS shared, unreferenced, replaced, renamed, moved, outside assets and ambiguous images excluded')
+}

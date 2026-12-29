@@ -86,7 +86,7 @@ function problem(code,extra={}){
 async function api(op,query,signal){
   if(Date.now()<pausedUntil)throw problem('rate_limited')
   if(op==='tree'&&!query.repo)query=current.repo?{repo:current.repo,branch:current.branch}:{}
-  if(op==='file'||op==='commit'||op==='attachments')query={...query,ticket}
+  if(op==='file'||op==='history'||op==='commit'||op==='attachments')query={...query,ticket}
   let response
   try{
     response=await fetch('/api/vault/'+op,{method:'POST',mode:'same-origin',credentials:'same-origin',redirect:'error',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(query),signal})
@@ -181,7 +181,6 @@ function layoutTree(){
     if(f.unused||f.kind==='dir'&&db.dirs.get(f.path)?.length&&db.dirs.get(f.path).every(child=>child.unused)&&!files.some(x=>x.path===f.path))return
     const dir=f.kind==='dir',expanded=openDirs.has(f.path)
     const b=button('',e=>{
-      if(e.shiftKey&&f.kind==='note')return Workspace.beside(f)
       if(dir&&!q){
         if(expanded)openDirs.delete(f.path);else openDirs.add(f.path)
         layoutTree()
@@ -529,6 +528,7 @@ function openPanel(label){
 function options(){
   const box=openPanel(mbText('工作區'))
   const intro=el('div','intro')
+  if(db&&active)MarkdownFormat.controls(box,db.exact.get(active))
   if(db&&active&&!updating)fileButtons(box,active)
   intro.append(el('b','',sample?mbText('離線範例'):current.repo),el('p','', (sample?mbText('分頁暫存'):current.branch+' · '+(writable()?mbText('讀寫'):mbText('唯讀')))+(sha?' · '+sha.slice(0,7):'')),el('p','',mbText('工作區沒有閒置時限。草稿和附件只暫存在本分頁，關閉前請先提交。')))
   const language=el('label','language')
@@ -575,7 +575,7 @@ $('back').onclick=()=>{const last=stack.pop();if(last)go(last.path,last.head,fal
 $('query').oninput=()=>{facet='files';layoutTree()}
 $('query').onkeydown=e=>{
   if(e.key==='Enter'&&!e.isComposing&&$('query').value)$('tree').querySelector('.result')?.click()
-  if(e.key==='Escape'){$('query').value='';layoutTree()}
+  if(e.key==='Escape'){if(pickedFiles)return endBatch();$('query').value='';layoutTree()}
 }
 $('foldTree').onclick=()=>{openDirs.clear();layoutTree()}
 function setSidebar(open){

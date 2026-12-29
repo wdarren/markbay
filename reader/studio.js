@@ -43,7 +43,6 @@ function status(){
   renderSelection(pending);indexLabel()
   Attachments.status()
   Workspace.paint()
-  $('assetManager').disabled=!work||working
   if(!work||working||updating)return
   $('status').textContent=blocking?mbText('需處理衝突'):count?mbText('暫存於此分頁'):sample?mbText('離線範例'):mbText('已讀取 · ')+lastSync
 }
@@ -270,13 +269,12 @@ $('edit').onclick=()=>{
   else{Workspace.save();dropEditor();go(active,'',false)}
 }
 // Selection follows file objects across folder expansion and search redraws.
-let pickedFiles=null
+let pickedFiles=null,pickAnchor=null
 function batchStatus(){
   if(pickedFiles)for(const f of pickedFiles){
     if(f.unused||db?.exact.get(f.path)!==f)pickedFiles.delete(f)
   }
   const disabled=!canEdit()||!work||working||blocking||!!pendingHead
-  $('selectFiles').disabled=disabled
   $('addRow').hidden=!!pickedFiles
   $('batchRow').hidden=!pickedFiles
   if(!pickedFiles)return
@@ -284,26 +282,76 @@ function batchStatus(){
   $('batchMove').disabled=$('batchDelete').disabled=disabled||!pickedFiles.size
 }
 function endBatch(){
-  pickedFiles=null
+  pickedFiles=pickAnchor=null
   layoutTree()
-  $('selectFiles').focus()
+  $('tree').querySelector('[aria-current],.treeItem,.result')?.focus({preventScroll:true})
 }
+// Both search and the tree expose only the files in the current display order.
 function pickButton(b,f){
-  b.classList.remove('selected')
-  b.removeAttribute('aria-current')
-  b.setAttribute('role','checkbox')
-  b.setAttribute('aria-label',f.path)
-  b.setAttribute('aria-checked',String(pickedFiles.has(f)))
-  b.onclick=()=>{
-    if(!pickedFiles||working||updating)return
-    if(!pickedFiles.delete(f))pickedFiles.add(f)
+  const open=b.onclick
+  b.pickFile=f
+  if(!pickedFiles){
+    let hold
+    const cancel=()=>clearTimeout(hold)
+    b.onpointerdown=e=>{
+      if(e.pointerType!=='touch')return
+      const {clientX:x,clientY:y}=e
+      b.onpointermove=v=>{if(Math.hypot(v.clientX-x,v.clientY-y)>9)cancel()}
+      hold=setTimeout(()=>{
+        if(!b.isConnected||pickedFiles)return
+        // Opening the batch toolbar shifts rows under the finger. Discard the
+        // release click from this gesture, never the user's next pointerdown.
+        const release=new AbortController(),opts={capture:true,once:true,signal:release.signal}
+        window.addEventListener('pointerdown',()=>release.abort(),opts)
+        window.addEventListener('keydown',()=>release.abort(),opts)
+        window.addEventListener('click',click=>{
+          release.abort()
+          if(click.detail){click.preventDefault();click.stopImmediatePropagation()}
+        },opts)
+        beginBatch(f)
+      },520)
+    }
+    b.onpointerup=b.onpointercancel=b.onpointerleave=cancel
+    b.oncontextmenu=e=>{if(e.pointerType==='touch'){e.stopPropagation();e.preventDefault()}}
+  }
+  if(pickedFiles){
+    b.classList.remove('selected')
+    b.removeAttribute('aria-current')
+    b.setAttribute('role','checkbox')
+    b.setAttribute('aria-label',f.path)
     b.setAttribute('aria-checked',String(pickedFiles.has(f)))
+  }
+  b.onclick=e=>{
+    const toggle=e.ctrlKey||e.metaKey
+    if(!toggle&&!e.shiftKey&&!pickedFiles){
+      pickAnchor=f
+      return open(e)
+    }
+    e.preventDefault()
+    if(working||updating||blocking||pendingHead||!canEdit())return
+    const wasPicking=!!pickedFiles
+    pickedFiles??=new Set()
+    if(!wasPicking&&toggle&&!e.shiftKey&&pickAnchor&&pickAnchor!==f&&pickAnchor.path===active&&
+       [...$('tree').querySelectorAll('.treeItem,.result')].some(n=>n.pickFile===pickAnchor))pickedFiles.add(pickAnchor)
+    if(e.shiftKey){
+      const order=Array.from($('tree').querySelectorAll('.treeItem,.result'),n=>n.pickFile).filter(Boolean)
+      const a=order.indexOf(pickAnchor),z=order.indexOf(f)
+      if(!toggle)pickedFiles.clear()
+      if(a<0||z<0){pickAnchor=f;pickedFiles.add(f)}
+      else for(const file of order.slice(Math.min(a,z),Math.max(a,z)+1))pickedFiles.add(file)
+    }else{
+      pickAnchor=f
+      if(!pickedFiles.delete(f))pickedFiles.add(f)
+    }
+    if(!pickedFiles.size&&toggle)return endBatch()
+    if(!wasPicking)return layoutTree()
+    for(const n of $('tree').querySelectorAll('[role=checkbox]'))n.setAttribute('aria-checked',String(pickedFiles.has(n.pickFile)))
     batchStatus()
   }
 }
-$('selectFiles').onclick=()=>{
-  if(working||updating||!canEdit())return
-  pickedFiles=new Set()
+function beginBatch(f){
+  if(working||updating||blocking||pendingHead||!canEdit()||db?.exact.get(f.path)!==f)return
+  pickedFiles=new Set([f]);pickAnchor=f
   facet='files'
   layoutTree()
   $('endBatch').focus()
@@ -324,12 +372,48 @@ function confirmDeleteFiles(paths){
   const box=modal(mbText('刪除前確認')),session=indexSession
   box.append(hint(mbText('將列入刪除 {0} 個檔案。請核對路徑，其他筆記的連結可能失效。提交前可在「變更」復原。',paths.length)))
   for(const path of paths)box.append(el('div','confirmRow',path))
+  const selected=new Set(),reviewed=snapshot()
+  if(paths.some(p=>db.exact.get(p)?.kind==='note')){
+    const extra=el('section','cleanup')
+    box.append(extra)
+    if(!session?.ready)extra.append(hint(mbText('索引尚未完成，僅刪除選取的檔案。')))
+    else{
+      const candidates=Knowledge.exclusiveImages(work,session.graph(),paths)
+      if(candidates.length){
+        const list=el('div','cleanupList'),total=el('strong')
+        const update=()=>{
+          const bytes=candidates.reduce((n,f)=>n+(selected.has(f.path)?f.size:0),0)
+          total.textContent=mbText('另刪 {0} 張圖片',selected.size)+' · '+kb(bytes)
+        }
+        choiceBox(extra,mbText('一併刪除專屬圖片')+' · '+candidates.length+' · '+kb(candidates.reduce((n,f)=>n+f.size,0)),false,on=>{
+          selected.clear()
+          for(const check of list.querySelectorAll('input')){
+            check.checked=on
+            if(on)selected.add(check.value)
+          }
+          list.hidden=total.hidden=!on
+          update()
+        })
+        for(const f of candidates){
+          const check=choiceBox(list,f.path+' · '+kb(f.size),false,on=>{
+            if(on)selected.add(f.path);else selected.delete(f.path)
+            update()
+          })
+          check.value=f.path
+        }
+        list.hidden=total.hidden=true
+        extra.append(hint(mbText('預設保留圖片。請另查 HTML、外掛及外部引用。')),list,total)
+      }else extra.append(hint(mbText('沒有可確認的專屬圖片。')))
+    }
+  }
   addActions(box,action(mbText('取消'),()=>$('panel').close()),action(mbText('列入刪除'),()=>{
     if(working||updating||!canEdit()||session!==indexSession)return
-    try{work.removeFiles(paths)}catch(e){block(e.message);return}
-    pickedFiles=null
+    if(!unchanged(reviewed)||blocking||pendingHead)return block(mbText('原文已變動，請重新檢查。'))
+    const removing=[...paths,...selected]
+    try{work.removeFiles(removing)}catch(e){block(e.message);return}
+    pickedFiles=pickAnchor=null
     $('panel').close();sync()
-    reopen(paths.includes(active)?dirname(active):active)
+    reopen(removing.includes(active)?dirname(active):active)
     toast(mbText('已暫存刪除，可在「變更」復原。'))
   },'danger'))
 }
@@ -337,8 +421,8 @@ function treeActions(b,f){
   const row=el('div','treeRow')
   if(!canEdit()){row.append(b);return row}
   if(f.kind!=='dir'&&change(f)||f.kind==='dir'&&work?.dirty.some(x=>inside(x.path,f.path)))row.classList.add('touched')
+  if(f.kind!=='dir')pickButton(b,f)
   if(pickedFiles){
-    if(f.kind!=='dir')pickButton(b,f)
     row.append(b);return row
   }
   const show=()=>{if(working||updating)return;fileButtons(modal(basename(f.path)),f.path)}
@@ -364,6 +448,9 @@ function dropTo(row,path){
 dropTo($('root'),'')
 function fileButtons(box,path){
   const f=db.exact.get(path)
+  if(f&&canEdit()&&matchMedia('(pointer:coarse)').matches)box.append(action(mbText('多選'),()=>{
+    $('panel').close();beginBatch(f)
+  },'option'))
   if(f?.kind==='note'&&path!==active&&db.exact.get(active)?.kind==='note')box.append(button(mbText('在另一側開啟'),()=>{$('panel').close();Workspace.beside(f)},'pair','option'))
   if(!canEdit())return
   const dir=db.dirs.has(path)
@@ -419,6 +506,7 @@ $('addNote').onclick=()=>addItem('note')
 $('addFolder').onclick=()=>addItem('dir')
 function deletePath(path){
   if(!canEdit())return
+  if(db.exact.get(path)?.kind==='note')return confirmDeleteFiles([path])
   const box=modal(mbText('刪除前確認'))
   const n=files.filter(f=>inside(f.path,path)).length
   box.append(hint(mbText('「{0}」共 {1} 個項目將列入刪除。其他筆記中的連結可能失效。',path,n)))
@@ -519,6 +607,7 @@ function changesPanel({afterCommit}={}){
     el('span','modeLabel',sample?mbText('分頁暫存'):canSubmit?mbText('讀寫'):mbText('唯讀')))
   review.append(where)
   Attachments.summary(review)
+  for(const f of work.notes)MarkdownFormat.controls(review,f,true)
   if(work.lastDeletion&&!pendingHead&&!blocking)review.append(action(mbText(work.lastDeletion.edits.length?'復原附件合併與連結更新':'復原上次批次刪除'),()=>{
     try{work.undoDeletion()}catch(e){block(e.message);return}
     sync();$('panel').close();reopen()
