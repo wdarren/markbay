@@ -16,7 +16,7 @@ function choiceBox(box,text,value,fn){
 }
 function stopIndex(){
   editedNotes.clear()
-  pickedFiles=null
+  pickedFiles=pickAnchor=null
   indexSession?.close();indexSession=null
   searchJob?.abort();panelJob?.abort()
   clearTimeout(searchTimer);clearTimeout(editTimer)
@@ -271,7 +271,7 @@ function editPath(path,parent=dirname(path)){
       if(s!==indexSession||!canEdit()||working)return
       try{
         const count=work.moveMany(plan.map,plan.update)
-        if(batch)pickedFiles=null
+        if(batch)pickedFiles=pickAnchor=null
         $('panel').close();sync();reopen(plan.map.get(active)||(!batch&&inside(active,path)?to+active.slice(path.length):active))
         toast(mbText('已暫存移動，更新 {0} 篇筆記的連結',count))
       }catch(e){block(e.message)}

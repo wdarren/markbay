@@ -3,6 +3,16 @@
 // Never translate arbitrary text from the vault, a path, or a Git diff.
 const mbText=(()=>{
   const english={
+    "一併刪除專屬圖片": "Also delete exclusive images",
+    "另刪 {0} 張圖片": "Also remove {0} images",
+    "索引尚未完成，僅刪除選取的檔案。": "Index incomplete. Only selected files can be deleted.",
+    "預設保留圖片。請另查 HTML、外掛及外部引用。": "Images are kept by default. Check HTML, plugins and external links.",
+    "沒有可確認的專屬圖片。": "No confirmed exclusive images.",
+    "整理 Markdown 格式": "Format Markdown",
+    "復原 Markdown 格式整理": "Undo Markdown formatting",
+    "格式已整理，可在「變更」復原。": "Formatted. Undo in Changes.",
+    "沒有需要整理的格式。": "No formatting changes needed.",
+    "無法安全整理，請檢查 Markdown 結構。": "Cannot safely format this Markdown. Check the document structure.",
     "復原附件合併與連結更新": "Undo attachment merge and link updates",
     "請先檢查同名連結或附件類型。": "Check ambiguous links or incompatible attachment types first.",
     "筆記分頁": "Note tabs",

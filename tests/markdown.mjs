@@ -78,3 +78,30 @@ assert.equal(write(codeLayout,[title,row('P','test'),list,fence,next,last]),'# A
 assert.throws(()=>layout('# A\n\n## B',[title]),/Missing/)
 assert.throws(()=>layout('# A\n\n## B',[title,last]),/Heading/)
 console.log('PASS · Enter and typing preserve headings, intro, spacing, YAML, EOF, duplicate text, figures, tables, lists, definitions and fences')
+
+ctx.esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;')
+vm.runInContext(readFileSync('reader/format.js','utf8'),ctx)
+const tidy=vm.runInContext('MarkdownFormat.format',ctx)
+const yaml='\uFEFF---\ntitle: "A"\ntext: |\n  1\n\n\n  2\n---\n'
+const raw='#   Title\nHello  \nWorld\n\n\n\n## Second\n-   [x] Task\n    -   Sub\n-   Last\n'
+const expected='# Title\n\nHello  \nWorld\n\n## Second\n\n- [x] Task\n  - Sub\n- Last\n'
+assert.equal(tidy(raw),expected)
+for(const eol of ['\n','\r\n']){
+  const lines=s=>s.replaceAll('\n',eol)
+  for(const block of [
+    '```js\n#    title\n\n\nconst n = 2\n```',
+    '    code\n\n\n    still code',
+    '> note  \n> next\n>\n> -  list',
+    '| x | y |\n| --- | --- |\n| [[note]] | ![](assets/foo.png) |',
+    '[00:15](https://youtu.be/AbCdEfGhI_1?t=15) ![[image.jpg|400]] [PDF](assets/a%20b.pdf#page=1)',
+    '1. [x] complete\n   2. sub\n2. next',
+    '<pre>\na\n\n\nb\n</pre>'
+  ]){
+    const result=tidy(lines(yaml+raw+'\n\n'+block+'\n'))
+    assert.ok(result.startsWith(lines(yaml)),block)
+    assert.ok(result.includes(lines(block)),block)
+    assert.equal(tidy(result),result)
+  }
+}
+assert.equal(tidy('---\nkey: value\n\n\nraw'),'---\nkey: value\n\n\nraw')
+console.log('PASS Markdown formatting, nesting, task states, BOM, YAML, code, breaks, tables, links and idempotence')

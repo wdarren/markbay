@@ -18,12 +18,13 @@ const git=(args,input,raw=false)=>{
 const head=()=>git(['rev-parse',branch])
 const tree=()=>git(['rev-parse',branch+'^{tree}'])
 const blob=content=>git(['hash-object','-w','--stdin'],content)
-const entries=()=>git(['ls-tree','-rz',branch]).split('\0').filter(Boolean).map(line=>{
+const entries=(ref=branch)=>git(['ls-tree','-rz',ref]).split('\0').filter(Boolean).map(line=>{
   const [ref,path]=line.split('\t'),[mode,type,sha]=ref.split(' ')
   return {mode,type,sha,path,size:Number(git(['cat-file','-s',sha]))}
 })
 const githubToken=randomUUID(),baseURL='https://api.github.com/',prefix='repos/'+repo+'/'
 let sessionCookie='',challenge='',failTree=false,hidden=false,race=false,account=123,level='write',guarded=false
+let historyParent=null
 let archived=false,canPush=true,repoID=15,truncated=false,rejected=false,large=false
 const upstream=[],violations=[],originalFetch=globalThis.fetch
 function dispatch(url,init){
@@ -50,10 +51,23 @@ function dispatch(url,init){
   if(path==='branches?per_page=100&page=1')return [{name:branch,protected:guarded}]
   if(path==='branches/'+encodeURIComponent(branch))return {name:branch,protected:guarded,commit:{sha:head(),commit:{tree:{sha:tree()}}}}
   if(path==='git/trees/'+tree()+'?recursive=1')return {sha:tree(),truncated,tree:entries()}
+  if(/^commits\/[0-9a-f]{40}$/.test(path)){
+    const sha=path.slice(8),parent=git(['show','-s','--format=%P',sha]).split(' ')[0]
+    const live=new Set(entries(sha).map(f=>f.path))
+    return {sha,parents:parent?[{sha:parent}]:[],files:parent?entries(parent).filter(f=>!live.has(f.path)).map(f=>({filename:f.path,status:'removed',sha:f.sha})):[]}
+  }
+  if(/^git\/commits\/[0-9a-f]{40}$/.test(path)){
+    const sha=path.slice(12)
+    return {sha,tree:{sha:git(['rev-parse',sha+'^{tree}'])}}
+  }
+  if(/^git\/trees\/[0-9a-f]{40}\?recursive=1$/.test(path)){
+    const sha=path.slice(10,50)
+    return {sha,truncated,tree:entries(sha)}
+  }
   if(path.startsWith('contents/')){
     const [p,ref]=path.slice(9).split('?ref=')
-    assert.equal(ref,head())
-    const file=entries().find(f=>f.path===decodeURIComponent(p))
+    assert.ok(ref===head()||ref===historyParent)
+    const file=entries(ref).find(f=>f.path===decodeURIComponent(p))
     return {...file,type:'file',encoding:large?'none':'base64',
       content:large?'':git(['show',ref+':'+file.path],null,true).toString('base64')}
   }
@@ -251,6 +265,24 @@ try{
   assert.equal(git(['show',savedBatch.sha+':'+second],null,true).toString('base64'),pdf)
   assert.equal((await upload([item])).status,409)
   console.log('PASS · scoped attachment batches, protected branch, type, path, size, stale parent, interrupted push, one local Git commit')
+  historyParent=head()
+  git(['read-tree',historyParent])
+  git(['update-index','--force-remove','book.md'])
+  const deletion=git(['commit-tree',git(['write-tree']),'-p',historyParent,'-m','remove note only'])
+  git(['update-ref','refs/heads/'+branch,deletion])
+  const snap=await read(),history=cursor=>post('history',{ticket:snap.ticket,cursor})
+  const historyResult=await json(await history(null))
+  assert.equal(historyResult.history[0].notes[0].path,'book.md')
+  assert.equal(historyResult.history[0].notes[0].text,'![]('+target+')')
+  assert.ok(historyResult.history[0].files.some(f=>f.path===target&&f.sha===receipt.sha))
+  assert.ok(historyResult.next)
+  assert.equal((await history(snap.ticket)).status,403)
+  assert.equal((await post('history',{ticket:state.ticket,cursor:historyResult.next})).status,403)
+  assert.equal((await post('file',{ticket:historyResult.next,path:'book.md',sha:historyResult.history[0].notes[0].sha})).status,403)
+  assert.equal((await post('history',{ticket:snap.ticket,cursor:null,sha:historyParent})).status,400)
+  truncated=true;assert.equal((await history(null)).status,502);truncated=false
+  assert.equal(head(),deletion)
+  console.log('PASS deleted-note lookup in local Git history, signed snapshot scope, partial tree refusal and read isolation')
   race=true
   assert.equal((await commit(make(await read(),[add('競爭.md',{text})]))).status,409)
   assert.equal(git(['log','-1','--pretty=%s']),'other editor')

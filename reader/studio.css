@@ -1,6 +1,6 @@
 #addRow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 9px}
 #addRow .primary{flex:1;font-weight:600}
-#selectFiles{padding-inline:7px}
+#tree .treeItem,#tree .result{user-select:none;-webkit-user-select:none}
 @container (max-width:210px){
   #addRow{gap:4px}
   #addRow button,#batchRow button{font-size:13px;padding-inline:4px}
@@ -10,11 +10,11 @@
 #batchCount{padding-inline:5px;font-size:13px;font-variant-numeric:tabular-nums}
 #batchRow button{min-width:62px}
 #batchDelete{border:1px solid var(--line);color:#a52c25;background:white}
-#tree [role=checkbox]{position:relative;padding-right:32px;min-height:36px}
+#tree [role=checkbox]{position:relative;padding-right:32px;min-height:26px}
 #tree [role=checkbox]::after{position:absolute;top:50%;transform:translateY(-50%);right:6px;content:"";border:1px solid #aaa;border-radius:4px;width:16px;height:16px;text-align:center;font:600 13px/16px system-ui}
 #tree [aria-checked=true]{background:var(--tint)}
 #tree [aria-checked=true]::after{content:"✓";background:var(--ink);border-color:var(--ink);color:white}
-@media(pointer:coarse){#tree [role=checkbox],#batchRow button,#selectFiles{min-height:44px}}
+@media(pointer:coarse){#tree [role=checkbox]{min-height:34px}#batchRow button{min-height:40px}}
 #addFolder{background:white;border:1px solid var(--line);padding-inline:10px}
 #changes{width:100%;justify-content:flex-start;margin-top:6px;padding:8px 10px;gap:10px}
 #dirtyN{margin-left:auto;background:#ebebeb;border-radius:5px;padding:0 7px;font-size:12px}
@@ -25,7 +25,7 @@
 .treeRow.drop,#root.drop{outline:2px solid var(--accent);outline-offset:-2px}
 .treeRow:hover{background:var(--hover)}
 .treeRow .treeItem{min-width:0;flex:1}
-.treeRow .rowMore{position:absolute;right:0;opacity:0;min-height:27px;padding:2px 5px}
+.treeRow .rowMore{position:absolute;right:0;opacity:0;min-height:26px;padding:2px 5px}
 .rowMore svg{width:16px}
 .treeRow:hover .rowMore,.treeRow:focus-within .rowMore{opacity:1;background:#f0f0f0}
 .treeRow.touched:before{content:"";background:#777777;width:6px;height:6px;border-radius:100%;position:absolute;left:0}
@@ -61,7 +61,7 @@
 .empty .explain{max-width:440px}
 .empty>a,.empty>button{margin:8px 4px}
 @container(max-width:680px){#info{display:none}header{padding:0 5px;gap:0}#edit{font-size:13px;padding:5px 9px;min-height:32px}#refs{padding-inline:5px}#panel{max-height:87dvh}footer{gap:4px}#status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-@media (pointer:coarse),(max-width:850px){.treeRow .rowMore{position:static;opacity:1;min-height:38px;width:30px}#addFolder,#addNote,#changes{min-height:40px}.control{font-size:16px}}
+@media (pointer:coarse),(max-width:850px){.treeRow .rowMore{position:static;opacity:1;min-height:34px;width:30px}#addFolder,#addNote,#changes{min-height:40px}.control{font-size:16px}}
 @media(max-width:460px){#panel{width:100%}#footLink{font-size:11px;padding-inline:2px}}
 
 /* Review the actual patch first, keep the destination and next step visible. */

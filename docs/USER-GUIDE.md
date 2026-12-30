@@ -1,4 +1,4 @@
-# Markbay v1.8.0 user guide
+# Markbay v1.8.1 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
@@ -31,18 +31,29 @@ On a phone, use the sidebar icon at top left to open files and search. Use the e
 ## Note tabs and split view
 
 1. Open the itinerary. Select another note in the sidebar, follow a note link or use **+** to search by path. Each note gets one tab. Switch back to resume reading or editing at the previous position. A dot marks an uncommitted draft.
-2. Choose **Split view** and select the packing list, or Shift-click a note in the sidebar, a tab or an internal note link. You can edit both notes with write access. Select the second title to replace that note, or use the swap button to exchange panes.
+2. Choose **Split view** and select the packing list, or Shift-click a tab or an internal note link. You can edit both notes with write access. Select the second title to replace that note, or use the swap button to exchange panes.
 3. Drag the divider or focus it and press an arrow key. Double-click to reset. Narrow and portrait windows stack the notes. Opening **Sources** returns the second note to the tab strip.
 4. Close a note tab with **×**. Its draft stays in **Changes** with all other edits. Reopen the note to continue. Commit before reloading or closing the **browser tab**. The workspace lives only in memory.
 
 ## Attachments
 
-Open **Attachments** in the sidebar. Search by path, sort by size or filter for shared files, duplicates and missing or ambiguous references. Expand a path to open the notes that link to it. Click a thumbnail to zoom. Read-only access permits inspection only.
+Choose **⋯ → Attachments**. Search by path, sort by size or filter for shared files, duplicates and missing or ambiguous references. Expand a path to open the notes that link to it. Click a thumbnail to zoom. Read-only access permits inspection only.
 
+- **Select all results** selects the current search and filter across all pages. It replaces any selection outside those results. Uncheck individual files or choose **Clear**. Check the final paths before deleting.
 - Select one or more files to move or delete, or use **Rename** on a row. Check the full list before applying. Selections persist across filters and pages.
 - For identical files, choose **Merge**, select the copy to keep and check each removal and affected note. **Apply to draft** updates supported Markdown and wiki links. Resolve ambiguous names before merging.
 - In **Changes**, inspect the diffs and pending deletions. Undo the latest merge here before committing. Undo stops if an affected note has since changed.
 - **No known links** means the current index found no recognized references. Check HTML, plugins and links from outside the vault before deleting anything. Markbay never deletes these files automatically.
+
+### Checking orphan images
+
+Choose **Orphan images** to check the selected branch’s Git history for deleted Markdown notes. Expand a result to see the original note path. A match requires an image under `assets/`, the same file path and Git blob in the old snapshot, a resolved link in the deleted note and no known current or ambiguous link, including drafts. Standalone documents stay out of this list.
+
+History is checked on demand in batches along the first parent, starting at the loaded revision. Choose **Check earlier commits** to go further. Each batch examines up to eight commits and returns at most one historical file catalog. Large diffs, unsupported files and inaccessible revisions can leave gaps. **Images to check** includes unconfirmed results. An empty orphan list does not prove the entire history is clear. Check HTML, plugin and external links yourself. Scanning never deletes files.
+
+## Format Markdown
+
+Choose **⋯ → Format Markdown** on the active note. In split view, swap sides first to format the other note. Review the changes to blank lines, headings and simple lists. Markbay keeps front matter, hard breaks, code, tables and links, and skips changes that alter the rendered structure. **Cancel** leaves both drafts untouched. Choose **Apply to draft**, then **Changes → Undo Markdown formatting** to restore the previous text before making further edits or committing.
 
 ## Editing
 
@@ -138,10 +149,12 @@ The exclusive-file rule applies to supported files in the single note's adjacent
 
 ## Moving or deleting multiple files
 
-1. In a writable workspace, choose **Select** in the sidebar. Click or tap files to select or deselect them. You can still expand folders. The count includes files selected before you changed your search.
+1. In a writable workspace, Ctrl-click (⌘-click on Mac) to toggle individual files. Shift-click selects a range in the displayed order, including in search results. Folders and hidden rows are skipped. Press Esc to exit. On touchscreens, long-press a file or use its **⋯ → Select** menu, then tap files to toggle them.
 2. **Move** · Choose **Move to…**, select a folder and choose **Preview move**. Review the paths, links and attachments, then choose **Apply to draft**. Files already in the destination stay in place. If two selected files have the same name or a file would overwrite another, choose a different destination or rename the files first.
 3. **Delete** · Choose **Delete**, check the count and full paths, then choose **Mark for deletion**. Only selected files are marked. Unselected shared attachments stay in place. Links to deleted files may break. Choose **Cancel** to return to your selection.
 4. Open **Changes** to review the drafts. Before editing further or starting another operation, choose **Undo last move and link updates** or **Undo last batch deletion** to restore your earlier drafts. GitHub changes only after you commit.
+
+**Also delete exclusive images** is optional for single and batch note deletion. Check the count, sizes and paths, then uncheck images you want to keep. If only notes A and B use an image in `assets/`, it is eligible only when both are deleted together. Surviving drafts and ambiguous references protect images. With an incomplete index only the explicitly selected files are removed. The last batch and its images can be restored together in **Changes**.
 
 For example, select A and C to move them while leaving B in its original folder. If B links to A and link updates are on, B’s revised link appears in the preview.
 
