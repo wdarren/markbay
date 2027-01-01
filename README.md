@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.8.1" src="https://img.shields.io/badge/version-1.8.1-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.9.0" src="https://img.shields.io/badge/version-1.9.0-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay is a self-hosted Markdown editor for personal GitHub repositories. Deplo
 
 **One site, one owner.** Each person sets up their own Worker and private GitHub App. You can keep the code public and the notes private.
 
-**New in v1.8.1** · Select files with Ctrl, ⌘ or Shift in the compact sidebar. Use [Attachments](docs/USER-GUIDE.md#attachments) to select all matching files across pages or trace orphan images. When deleting notes, optionally remove their exclusive images. [Preview Markdown formatting](docs/USER-GUIDE.md#format-markdown) before applying it to one draft.
+**New in v1.9.0** · [Read diagrams and equations](docs/USER-GUIDE.md#diagrams-and-equations), follow footnotes and mark key phrases with `==highlights==`. [Preview a linked section](docs/USER-GUIDE.md#link-previews-and-history) before opening it, use Back and Forward, or [create a draft from a vault template](docs/USER-GUIDE.md#note-templates).
 
 ![The English editor showing a fictional island itinerary, a table and a packing list](docs/images/editor-en.png)
 
@@ -111,6 +111,7 @@ npm run dry-run
 - `npm test` builds the app and checks PPTX extraction, Markdown, links, drafts, switching, UI and Git commits in an isolated repository.
 - `npm run test:runtime` exercises sign-in and read requests in Miniflare / workerd with simulated GitHub responses. The Wrangler dry run checks packaging without deploying.
 - For `npm run test:browser`, provide `playwright-core` and Chromium. Set `CHROME_PATH` to the executable. The tests use fictional data.
+- After a build, run individual scenarios with `node tests/v190.mjs rendering inlineEditing`. Other cases are `navigation`, `templates`, `touch` and `offlineErrors`. Set `MARKBAY_BROWSER=webkit` to use an installed Playwright WebKit build. The WebKit long-press check simulates pointer events.
 - Edit `reader/` for the workspace, `editor/` for editing, `legacy/` for shared components and vendors, and `worker/` for authentication and GitHub access.
 
 After changing source, run `npm run build`. Workers Builds uses `dist/markbay.js`. Sync the self-contained build with the MIT notice before submitting.
@@ -120,6 +121,8 @@ node -e "require('node:fs').copyFileSync('dist/worker.js','worker.js')"
 ```
 
 ## Preview and license
+
+Mermaid Tiny 11.17.2 (MIT) supports flowcharts and sequence diagrams. Mind maps, architecture diagrams and embedded KaTeX are excluded. MathJax 3.2.2 (Apache-2.0) handles TeX separately. Both engines run locally, loaded only when needed. See [Mermaid](legacy/vendor/mermaid-LICENSE.txt) and the bundled `/vendor/mathjax-LICENSE.txt`.
 
 From an extracted copy with Node.js 24, run `node scripts/preview.mjs` and open the printed local address. Preview drafts reset on reload. PDF.js uses Apache-2.0. The signed-in app serves PDF.js and CMap notices at `/vendor/pdf-LICENSE.txt` and `/vendor/cmaps/LICENSE.txt`.
 

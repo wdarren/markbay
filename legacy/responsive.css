@@ -117,7 +117,7 @@ dialog{overflow:auto;max-height:calc(var(--viewHeight,100dvh) - 18px);color:inhe
   #hide{display:flex}
   #code span{display:none}
 }
-@media(max-width:740px){
+@media(max-width:800px){
   #bar{flex-wrap:wrap;min-height:48px;height:auto;gap:0;align-content:center;padding:3px 5px;justify-content:space-evenly;overflow:visible}
   #bar .sep{display:none}
   #bar>:not(.essential){order:2;display:none}

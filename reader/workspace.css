@@ -76,3 +76,16 @@
 .assetScan{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:var(--tint);border-radius:6px;font-size:13px}
 .assetScan button{background:white;font-size:13px}
 .assetLine .copyPath{overflow-wrap:anywhere}
+#back:disabled,#forward:disabled{opacity:.32;cursor:default;background:transparent}
+@container(max-width:480px){
+  header{padding-inline:3px;gap:0}
+  header :is(#back,#forward,#side,#refs,#menu,#refresh,#outline){padding-inline:4px;min-width:31px}
+  #crumb .parents{display:none}
+}
+@container(max-width:360px){header :is(#back,#forward,#side,#refs,#menu,#refresh,#outline){min-width:27px;padding-inline:2px}}
+.linkPreview{position:fixed;z-index:20;width:min(360px,100vw - 16px);max-height:min(360px,70dvh);overflow:auto;background:white;color:#363636;border:1px solid #dedede;border-radius:12px;padding:12px 15px;box-shadow:0 9px 34px #1112;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.previewHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.previewHead strong{font-size:16px}
+.linkPreview p{color:#535353;margin:6px 0 12px;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.linkPreview b{font-weight:550}
+.linkPreview .soft{padding:5px 11px}

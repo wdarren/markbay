@@ -37,6 +37,8 @@ const Workspace=(()=>{
     return primary
   }
   function reset(){
+    stack=[];future=[];navigationButtons()
+    LinkPreview.close();Engines.reset()
     unpin()
     remembered=new WeakMap();tabs.length=0;primary=null;lastPaint='';ratio=50
     list.replaceChildren();$('noteBar').hidden=true

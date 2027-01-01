@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 1.8.1" src="https://img.shields.io/badge/version-1.8.1-333333"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.9.0" src="https://img.shields.io/badge/version-1.9.0-333333"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-555555"></a>
   <img alt="Cloudflare Workers" src="https://img.shields.io/badge/Cloudflare-Workers-333333">
 </p>
@@ -26,7 +26,7 @@ Markbay 適合把筆記放在 GitHub、偶爾需要換一台電腦或用手機�
 
 **每個站台只供一位站主使用。** 每位使用者用自己的 Cloudflare Worker 和 GitHub App 建立獨立站台。只有設定的 GitHub 帳號可以登入。程式碼與私人筆記可放在不同的儲存庫。
 
-**v1.8.1 更新**　精簡側欄，支援 Ctrl、⌘ 與 Shift 多選。[附件管理](docs/USER-GUIDE.zh-TW.md#附件管理)可跨頁全選及追查孤兒圖片。刪除筆記時可選擇一併清理專屬圖片，也可在單篇筆記中[預覽並整理 Markdown 格式](docs/USER-GUIDE.zh-TW.md#整理-markdown-格式)。
+**v1.9.0 更新**　在筆記裡[查看及編輯 Mermaid 圖表和 MathJax 公式](docs/USER-GUIDE.zh-TW.md#圖表與公式)，使用註腳與 `==螢光標記==`。開啟前可[預覽連結章節](docs/USER-GUIDE.zh-TW.md#連結預覽與瀏覽紀錄)，用上一頁、下一頁往返，也可以[從筆記模板建立草稿](docs/USER-GUIDE.zh-TW.md#筆記模板)。
 
 ![繁體中文編輯器中的虛構星砂島遊記、行程表與行前清單](docs/images/editor-zh-TW.png)
 
@@ -116,6 +116,7 @@ npm run dry-run
 - `npm test` 建置程式，測試 PPTX 擷取、Markdown、連結、草稿、切換保護、模擬介面和 Git 提交。Git 測試使用獨立的暫存儲存庫。
 - `npm run test:runtime` 在 Miniflare / workerd 中模擬 GitHub 登入與讀取。`npm run dry-run` 驗證 Wrangler 打包，不會部署。
 - `npm run test:browser` 是選用的 Chromium 測試。開發環境需另備 `playwright-core` 與 Chromium，可用 `CHROME_PATH` 指定執行檔。測試使用虛構資料，不連線至真實 GitHub。
+- 建置後可用 `node tests/v190.mjs rendering inlineEditing` 單獨驗證渲染與行內編輯。其他案例有 `navigation`、`templates`、`touch`、`offlineErrors`。已安裝 Playwright WebKit 時，可設定 `MARKBAY_BROWSER=webkit` 切換引擎。WebKit 的長按測試以指標事件模擬。
 - `reader/` 負責工作區，`editor/` 負責編輯器，`legacy/` 放共用元件和第三方函式庫，`worker/` 負責驗證與 GitHub API。
 
 **更新單檔發行版**　請修改各目錄的原始碼。`npm run build` 會產生 `dist/markbay.js`，根目錄的 `worker.js` 是另附 MIT 聲明的發行檔。發布前在專案根目錄執行下列指令同步兩者。
@@ -126,7 +127,7 @@ node -e "require('node:fs').copyFileSync('dist/worker.js','worker.js')"
 
 ## 試用與授權
 
-解壓縮後，在安裝 Node.js 24 的電腦執行 `node scripts/preview.mjs`，再開啟終端機顯示的本機網址。預覽使用範例筆記，重新整理即清除。PDF.js 使用 Apache-2.0 授權。已登入的站台可從 `/vendor/pdf-LICENSE.txt` 及 `/vendor/cmaps/LICENSE.txt` 查看 PDF.js 和字元對照表授權。
+解壓縮後，在安裝 Node.js 24 的電腦執行 `node scripts/preview.mjs`，再開啟終端機顯示的本機網址。預覽使用範例筆記，重新整理即清除。Mermaid Tiny 11.17.2 支援流程圖和時序圖，未包含心智圖、架構圖及圖內 KaTeX。數學公式由 MathJax 3.2.2 處理。兩者均在瀏覽器內按需載入，可查看 [Mermaid 授權](legacy/vendor/mermaid-LICENSE.txt) 及站內 `/vendor/mathjax-LICENSE.txt`。MathJax 和 PDF.js 使用 Apache-2.0 授權。已登入的站台可從 `/vendor/pdf-LICENSE.txt` 及 `/vendor/cmaps/LICENSE.txt` 查看 PDF.js 和字元對照表授權。
 
 Markbay 採用 [MIT License](LICENSE)。歡迎使用、修改及再發布，請保留版權及授權聲明。第三方元件各自的授權見 [Marked](legacy/vendor/marked-LICENSE.txt) 和 [js-yaml 檔頭](legacy/vendor/js-yaml.js)。
 

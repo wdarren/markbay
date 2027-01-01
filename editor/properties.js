@@ -7,7 +7,7 @@ function decorate(root,live=false){
   const pieces=[]
   while(walker.nextNode()){
     const t=walker.currentNode
-    if(t.data.includes('[[')&&t.data.includes(']]')&&!t.parentElement?.closest('pre,code,a,[data-wiki],[data-missing]'))pieces.push(t)
+    if(t.data.includes('[[')&&t.data.includes(']]')&&!t.parentElement?.closest('pre,code,a,[data-wiki],[data-missing],[data-mb]'))pieces.push(t)
   }
   for(const node of pieces){
     const sel=getSelection(),active=live&&sel.anchorNode===node&&sel.isCollapsed

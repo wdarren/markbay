@@ -1,7 +1,7 @@
 // Real Worker requests and an isolated Git object database. No remote credentials/network.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,rmSync,readdirSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createHash,randomUUID} from 'node:crypto'
@@ -141,6 +141,7 @@ try{
   assert.match(await (await send('/',{headers:{cookie:preference}})).text(),/使用 GitHub 登入/)
   assert.match(await (await send('/?auth=denied&lang=en',{headers:{cookie:preference}})).text(),/Only the owner/)
   assert.equal((await send('/?lang=bad')).headers.has('set-cookie'),false)
+  for(const name of ['mermaid','mathjax'])assert.equal((await send('/vendor/'+name+'.js')).status,401)
   assert.equal((await post('tree')).status,401)
   account=999;assert.equal((await login()).headers.get('location'),'/?auth=denied');account=123
   const auth=await login()
@@ -150,9 +151,16 @@ try{
   sessionCookie=set.split(';')[0]
   const page=await (await send('/',{headers:authHeaders()})).text()
   assert.ok(page.includes('v'+pkg.version));assert.doesNotMatch(page,/pickRead|pickWrite|id="profile"/)
-  for(const file of ['/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js','/powerpoint.js','/pptx.js','/pptx-canvas.js','/pptx-notes.js','/powerpoint.css']){
+  for(const file of ['/notation.js','/vendor/mathjax.js','/vendor/mermaid.js','/edit/index.html','/studio.js','/switch.js','/vendor/marked.js','/edit/frame.js','/edit/layout.js','/powerpoint.js','/pptx.js','/pptx-canvas.js','/pptx-notes.js','/powerpoint.css']){
     assert.equal((await send(file,{headers:authHeaders()})).status,200)
   }
+  const cmaps='node_modules/pdfjs-dist/cmaps/'
+  const names=readdirSync(cmaps).filter(name=>name.endsWith('.bcmap'))
+  for(const name of names){
+    const map=await send('/vendor/cmaps/'+name,{headers:authHeaders()})
+    assert.deepEqual(Buffer.from(await map.arrayBuffer()),readFileSync(cmaps+name))
+  }
+  console.log('PASS · authenticated renderers and '+names.length+' lossless PDF character maps')
   assert.equal((await post('tree',{}, {origin:'https://other.example'})).status,403)
   assert.equal((await post('tree',{}, {cookie:sessionCookie+'x'})).status,401)
   assert.equal((await post('tree',{repo,branch,mode:'write'})).status,400)

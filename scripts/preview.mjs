@@ -1,4 +1,5 @@
 // Local, sample-only reader. Does not use or expose the Worker's API, cookies, or bindings.
+import {gunzipSync} from 'node:zlib'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 const raw=readFileSync(new URL('../worker.js',import.meta.url),'utf8')
@@ -14,5 +15,6 @@ createServer((req,res)=>{
   const kind=key.split('.').at(-1)
   const mime={js:'application/javascript',css:'text/css',html:'text/html',txt:'text/plain',bcmap:'application/octet-stream'}
   res.writeHead(200,{'Content-Type':mime[kind]+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN'})
-  res.end(kind==='bcmap'?Buffer.from(assets[key],'base64'):assets[key])
+  const asset=assets[key]
+  res.end(asset.gzip?gunzipSync(Buffer.from(asset.gzip,'base64')):asset)
 }).listen(port,'127.0.0.1',()=>console.log('Markbay · http://127.0.0.1:'+port+' · sample notes only · Ctrl+C to stop'))

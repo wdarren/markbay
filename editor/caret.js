@@ -12,7 +12,13 @@ const EditorCaret=(()=>{
     const out=[],walk=document.createTreeWalker(node,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT)
     let pos=0
     for(let n=walk.nextNode();n;n=walk.nextNode()){
+      if(n.parentElement?.closest('[data-mb]'))continue
       if(n.nodeType===1){
+        if(n.dataset.literal){
+          const at=raw.indexOf(n.dataset.literal,pos)
+          if(at>=0)pos=at+n.dataset.literal.length
+          continue
+        }
         if(n.matches('img')){
           const end=raw.slice(pos).match(/!\[\[[^\n]*?\]\]|!\[.*?\]\((?:<[^>]+>|[^)]+)\)/)
           if(end)pos+=end.index+end[0].length
@@ -58,7 +64,7 @@ const EditorCaret=(()=>{
   function toVisual(rows,at){
     const row=rows.findLast(r=>r.at<=at)??rows[0]
     if(!row)return [P.firstChild||P,0]
-    if(row.node.matches?.('figure,hr'))return [P,[...P.childNodes].indexOf(row.node)+Number(at>row.at)]
+    if(row.node.matches?.('figure,hr,[data-mb]'))return [P,[...P.childNodes].indexOf(row.node)+Number(at>row.at)]
     const list=runs(row)
     const hit=list.find(r=>r.end>=at)??list.at(-1)
     return hit?[hit.n,hit.offset+Math.max(0,Math.min(at,hit.end)-hit.start)]:[row.node,0]

@@ -1,4 +1,4 @@
-# Deploy Markbay v1.8.1
+# Deploy Markbay v1.9.0
 
 English · [繁體中文](DEPLOY.zh-TW.md)　|　[Home](../README.md) · [User guide](USER-GUIDE.md) · [Changelog](../CHANGELOG.md)
 
@@ -84,9 +84,9 @@ Save and deploy the settings. Visit the configured address and choose **Sign in 
 
 Commit valuable drafts before reloading. Record your current Worker version for rollback. To test unreviewed changes, use a separate Worker, a test GitHub App and a test notes repository with independent credentials.
 
-When upgrading from v1.0 through v1.8.0, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
+When upgrading from v1.0 through v1.8.1, keep the same app, redirect URI and five required runtime values. Deploy the updated root `worker.js` or merge reviewed code into the production branch for Workers Builds. No new GitHub permissions, D1, KV or notes migration are needed.
 
-1. Verify **v1.8.1** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
+1. Verify **v1.9.0** and switch between English, Traditional Chinese and Automatic under **⋯ → Language · 語言**.
 2. Open a test repository and watch **Index**. The first run reads Markdown files. If GitHub rate-limits requests, wait and retry.
 3. To persist indexes, select **Index → Commit index only**. Review branch and visibility before confirming. Expect only `.markbay/index.json` and `.markbay/search-index.json`. Readers can see properties and search terms.
 4. Reopen the branch. Test search, tags, `[[`, and moving a note with exclusive and shared attachments. Inspect the preview. You can discard the test changes.
@@ -95,6 +95,8 @@ When upgrading from v1.0 through v1.8.0, keep the same app, redirect URI and fiv
 6. Open **Sources → PowerPoint** with a sample local PPTX. Insert one slide. Confirm that **Changes** lists only the draft and its extracted images. Discard the test.
 
 7. Leave a clean tab open for over 15 minutes. Confirm the workspace stays open. Add a draft and choose **End session → Keep editing**. Verify the tab still has the draft and the title shows **●**.
+
+8. Open the [diagram and equation sample](USER-GUIDE.md#diagrams-and-equations) and switch modes without editing. Confirm no new change or attachment appears. Both engines come from the signed-in Worker. Run `npm run dry-run` to check the compressed size after build changes.
 
 ## First-run checks
 

@@ -1,5 +1,6 @@
 // Simulated GitHub at the network boundary, real Cloudflare workerd runtime.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 const origin='https://notes.example',api='https://api.github.com/'
@@ -59,6 +60,20 @@ try{
   const owner=confirm.headers.getSetCookie().find(v=>v.startsWith('__Host-markbay=')).split(';')[0]
   const home=await get('/',{headers:{cookie:owner}})
   assert.match(await home.text(),/id="sidebar"/)
+  const cmap='Adobe-CNS1-UCS2.bcmap'
+  const bytes=await get('/vendor/cmaps/'+cmap,{headers:{cookie:owner}})
+  assert.deepEqual(Buffer.from(await bytes.arrayBuffer()),readFileSync('node_modules/pdfjs-dist/cmaps/'+cmap))
+  for(const [key,file] of Object.entries({
+    mermaid:'@mermaid-js/tiny/dist/mermaid.tiny.js',
+    mathjax:'mathjax/es5/tex-svg.js',
+    pdf:'pdfjs-dist/legacy/build/pdf.min.mjs',
+    'pdf.worker':'pdfjs-dist/legacy/build/pdf.worker.min.mjs'
+  })){
+    const response=await get('/vendor/'+key+'.js',{headers:{cookie:owner}})
+    assert.match(response.headers.get('content-type'),/^text\/javascript/)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()),readFileSync('node_modules/'+file))
+  }
+  console.log('PASS · workerd · Mermaid, MathJax and both PDF.js files served byte-for-byte')
   const list=await get('/api/vault/tree',{method:'POST',headers:{cookie:owner,origin,'Content-Type':'application/json'},body:'{}'})
   assert.equal(list.status,200)
   const data=await list.json()

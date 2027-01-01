@@ -135,6 +135,10 @@ const englishSample=()=>[
     "# Packing list\n\n- Camera\n- Tripod\n\n[Photo notes](Forest%20photography.md)\n"
   ],
   [
+    "Templates/Field notes.md",
+    "---\ntags: [photography]\n---\n# Field notes\n\nCheck the ==light== before setting up.[^light]\n\n```mermaid\nflowchart LR\n  A[Scout] --> B[Set up] --> C[Shoot]\n```\n\nExposure time $t = 1/125$ s. See [[Packing list]].\n\n[^light]: Record the time and direction of the sunlight.\n"
+  ],
+  [
     "Reading/Ideas.md",
     "# Ideas\n\n[[Forest photography#Light and composition|Framing practice]]\n"
   ]
@@ -147,6 +151,10 @@ const chineseSample=()=>[
   [
     "旅行/行前清單.md",
     "# 行前清單\n\n- 相機\n- 腳架\n\n[攝影筆記](山林攝影筆記.md)\n"
+  ],
+  [
+    "模板/外拍紀錄.md",
+    "---\ntags: [攝影]\n---\n# 外拍紀錄\n\n架設相機前，先確認==光線==。[^光線]\n\n```mermaid\nflowchart LR\n  A[勘景] --> B[架設相機] --> C[拍攝]\n```\n\n快門時間 $t = 1/125$ 秒。出發前請看 [[行前清單]]。\n\n[^光線]: 記錄時間與陽光方向。\n"
   ],
   [
     "閱讀/靈感.md",
@@ -202,6 +210,7 @@ function editorFrame(f,raw,signal,urls,peer=false,anchor=''){
   const frame=el('iframe')
   const live=()=>!signal.aborted&&!working&&canEdit()&&db?.exact.get(f.path)===f
   frame.markbayHost={
+    draw:Engines.draw,bindLinks:root=>LinkPreview.bind(root,f,signal),
     locale:mbText.locale,peer,anchor,readOnly:!canEdit(),
     position:Workspace.position(f),
     active:live,
@@ -486,16 +495,74 @@ function applyBox(box,label,input,fn){
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();apply.click()}}
   addActions(box,action(mbText('取消'),()=>$('panel').close()),apply)
 }
+// An explicit folder preference belongs to one vault. Templates themselves
+// remain ordinary notes and are read only when the user chooses Create.
+function templateFields(box,choose=false){
+  const key='markbay:templates:'+(sample?'sample':JSON.stringify([identity.id,current.branch]))
+  const dirs=folderSelect('')
+  dirs.id='templateFolder';dirs.setAttribute('aria-label',mbText('模板資料夾'))
+  dirs.add(new Option(mbText('未指定'),'/'),0)
+  let saved
+  try{saved=localStorage.getItem(key)}catch{}
+  dirs.value=saved!=null&&db.dirs.has(saved)?saved:'/'
+  const label=el('label','captionLabel',mbText('模板資料夾'));label.htmlFor=dirs.id
+  box.append(label,dirs)
+  const templates=el('select','control')
+  if(choose){
+    templates.id='noteTemplate'
+    const label=el('label','captionLabel',mbText('筆記模板'));label.htmlFor=templates.id
+    box.append(label,templates)
+  }
+  function list(){
+    if(!choose)return
+    templates.replaceChildren(new Option(mbText('空白筆記'),''))
+    for(const f of db.dirs.get(dirs.value)||[]){
+      if(f.kind==='note'&&/\.md$/i.test(f.path))templates.add(new Option(basename(f.path),f.path))
+    }
+    templates.disabled=templates.length===1
+    if(templates.disabled&&dirs.value!=='/')templates.options[0].text=mbText('空白筆記（此資料夾沒有模板）')
+  }
+  dirs.onchange=()=>{
+    try{
+      if(dirs.value==='/')localStorage.removeItem(key)
+      else localStorage.setItem(key,dirs.value)
+    }catch{}
+    list()
+  }
+  list()
+  return templates
+}
 function addItem(kind,parent=folder()){
   if(!canEdit())return
   if(!work||working||updating)return
   const box=modal(kind==='note'?mbText('新增筆記'):mbText('新增資料夾'))
   const [input,select]=pathFields(box,parent,'')
+  const templates=kind==='note'?templateFields(box,true):null
+  for(const field of [input,select,templates])field?.addEventListener('input',()=>box.querySelector('.failure')?.remove())
   applyBox(box,mbText('建立'),input,async()=>{
-    let name=input.value.trim()
+    const name=input.value.trim(),destination=select.value
     if(!name||name.includes('/'))throw Error(mbText('請輸入有效名稱。'))
-    if(kind==='note'&&!/\.md$/i.test(name))name+='.md'
-    const f=work.create(join(select.value,name),kind)
+    const path=join(destination,kind==='note'&&!/\.md$/i.test(name)?name+'.md':name)
+    if(work.taken(path))throw Error(mbText('已經有同名項目。'))
+    let text=''
+    if(templates?.value){
+      const from=templates.value,template=db.exact.get(from)
+      if(template?.kind!=='note')throw Error(mbText('找不到連結目標'))
+      const ctrl=new AbortController()
+      const modal=$('panel')
+      const cancel=()=>ctrl.abort()
+      modal.addEventListener('close',cancel,{once:true})
+      try{
+        await getFile(template,ctrl.signal)
+      }catch(e){if(!ctrl.signal.aborted&&input.isConnected)throw e;return}
+      finally{modal.removeEventListener('close',cancel)}
+      if(ctrl.signal.aborted||!modal.open||!input.isConnected||!canEdit()||working||updating)return
+      if(templates.value!==from||db.exact.get(from)!==template||select.value!==destination||input.value.trim()!==name||typeof template.text!=='string')
+        throw Error(mbText('原文已變動，請重新檢查。'))
+      text=template.text
+    }
+    const f=work.create(path,kind)
+    if(text)work.update(f,text)
     $('panel').close();sync();reveal(f.path)
     if(kind==='dir')openDirs.add(f.path)
     await go(f.path)
@@ -516,7 +583,7 @@ function deletePath(path){
   },'danger'))
 }
 function reopen(target=active){
-  stack=stack.filter(x=>db.dirs.has(x.path)||db.exact.has(x.path))
+  pruneHistory()
   const p=db.dirs.has(target)||db.exact.has(target)?target:''
   go(p,'',false)
 }
@@ -827,6 +894,7 @@ function switchLanguage(choice){
     $('language').value=mbText.preference()
     return block(mbText('等待目前的對話框關閉後再切換語言。'))
   }
+  LinkPreview.close()
   mbText.set(choice,true)
   $('panel').close()
   status()

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f8f8f8">
 <meta name="referrer" content="no-referrer">
-<title>Markbay · v1.8.1</title>
+<title>Markbay · v1.9.0</title>
 <link rel="stylesheet" href="/reader.css">
 <script src="/i18n.js" defer></script>
 <script src="/vendor/marked.js" defer></script>
@@ -14,7 +14,12 @@
 <link rel="stylesheet" href="/studio.css">
 <link rel="stylesheet" href="/switch.css">
 <script src="/model.js" defer></script>
+<script src="/notation.js" defer></script>
+<link rel="stylesheet" href="/notation.css">
 <script src="/reader.js" defer></script>
+<script src="/engines.js" defer></script>
+<script src="/footnotes.js" defer></script>
+<script src="/link-preview.js" defer></script>
 <script src="/attachments.js" defer></script>
 <script src="/submission.js" defer></script>
 <script src="/studio.js" defer></script>
@@ -43,7 +48,7 @@
 <body>
 <div id="shade" hidden></div>
 <aside id="sidebar">
-<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.8.1</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
+<div class="brand"><button id="home" title="回到知識庫首頁" aria-label="Markbay 首頁"><img class="brandMark" src="FOLIO_MARK" alt="" style="width:42px;height:auto;filter:grayscale(1);mix-blend-mode:multiply">Markbay</button><span class="version">v1.9.0</span><button id="hide" data-icon="close" aria-label="關閉側欄"></button></div>
 <label class="search"><i data-icon="search"></i><input type="search" id="query" placeholder="搜尋筆記、標籤、屬性" aria-label="搜尋筆記、標籤、屬性" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
 <div id="scopes" class="scopes" hidden></div>
 <div id="addRow"><button id="addNote" class="primary" aria-label="新增筆記">＋ 新增筆記</button><button id="addFolder" aria-label="新增資料夾" title="新增資料夾" data-icon="newFolder"></button></div>
@@ -62,7 +67,8 @@
 <main>
 <header>
 <button id="side" data-icon="side" aria-label="切換側欄" title="切換側欄"></button>
-<button id="back" data-icon="back" aria-label="上一個位置" title="上一個位置" hidden></button>
+<button id="back" data-icon="back" aria-label="上一頁" title="上一頁" disabled></button>
+<button id="forward" data-icon="forward" aria-label="下一頁" title="下一頁" disabled></button>
 <div id="crumb"></div>
 <button id="sourceToggle" aria-controls="sourcePane" aria-expanded="false" hidden></button>
 <button id="edit" title="編輯筆記" class="soft" hidden>編輯</button>

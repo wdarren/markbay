@@ -52,7 +52,7 @@ for(let a of [40,70,100])btn('pictools',mbText('圖片寬度'),a+'%',()=>{pic.st
 btn('pictools',mbText('查看圖片檔案'),icon('folder'),()=>{const im=pic.querySelector('img');host.zoom(im.src,im.alt||im.dataset.file)})
 btn('pictools',mbText('移除圖片'),icon('trash'),()=>ImageActions.remove(pic))
 function choose(){$('files').click()}
-for(let [k,n,h,v] of [['undo',mbText('復原')],['redo',mbText('重做')],[],['headingMenu'],['bold',mbText('粗體'),'<b>B</b>'],['italic',mbText('斜體'),'<em>I</em>'],['strikeThrough',mbText('刪除線'),'<s>S</s>'],[],['insertUnorderedList',mbText('項目符號'),icon('list')],['insertOrderedList',mbText('編號'),icon('ol')],['formatBlock',mbText('引用'),icon('quote'),'blockquote'],[],['pic',mbText('插入圖片'),icon('pic')+mbText(' 圖片')],['code',mbText('Markdown 編輯'),icon('code')+'<span>Markdown</span>']]){
+for(let [k,n,h,v] of [['undo',mbText('復原')],['redo',mbText('重做')],[],['headingMenu'],['bold',mbText('粗體'),'<b>B</b>'],['italic',mbText('斜體'),'<em>I</em>'],['strikeThrough',mbText('刪除線'),'<s>S</s>'],['highlight',mbText('螢光標記'),'<b>A</b>'],[],['insertUnorderedList',mbText('項目符號'),icon('list')],['insertOrderedList',mbText('編號'),icon('ol')],['formatBlock',mbText('引用'),icon('quote'),'blockquote'],[],['pic',mbText('插入圖片'),icon('pic')+mbText(' 圖片')],['code',mbText('Markdown 編輯'),icon('code')+'<span>Markdown</span>']]){
 if(k==='headingMenu'){
   $('bar').insertAdjacentHTML('beforeend','<select id="level" aria-label="'+mbText('段落與標題層級')+'" title="'+mbText('段落與標題層級')+'"><option value="p">'+mbText('段落')+'</option>'+[1,2,3,4,5,6].map(i=>'<option value="h'+i+'">'+mbText('標題 ')+i+'</option>').join('')+'</select>')
   const a=btn('bar',mbText('收合全部標題'),'<svg viewBox="0 0 24 24"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg><span>'+mbText('收合全部')+'</span>',null)
@@ -60,7 +60,7 @@ if(k==='headingMenu'){
   continue
 }
 if(!k){$('bar').insertAdjacentHTML('beforeend','<span class="sep"></span>');continue}
-let b=btn('bar',n,h||icon(k),()=>{if(k==='code')return mode(!source);if(k==='pic')return choose();if(source)return sourceFormat(k);if((k==="undo"||k==="redo")&&ImageActions.history(k))return;restore();document.execCommand(k,false,v);change()});b.dataset.action=k;if(k==='code'){b.id='code';b.setAttribute('aria-label','Markdown')}}
+let b=btn('bar',n,h||icon(k),()=>{if(k==='code')return mode(!source);if(k==='pic')return choose();if(source)return sourceFormat(k);if(k==='highlight')return toggleHighlight();if((k==="undo"||k==="redo")&&ImageActions.history(k))return;restore();document.execCommand(k,false,v);change()});b.dataset.action=k;if(k==='code'){b.id='code';b.setAttribute('aria-label','Markdown')}}
 $('paste').onclick=choose;$('files').onchange=async e=>{await insert([...e.target.files]);e.target.value=''}
 async function insert(files){
   if(reading||!host.active())return

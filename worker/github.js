@@ -1,7 +1,7 @@
 // Only server code builds GitHub API paths. Never send credentials on redirects.
 async function github(token,path,method='GET',payload){
   const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+token,
-    'User-Agent':'Markbay/1.8.1','X-GitHub-Api-Version':'2026-03-10'}
+    'User-Agent':'Markbay/1.9.0','X-GitHub-Api-Version':'2026-03-10'}
   if(payload)headers['Content-Type']='application/json'
   const res=await fetch('https://api.github.com/'+path,{
     method,headers,redirect:'manual',body:payload?JSON.stringify(payload):undefined

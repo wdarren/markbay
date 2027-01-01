@@ -13,7 +13,7 @@ const icons={
   note:'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h4',
   image:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   file:'M8 12l6-6a3 3 0 0 1 4 4L9 19a5 5 0 0 1-7-7l9-9m-6 12 9-9',
-  side:'M3 4h18v16H3zM9 4v16',back:'M19 12H4M11 5l-7 7 7 7',
+  side:'M3 4h18v16H3zM9 4v16',back:'M19 12H4M11 5l-7 7 7 7',forward:'M5 12h15M13 5l7 7-7 7',
   right:'m9 6 6 6-6 6',down:'m6 9 6 6 6-6',fold:'M7 9l5-5 5 5M7 15l5 5 5-5',
   branch:'M6 3v12M6 21a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM18 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM9 18q9 0 9-9',
   more:'M5 12h.05M12 12h.05M19 12h.05',
@@ -59,7 +59,7 @@ const target=()=>current.repo+' · '+current.branch
 const repoURL=f=>rootURL()+'/blob/'+sha+'/'+(f.base?.path||f.path).split('/').map(encodeURIComponent).join('/')
 const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>1024?Math.ceil(n/1024)+' KB':n+' B'
 const title=f=>basename(f.path).replace(/\.md$/i,'')
-let files=[],db=null,sha='',lastSync='',active='',head='',stack=[],openDirs=new Set(),headers=[],serial=0
+let files=[],db=null,sha='',lastSync='',active='',head='',stack=[],future=[],openDirs=new Set(),headers=[],serial=0
 let controller=new AbortController(),pageCtrl=new AbortController(),urls=new Set(),observer,queue=[],running=0,pausedUntil=0
 let updating=false,disconnected=false,noticeTimer
 const retryTimers=new Set()
@@ -160,7 +160,7 @@ function closeSession(reason=mbText('已結束本次閱讀')){
   clearTimeout(noticeTimer);$('toast').textContent='';$('toast').hidden=true
   if(mobile.matches)setSidebar(false)
   $('notice').replaceChildren();$('notice').hidden=true
-  $('back').hidden=true;$('noteCount').textContent='';$('status').textContent=mbText('未連線')
+  navigationButtons();$('noteCount').textContent='';$('status').textContent=mbText('未連線')
   $('footLink').lastChild.textContent='GitHub';$('info').textContent=''
   $('refresh').disabled=false;$('refresh').classList.remove('busy')
   const box=el('section','empty')
@@ -209,7 +209,7 @@ function reveal(path){
   while(p){openDirs.add(p);p=dirname(p)}
 }
 function crumb(){
-  $('back').hidden=!stack.length
+  navigationButtons()
   const line=$('crumb')
   line.replaceChildren();line.removeAttribute('title')
   if(!active){line.append(el('span','filename',mbText('我的知識庫')));return}
@@ -279,7 +279,7 @@ async function refresh(){
     $('noteCount').textContent=counts(files)[0]
     renderSelection()
     if(active&&!db.exact.has(active)&&!db.dirs.has(active))active=''
-    stack=stack.filter(s=>db.dirs.has(s.path)||db.exact.has(s.path))
+    pruneHistory()
     await go(active,head,false,true)
   }catch(e){
     if(signal.aborted)return
@@ -372,11 +372,14 @@ function resolveNode(raw,label,embed,wiki=false,width){
   const hit=resolve(db,active,raw,wiki)
   if(!hit||(!hit.file&&!hit.choices)){
     const x=el('span','missing',label||raw||mbText('找不到連結'))
-    x.title=mbText('找不到目標 · ')+raw;return x
+    x.title=mbText('找不到目標 · ')+raw
+    if(!embed)x.dataset[wiki?'wiki':'local']=raw
+    return x
   }
   if(embed&&hit.file?.kind==='image')return renderImage(hit.file,label,width)
   const btn=button(label||(hit.file?title(hit.file):raw),e=>followTarget(hit,e.shiftKey),null,'internalLink')
   btn.title=hit.file?.path||raw
+  if(!embed)btn.dataset[wiki?'wiki':'local']=raw
   return btn
 }
 function escapeMD(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
@@ -391,13 +394,14 @@ marked.use({extensions:[{
 }]})
 const renderer=new marked.Renderer()
 renderer.html=({text})=>/^<br\s*\/?>$/i.test(text)?'<br>':escapeMD(text)
-const tags=new Set('p br em strong del h1 h2 h3 h4 h5 h6 hr ol ul li table tr th td thead tbody blockquote pre code'.split(' '))
+const tags=new Set('p br mark em strong del h1 h2 h3 h4 h5 h6 hr ol ul li table tr th td thead tbody blockquote pre code'.split(' '))
 // Use an inert parser and rebuild known nodes. Never adopt raw GitHub HTML,
 // CSS, scripts, remote image sources, or untrusted event attributes.
 function clean(n){
   if(n.nodeType===3)return document.createTextNode(n.data)
   if(n.nodeType!==1)return document.createTextNode('')
   const tag=n.localName
+  if((tag==='span'||tag==='div')&&n.dataset.mb)return Notation.node(n)
   if(tag==='span'&&n.hasAttribute('data-ref')){
     const [path,alias]=n.dataset.ref.split('|')
     const embed=n.dataset.embed==='1'
@@ -466,20 +470,51 @@ function renderDoc(f,md){
     if(!p.querySelector('.photo')||!next?.matches('p')||next.children.length!==1||!next.firstElementChild.matches('em'))continue
     next.classList.add('caption')
   }
+  footnotes(article)
   $('page').replaceChildren(article)
+  LinkPreview.bind(article,f,pageCtrl.signal)
+  const ready=Notation.show(article,Engines.draw)
   window.Sources?.note(f)
   $('outline').hidden=!headers.length
   $('info').textContent=body.replace(/\s/g,'').length.toLocaleString()+mbText(' 字元 · ')+kb(f.size)
   if(head)jump(head)
+  return ready
 }
-async function go(path='',anchor='',push=true,keepShell=false){
+function navigationButtons(){
+  $('back').disabled=!stack.length
+  $('forward').disabled=!future.length
+}
+function pruneHistory(){
+  const valid=s=>db.dirs.has(s.path)||db.exact.has(s.path)
+  stack=stack.filter(valid);future=future.filter(valid)
+  navigationButtons()
+}
+function recordVisit(list){
+  // Hold only position data, never a second copy of a draft.
+  list.push({path:active,scroll:$('scroll').scrollTop,editing,position:frame?.contentWindow?.tabState?.()})
+  if(list.length>50)list.shift()
+}
+function travel(back){
+  if(!db||working||updating)return
+  pruneHistory()
+  const visit=(back?stack:future).pop()
+  if(!visit)return
+  recordVisit(back?future:stack)
+  // A heading led to this note originally. Its current scroll position wins.
+  go(visit.path,'',false,false,visit)
+}
+async function go(path='',anchor='',push=true,keepShell=false,visit){
   if(!db){if(!updating&&!disconnected)refresh();return}
   if(!db.dirs.has(path)&&!db.exact.has(path))return
   if(working&&!keepShell)return
+  if(push&&path!==active){recordVisit(stack);future=[]}
   const tab=Workspace.enter(db.exact.get(path))
+  if(tab&&visit){
+    tab.editing=visit.editing
+    tab.scroll=visit.scroll
+    if(visit.position){tab.position=visit.position;tab.raw=visit.position.raw}
+  }
   const editNext=canEdit()&&tab?.editing
-  if(push&&path!==active)stack.push({path:active,head})
-  if(stack.length>50)stack.shift()
   active=path;head=anchor
   Workspace.paint()
   disposePage()
@@ -489,7 +524,7 @@ async function go(path='',anchor='',push=true,keepShell=false){
   $('info').textContent=''
   reveal(active);layoutTree();crumb()
   $('tree').querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})
-  if(db.dirs.has(path)){directory(path);return}
+  if(db.dirs.has(path)){directory(path);if(visit)$('scroll').scrollTop=visit.scroll;return}
   const f=db.exact.get(path)
   if(f.kind!=='note'){
     const wrap=el('section','attachment')
@@ -507,8 +542,8 @@ async function go(path='',anchor='',push=true,keepShell=false){
     $('edit').hidden=!canEdit();$('refs').hidden=false
     if(editNext)mountEditor(f,tab.raw,anchor)
     else{
-      renderDoc(f,data.text)
-      if(!anchor)$('scroll').scrollTop=tab.scroll||0
+      const ready=renderDoc(f,data.text)
+      if(!anchor)Notation.restore($('page').firstElementChild,$('scroll'),tab.scroll||0,ready)
     }
   }catch(e){
     if(signal.aborted)return
@@ -571,7 +606,8 @@ $('view').onclose=()=>$('zoom').replaceChildren()
 for(const d of [$('panel'),$('view')])d.addEventListener('click',e=>{if(e.target===d)d.close()})
 $('refresh').onclick=refresh
 $('home').onclick=$('root').onclick=()=>go()
-$('back').onclick=()=>{const last=stack.pop();if(last)go(last.path,last.head,false)}
+$('back').onclick=()=>travel(true)
+$('forward').onclick=()=>travel(false)
 $('query').oninput=()=>{facet='files';layoutTree()}
 $('query').onkeydown=e=>{
   if(e.key==='Enter'&&!e.isComposing&&$('query').value)$('tree').querySelector('.result')?.click()

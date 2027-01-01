@@ -1,0 +1,26 @@
+/* Shared by the reader and the visual editor. */
+.engineFrame{position:fixed;left:-10000px;top:0;width:1050px;height:600px;visibility:hidden;pointer-events:none;border:0}
+.noteBody mark,#paper mark{background:#ffe68b;color:#2d260e;border-radius:2px;padding:.04em .08em;box-decoration-break:clone}
+@media(prefers-color-scheme:dark){.noteBody mark,#paper mark{color:#fff6cc;background:#735415}}
+[data-mb]{white-space:pre-wrap;overflow-wrap:anywhere}
+[data-mb][role=button]{cursor:pointer;border-radius:5px}
+[data-mb][role=button]:is(:hover,:focus-visible){outline:2px solid #98b4b8;outline-offset:3px}
+[data-mb][data-state]{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;line-height:1.5}
+div[data-mb]{margin:1em 0}
+div[data-mb][data-state=ready]{text-align:center}
+[data-mb=math]{display:inline-block;vertical-align:middle;max-width:100%}
+#paper [data-mb] img,.noteBody [data-mb] img{max-width:none;display:block;margin:auto;border-radius:0;pointer-events:none}
+[data-mb][data-state=error],#paper [data-mb=definition]{padding:.5em .75em;background:#f6f6f6;border-radius:6px;font:14px/1.65 ui-monospace,monospace;text-align:left}
+[data-mb] small{display:block;margin-top:4px;color:#924210;font:13px/1.6 system-ui,sans-serif}
+[data-mb][data-state=loading]{color:#737373}
+#notationInput{display:block;resize:vertical;padding:10px;border:1px solid #ccc;border-radius:6px;margin:12px 0;width:100%;max-height:50dvh;font:16px/1.55 ui-monospace,monospace}
+#dlg:has(#notationInput){width:min(640px,94vw);max-height:94dvh;padding:18px}
+#bar [data-action=highlight] b{border-bottom:4px solid #f3ca3d;line-height:1}
+.footnotes{border-top:1px solid #ddd;margin-top:2em;padding:1em 0;font-size:.92em}
+.footnotes li{padding:4px 0}
+.footnotes li>div,.footnotes li>div>p:last-child{display:inline}
+.noteBody .footnotes p{margin:0 0 .3em}
+.footRef,.footBack{min-height:0;font-weight:600;color:#275774;border-radius:4px;min-width:1.55em;padding:0 3px;line-height:1.4}
+.footBack{margin-left:6px;padding:4px 7px}
+.footnotes li:focus,.footRef:focus{outline:2px solid #82aab1;outline-offset:3px}
+[data-local],[data-wiki]{-webkit-touch-callout:none}

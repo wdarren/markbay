@@ -100,12 +100,13 @@
     hydrate(tmp.content)
     const first=tmp.content.firstElementChild
     const single=first?.matches('p')&&tmp.content.childElementCount===1
-    const block=!single&&first?.matches('blockquote,table,pre,figure,h1,h2,h3,h4,h5,h6,ol,ul')
+    const block=!single&&first?.matches('blockquote,table,pre,figure,div[data-mb],h1,h2,h3,h4,h5,h6,ol,ul')
     const html=(block?'<p><br></p>':'')+(single?first.innerHTML:tmp.innerHTML)+(inline?'&nbsp;':'')
     if(!document.execCommand('insertHTML',false,html))return false
     const sel=getSelection()
     if(sel.rangeCount&&P.contains(sel.anchorNode))range=sel.getRangeAt(0).cloneRange()
     decorate(P,true);change()
+    if(P.querySelector('[data-mb]:not([data-state])'))renderNotation()
     return true
   }
   // Autofocus puts the caret before the title. Until a position has been chosen,
