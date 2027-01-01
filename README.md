@@ -111,6 +111,7 @@ npm run dry-run
 - `npm test` builds the app and checks PPTX extraction, Markdown, links, drafts, switching, UI and Git commits in an isolated repository.
 - `npm run test:runtime` exercises sign-in and read requests in Miniflare / workerd with simulated GitHub responses. The Wrangler dry run checks packaging without deploying.
 - For `npm run test:browser`, provide `playwright-core` and Chromium. Set `CHROME_PATH` to the executable. The tests use fictional data.
+- After a build, run individual scenarios with `node tests/v190.mjs rendering inlineEditing`. Other cases are `navigation`, `templates`, `touch` and `offlineErrors`. Set `MARKBAY_BROWSER=webkit` to use an installed Playwright WebKit build. The WebKit long-press check simulates pointer events.
 - Edit `reader/` for the workspace, `editor/` for editing, `legacy/` for shared components and vendors, and `worker/` for authentication and GitHub access.
 
 After changing source, run `npm run build`. Workers Builds uses `dist/markbay.js`. Sync the self-contained build with the MIT notice before submitting.

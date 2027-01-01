@@ -2,7 +2,7 @@
 import {createRequire} from 'node:module'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const {chromium}=createRequire(import.meta.url)('playwright-core')
+const {chromium,webkit}=createRequire(import.meta.url)('playwright-core')
 const code=readFileSync('dist/markbay.js','utf8')
 const {staticPage}=await import('data:text/javascript;base64,'+Buffer.from(code+'\nexport {staticPage}').toString('base64'))
 const note='Notes/Review.md'
@@ -23,7 +23,8 @@ const docs={'Wide.md':wide,'Start.md':plain,'Equation.md':math,'Flow.md':flow,[n
   'Mixed.md':mixed,'a==b.md':'# Data',
   'C.md':lines,'D.md':lines,'Left/Twin.md':'first','Right/Twin.md':'second','Templates/Meeting.md':template}
 const files=Object.entries(docs).map(([path,text],i)=>({path,size:Buffer.byteLength(text),sha:(i+1).toString(16).padStart(40,'0'),kind:'note'}))
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+const useWebKit=process.env.MARKBAY_BROWSER==='webkit'
+const browser=useWebKit?await webkit.launch({executablePath:webkit.executablePath()}):await chromium.launch({executablePath:process.env.CHROME_PATH})
 const engines=['/vendor/mermaid.js','/vendor/mathjax.js']
 async function fixture(touch=false,fail=false){
   const page=await browser.newPage({locale:touch?'en':'zh-TW',hasTouch:touch,viewport:touch?{width:744,height:1133}:{width:1280,height:840}})
@@ -287,14 +288,18 @@ async function touch(){
   assert.deepEqual(requests,[engines[0]])
   assert.equal(await page.locator('[data-mb=mermaid] img').count(),1)
   await open('A.md')
-  const cdp=await page.context().newCDPSession(page)
+  const cdp=useWebKit?null:await page.context().newCDPSession(page)
   async function hold(node){
     await node.scrollIntoViewIfNeeded()
     const box=await node.boundingBox()
     const touchPoints=[{x:box.x+box.width/2,y:box.y+box.height/2}]
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints})
+    // WebKit has no CDP touch session. Exercise its pointer handlers directly.
+    const pointer={pointerType:'touch',pointerId:1,isPrimary:true,bubbles:true}
+    if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints})
+    else await node.dispatchEvent('pointerdown',pointer)
     await page.locator('#linkPreview').getByText('Preview text').waitFor()
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    if(cdp)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    else await node.dispatchEvent('pointerup',pointer)
     assert.equal(await page.evaluate(()=>active),'A.md')
   }
   await hold(page.locator('.internalLink').nth(1))

@@ -5,7 +5,8 @@ function editNotation(item){
   const {before,text,after}=Notation.parts(kind,literal)
   function apply(raw){
     item.dataset.literal=raw
-    item.textContent=raw
+    // Keep the current preview in place while its replacement is decoded.
+    if(!item.querySelector('img'))item.textContent=raw
     Notation.paint(item,host.draw,editNotation)
   }
   ask(item.title,'<textarea id="notationInput" spellcheck="false"></textarea>',()=>{

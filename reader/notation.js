@@ -122,6 +122,9 @@ const Notation=(()=>{
       if(width)image.style.width=width
       if(height)image.style.height=height
       await image.decode()
+      // WebKit may resolve decode() during ResizeObserver delivery. Publish
+      // the new dimensions before layout in the next frame instead.
+      await new Promise(requestAnimationFrame)
       if(!live())return
       item.style.verticalAlign=align||''
       item.replaceChildren(image);item.dataset.state='ready'

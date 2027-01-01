@@ -116,6 +116,7 @@ npm run dry-run
 - `npm test` 建置程式，測試 PPTX 擷取、Markdown、連結、草稿、切換保護、模擬介面和 Git 提交。Git 測試使用獨立的暫存儲存庫。
 - `npm run test:runtime` 在 Miniflare / workerd 中模擬 GitHub 登入與讀取。`npm run dry-run` 驗證 Wrangler 打包，不會部署。
 - `npm run test:browser` 是選用的 Chromium 測試。開發環境需另備 `playwright-core` 與 Chromium，可用 `CHROME_PATH` 指定執行檔。測試使用虛構資料，不連線至真實 GitHub。
+- 建置後可用 `node tests/v190.mjs rendering inlineEditing` 單獨驗證渲染與行內編輯。其他案例有 `navigation`、`templates`、`touch`、`offlineErrors`。已安裝 Playwright WebKit 時，可設定 `MARKBAY_BROWSER=webkit` 切換引擎。WebKit 的長按測試以指標事件模擬。
 - `reader/` 負責工作區，`editor/` 負責編輯器，`legacy/` 放共用元件和第三方函式庫，`worker/` 負責驗證與 GitHub API。
 
 **更新單檔發行版**　請修改各目錄的原始碼。`npm run build` 會產生 `dist/markbay.js`，根目錄的 `worker.js` 是另附 MIT 聲明的發行檔。發布前在專案根目錄執行下列指令同步兩者。
