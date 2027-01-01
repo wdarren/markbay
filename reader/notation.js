@@ -13,21 +13,30 @@ const Notation=(()=>{
     const at=src.search(/\n {0,3}(?:\$\$|\[\^[^\s[\]]+\]:)/)
     return at<0?-1:at+1
   }
-  // A code span inside a highlight may itself contain the closing marker.
-  // Reuse Marked's backtick rules, including double-backtick delimiters.
+  // A currency amount must not consume the opening dollar of a later formula.
+  // Use the same boundaries when scanning the contents of a highlight.
+  function inlineMath(src){
+    const match=/^\$(?![\s$])(?:\\[^\n]|[^\\$`\n])+(?<!\s)\$(?![\d$])/.exec(src)
+    if(!match||/^\$\d+(?:[.,]\d+)*(?:[，。；、！？]|[.,](?![\d$])|\s*(?:[元塊]|[台臺]幣|美元|美金|港幣|日圓)|\s+[a-zA-Z]{2,}\b)/.test(match[0]))return
+    return {type:'mbInline',kind:'math',raw:match[0]}
+  }
+  // Skip complete inline tokens so == inside code, TeX or a link destination
+  // cannot end a highlight. Let Marked parse the contents for display.
   function highlight(src,lexer){
     if(!/^==[^\s=]/.test(src))return
     for(let i=2;i<src.length&&src[i]!=='\n';i++){
       if(src[i]==='\\'&&src[i+1]!=='\n'){i++;continue}
-      if(src[i]==='`'){
-        const code=lexer.tokenizer.codespan(src.slice(i))
-        if(code){
-          if(code.raw.includes('\n'))return
-          i+=code.raw.length-1
-          continue
-        }
+      let raw
+      if(src[i]==='`')raw=lexer.tokenizer.codespan(src.slice(i))?.raw
+      if(src[i]==='$')raw=inlineMath(src.slice(i))?.raw
+      if(src[i]==='[')raw=/^\[\[[^\]\n]+\]\]/.exec(src.slice(i))?.[0]||lexer.tokenizer.link(src.slice(i))?.raw
+      if(raw){
+        if(raw.includes('\n'))return
+        i+=raw.length-1
+        continue
       }
       if(!src.startsWith('==',i))continue
+      if(/\s/.test(src[i-1])&&/[ \t]/.test(src[i+2])){i++;continue}
       if(/[\s=]/.test(src[i-1])||src[i+2]==='=')return
       return {type:'mbInline',kind:'highlight',raw:src.slice(0,i+2),tokens:lexer.inlineTokens(src.slice(2,i))}
     }
@@ -50,11 +59,7 @@ const Notation=(()=>{
         if(src.startsWith('\\$'))return {type:'mbInline',kind:'dollar',raw:'\\$'}
         const ref=id.exec(src)
         if(ref)return {type:'mbInline',kind:'reference',raw:ref[0]}
-        // No spaces next to delimiters or digits immediately after a closing
-        // dollar. A bare price cannot consume the next price or paragraph.
-        const math=/^\$(?![\s$])(?:\\[^\n]|[^\\$`\n])+(?<!\s)\$(?![\d$])/.exec(src)
-        if(math&&!/^\$\d+(?:[.,]\d+)*(?:[，。；、！？]|[.,](?![\d$])|\s*[元塊]|\s+[a-zA-Z]{2,}\b)/.test(math[0]))return {type:'mbInline',kind:'math',raw:math[0]}
-        return highlight(src,this.lexer)
+        return inlineMath(src)||highlight(src,this.lexer)
       },
       renderer(t){
         if(t.kind==='highlight')return '<mark>'+this.parser.parseInline(t.tokens)+'</mark>'

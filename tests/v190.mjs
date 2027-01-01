@@ -10,6 +10,7 @@ const plain='# Plain\n\n$20 and $40. \\$x\\$ and a == b, ==unfinished [^missing]
 const math='歐姆定律為 $V = IR$。單價 $20，合計 $40。\n\n$$\nQ = \\dot{m} C_p \\Delta T\n$$'
 const flow='  ~~~~mermaid  \n  flowchart LR\n    A[起點] --> B[完成]\n  ~~~~'
 const seq='```mermaid\nsequenceDiagram\n  A->>B: Hello\n```'
+const mixed='費用 $20台幣，算$x$。==比較 `x==y` 和 ``a`==b``，$a==b$ 與 [資料](a==b.md)==。\n'
 const md=['---\ntags: [test]\n---\n# Review',math,'Test ==重點== and ==word==, `$x$` [^1] and [^source].',flow,
   '```mermaid\nnot a diagram\n```',seq,'Bad $\\frac{a}{$ and good $x_i^2$.','[^1]: simple','Again[^source] [^missing]',
   '[^source]: 來源 **source**\n    second line\n\n    third line','```text\n[^1] ==code== $x$\n```',''].join('\n\n')
@@ -18,7 +19,8 @@ const template='\ufeff---\r\ntags: [meeting]\r\n---\r\n# Notes\r\n\r\n- [ ] Task
 const wide='```mermaid\nflowchart LR\n'+Array.from({length:25},(_,i)=>'Step'+i).join('-->')+'\n```\n\n$$'+Array(90).fill('x_i').join('+')+'$$'
 const docs={'Wide.md':wide,'Start.md':plain,'Equation.md':math,'Flow.md':flow,[note]:md,
   'A.md':'# Alpha\n\n[Beta](Notes/B.md#Summary) [[Notes/B#Summary|Wiki]] [[Missing]] [[Twin]] [Site](https://example.org/)\n\n'+lines,
-  'Notes/B.md':'# Beta\n\nDo not show this\n\n## Summary\n\nPreview text\n\n## Other\n\nOther section\n\n'+lines,
+  'Notes/B.md':'# **Beta**\n\nDo not show this\n\n## **Summary**\n\n==Preview text==\n\n## Other\n\nOther section\n\n'+lines,
+  'Mixed.md':mixed,'a==b.md':'# Data',
   'C.md':lines,'D.md':lines,'Left/Twin.md':'first','Right/Twin.md':'second','Templates/Meeting.md':template}
 const files=Object.entries(docs).map(([path,text],i)=>({path,size:Buffer.byteLength(text),sha:(i+1).toString(16).padStart(40,'0'),kind:'note'}))
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
@@ -133,6 +135,36 @@ async function rendering(){
  await page.close()
  console.log('PASS real Mermaid and MathJax, lazy reuse, errors, footnote return, highlights, exact Markdown in commit')
 }
+async function inlineEditing(){
+  const {page,open,editor,draft,clean,writes}=await fixture()
+  await open('Mixed.md');await ready(page)
+  const mark=page.locator('.noteBody mark')
+  assert.equal(await mark.count(),1)
+  assert.deepEqual(await mark.locator('code').allTextContents(),['x==y','a`==b'])
+  assert.equal(await mark.locator('.internalLink').getAttribute('data-local'),'a==b.md')
+  assert.deepEqual(await page.locator('[data-mb=math][data-state=ready]').evaluateAll(ns=>ns.map(n=>n.dataset.literal)),['$x$','$a==b$'])
+  await page.click('#edit')
+  const paper=editor.locator('#paper'),mode=editor.locator('#code'),src=editor.locator('#src')
+  await paper.waitFor();await ready(editor)
+  assert.equal(await draft(),mixed)
+  await paper.locator('p').evaluate(p=>{p.focus();getSelection().collapse(p.firstChild,0)})
+  await page.keyboard.insertText('測試')
+  const expected='測試'+mixed
+  assert.equal(await draft(),expected)
+  await mode.click()
+  const high=editor.locator('[data-action=highlight]')
+  await src.evaluate(n=>{n.focus();n.setSelectionRange(0,2)})
+  await high.click()
+  assert.equal(await draft(),'==測試=='+mixed)
+  await high.click()
+  assert.equal(await src.inputValue(),expected)
+  await mode.click();await ready(editor)
+  assert.equal(await paper.locator('mark [data-mb=math] img').count(),1)
+  assert.equal(await draft(),expected)
+  assert.equal(writes.length,0)
+  clean();await page.close()
+  console.log('PASS prices, code spans, equations and links inside highlights, visual edits and Markdown toolbar round trip')
+}
 async function navigation(){
   const {page,open,editor,clean,writes}=await fixture()
   const card=page.locator('#linkPreview')
@@ -146,7 +178,9 @@ async function navigation(){
   const first=await state()
   const links=page.locator('.internalLink')
   await links.first().hover()
-  await card.getByText('Preview text').waitFor()
+  await card.getByText('Preview text',{exact:true}).waitFor()
+  assert.equal(await card.locator('strong').innerText(),'Beta')
+  assert.equal(await card.locator('b').innerText(),'Summary')
   assert.doesNotMatch(await card.innerText(),/Other section|Do not show/)
   await shot(page,'hover')
   await dismiss()
@@ -323,10 +357,12 @@ async function offlineErrors(){
   clean();await page.close()
   console.log('PASS engine request failures leave source editable')
 }
+// Pass case names to check only the affected workflows during development.
+const cases={touch,offlineErrors,navigation,templates,rendering,inlineEditing}
+const requested=process.argv.slice(2)
 try{
-  await touch()
-  await offlineErrors()
-  await navigation()
-  await templates()
-  await rendering()
+  for(const name of requested.length?requested:Object.keys(cases)){
+    assert.ok(Object.hasOwn(cases,name),'Unknown v1.9.0 test: '+name)
+    await cases[name]()
+  }
 }finally{await browser.close()}
