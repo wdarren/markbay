@@ -2,6 +2,24 @@
 
 [English README](README.md) · [繁體中文首頁](README.zh-TW.md) · [GitHub Releases](https://github.com/wdarren/markbay/releases)
 
+## 1.9.0 · 2027-01-01
+
+### English
+
+- #19 and #20 · Read Mermaid diagrams and MathJax equations, or select them in the visual editor to edit the source. Load each engine locally on first use. Invalid blocks retain their editable Markdown.
+- #21 and #22 · Follow numbered and named footnotes back to the exact reference. Apply or remove `==highlights==` with the toolbar.
+- #23 and #24 · Hover or long-press an internal link to preview a section of the latest draft. Back and Forward restore the position for each visit.
+- #25 · Pick a vault folder of Markdown templates and start an independent draft, or keep the blank note option.
+- The single-file Worker includes Mermaid Tiny and MathJax, with individually compressed PDF character maps. No additional bindings or GitHub permissions are needed.
+
+### 繁體中文
+
+- #19、#20　閱讀 Mermaid 圖表和 MathJax 公式，在圖文模式點選即可編輯原文。兩個引擎分別按需載入，無法預覽時保留可編輯的原始碼。
+- #21、#22　數字與具名註腳可跳至文末，再回到剛才點選的引用處。工具列可套用或取消 `==螢光標記==`。
+- #23、#24　滑鼠懸停或觸控長按可預覽內部連結指定的章節與最新草稿。上一頁、下一頁可還原每次離開時的位置。
+- #25　可從目前筆記庫選擇 Markdown 模板資料夾，複製成獨立草稿，也可直接建立空白筆記。
+- 單檔 Worker 內含 Mermaid Tiny 和 MathJax。PDF 字元對照表改為逐檔壓縮，沿用原有部署設定及 GitHub 權限。
+
 ## 1.8.1 · 2026-12-29
 
 ### English

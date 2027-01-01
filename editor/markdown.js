@@ -27,7 +27,11 @@ function renderMD(body){
   try{tmp.innerHTML=marked.parse(body,mdOptions)}catch{tmp.innerHTML='<p>'+esc(body)+'</p>'}
   for(const x of [...d.querySelectorAll('*')]){
     const tag=x.localName
-    if(!/^(h[1-6]|p|br|em|strong|del|ul|ol|li|blockquote|pre|code|hr|a|img|table|tr|th|td|thead|tbody|input)$/.test(tag)){
+    if((tag==='span'||tag==='div')&&x.dataset.mb){
+      x.replaceWith(Notation.node(x))
+      continue
+    }
+    if(!/^(h[1-6]|p|br|mark|em|strong|del|ul|ol|li|blockquote|pre|code|hr|a|img|table|tr|th|td|thead|tbody|input)$/.test(tag)){
       x.replaceWith(x.textContent)
       continue
     }
@@ -82,7 +86,7 @@ function renderMD(body){
     fig.append(img);par.replaceWith(fig)
   }
   for(const cell of d.querySelectorAll('td,th'))if(!cell.hasChildNodes())cell.append(document.createElement('br'))
-  if(!d.childNodes.length||d.lastElementChild?.matches('table,figure,pre,hr')){
+  if(!d.childNodes.length||d.lastElementChild?.matches('table,figure,pre,hr,div[data-mb]')){
     const p=document.createElement('p');p.innerHTML='<br>';p.dataset.placeholder='true';d.append(p)
   }
   decorate(d)
@@ -95,6 +99,7 @@ function visualBlocks(root){
     if(x.nodeType===3)return x.data.replace(/\u00a0/g,' ').replace(/([\\*`])/g,'\\$1')
     if(x.nodeType!==1)return ''
     const tag=x.tagName
+    if(x.dataset.literal)return x.dataset.literal
     if(x.dataset.wiki)return '[['+x.dataset.wiki+']]'
     if(x.dataset.missing&&x.textContent===x.dataset.missing)return x.dataset.missing
     if(tag==='FIGURE'){
@@ -107,7 +112,12 @@ function visualBlocks(root){
       const fence=x.textContent.includes('```')?'~~~~':'```'
       return fence+lang+'\n'+x.textContent.replace(/\n$/,'')+'\n'+fence+'\n\n'
     }
-    if(tag==='CODE')return '`'+x.textContent+'`'
+    if(tag==='CODE'){
+      const text=x.textContent
+      const fence='`'.repeat(Math.max(0,...(text.match(/`+/g)||[]).map(s=>s.length))+1)
+      const pad=/^`|`$|^ .* $/.test(text)&&text.trim()?' ':''
+      return fence+pad+text+pad+fence
+    }
     if(tag==='TABLE'){
       const rows=[...x.rows],lines=[]
       for(const [i,row] of rows.entries()){
@@ -122,6 +132,7 @@ function visualBlocks(root){
       case 'H1':case 'H2':case 'H3':case 'H4':case 'H5':case 'H6':return '#'.repeat(+tag[1])+' '+a.trim()+'\n\n'
       case 'BR':return '\n'
       case 'HR':return '---\n\n'
+      case 'MARK':return '=='+a+'=='
       case 'STRONG':case 'B':return '**'+a+'**'
       case 'I':case 'EM':return '*'+a+'*'
       case 'DEL':case 'STRIKE':case 'S':return '~~'+a+'~~'
@@ -193,6 +204,7 @@ function mode(v){
   }else{
     if(!sourceLayout&&!rememberBlocks())return mode(true)
     range=null
+    renderNotation()
   }
   renderMeta()
   layoutSections()
@@ -283,7 +295,7 @@ src.oninput=()=>{
   }
   applySource(src.value)
 }
-function applySource(value){
+function applySource(value,preview=true){
   ImageActions.clear()
   const n=cur()
   n.md=value
@@ -292,6 +304,7 @@ function applySource(value){
   P.replaceChildren(tmp.content)
   sourceLayout=null
   if(!source&&!rememberBlocks())mode(true)
+  if(!source&&preview)renderNotation()
   readHeadings()
   layoutSections();renderMeta()
   stats();save()
@@ -327,7 +340,17 @@ function sourceFormat(k){
   if(k==='undo'||k==='redo')return document.execCommand(k)
   bodyCursor()
   const a=src.selectionStart,b=src.selectionEnd,sel=src.value.slice(a,b)
-  const sym={bold:'**',italic:'*',strikeThrough:'~~'}[k]
+  if(k==='highlight'&&sel){
+    const around=src.value.slice(Math.max(0,a-2),a)==='=='&&src.value.slice(b,b+2)==='=='
+    const inside=sel.length>4&&sel.startsWith('==')&&sel.endsWith('==')
+    const value=around?sel:inside?sel.slice(2,-2):'=='+sel+'=='
+    const start=around?a-2:a
+    replaceSource(value,start,around?b+2:b)
+    const inset=around||inside?0:2
+    src.setSelectionRange(start+inset,start+value.length-inset)
+    return
+  }
+  const sym={bold:'**',italic:'*',strikeThrough:'~~',highlight:'=='}[k]
   if(sym)return replaceSource(sym+sel+sym,a,b,a+sel.length+sym.length+(sel?sym.length:0))
   const start=src.value.slice(0,a).lastIndexOf('\n')+1
   const lines=src.value.slice(start,b).split('\n')

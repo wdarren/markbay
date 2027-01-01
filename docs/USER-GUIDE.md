@@ -1,10 +1,10 @@
-# Markbay v1.8.1 user guide
+# Markbay v1.9.0 user guide
 
 English · [繁體中文](USER-GUIDE.zh-TW.md)　|　[Home](../README.md) · [Deployment](DEPLOY.md) · [Changelog](../CHANGELOG.md)
 
 This walkthrough uses a fictional trip to Star Sand Island. Start on a test branch. You will write a note, add a photo and check the result on GitHub.
 
-[First note](#your-first-note) · [Tabs and split view](#note-tabs-and-split-view) · [Attachments](#attachments) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Multi-select](#moving-or-deleting-multiple-files) · [Leaving](#leaving-the-workspace) · [Recovery](#recovering-your-work)
+[First note](#your-first-note) · [Tabs and split view](#note-tabs-and-split-view) · [Templates](#note-templates) · [Link previews](#link-previews-and-history) · [Diagrams and equations](#diagrams-and-equations) · [Footnotes and highlights](#footnotes-and-highlights) · [Attachments](#attachments) · [Editing](#editing) · [Submitting](#commit-progress-and-cancellation) · [Web clips](#web-clips) · [YouTube](#youtube) · [PDF](#pdf) · [PowerPoint](#powerpoint) · [Search](#finding-notes) · [Links](#links-and-backlinks) · [Moves](#moving-a-note-with-images) · [Multi-select](#moving-or-deleting-multiple-files) · [Leaving](#leaving-the-workspace) · [Recovery](#recovering-your-work)
 
 ![Star Sand Island in visual mode with a table, a link and a packing list](images/editor-en.png)
 
@@ -34,6 +34,54 @@ On a phone, use the sidebar icon at top left to open files and search. Use the e
 2. Choose **Split view** and select the packing list, or Shift-click a tab or an internal note link. You can edit both notes with write access. Select the second title to replace that note, or use the swap button to exchange panes.
 3. Drag the divider or focus it and press an arrow key. Double-click to reset. Narrow and portrait windows stack the notes. Opening **Sources** returns the second note to the tab strip.
 4. Close a note tab with **×**. Its draft stays in **Changes** with all other edits. Reopen the note to continue. Commit before reloading or closing the **browser tab**. The workspace lives only in memory.
+
+## Note templates
+
+1. Save an ordinary Markdown file, such as `Templates/Field trip.md`, in the vault. Use **New note → Template folder** or **Index → Template folder** to choose its folder. The browser remembers this folder for the selected repository and branch. Choose **Not set** to clear it.
+2. Select a **Note template** or keep **Blank note**. The list shows `.md` files directly in that folder. Check the destination folder and new name, then choose **Create**. If the name is taken, change it. Canceling creates no file.
+3. Edit the new draft and review **Changes**. Markbay copies the current Markdown, including YAML, headings, lists and tables. The original stays separate. Relative paths are copied literally, so check links when the destination is in a different folder.
+
+## Link previews and history
+
+Hover over `[Packing](Packing.md#Camera)` or long-press `[[Packing#Camera|Gear]]`. The card reads the latest draft and starts at the requested heading. Use **Open note** to follow the link or **×** to dismiss. If several notes match, choose the correct path. External pages are never fetched for a preview.
+
+Use **Back** and **Forward** beside the sidebar button to return to each reading or editing position. Opening another note after going back clears the forward history. Previewing alone changes neither history nor drafts. The workspace retains up to 50 previous locations. Changing repositories or branches clears the list.
+
+## Diagrams and equations
+
+Paste the following into Markdown mode. Switch to visual editing or reading to see the result.
+
+````markdown
+```mermaid
+flowchart LR
+  A[Pack] --> B[Board the ferry]
+```
+
+Ohm's law is $V = IR$. Tickets cost $20 each or $40 for two.
+
+$$
+Q = \dot{m} C_p \Delta T
+$$
+````
+
+Select a diagram or equation in visual mode, edit the contents between its delimiters and confirm. For changes to fences or delimiters, use Markdown mode. A long result scrolls inside its block. If rendering fails, the source and an error appear together. You can edit the source and save the note even while a preview is unavailable.
+
+Each engine loads from your Markbay site on first use. Rendering runs in the browser and adds no attachments. Mermaid Tiny supports flowcharts and sequence diagrams. Mind maps, architecture diagrams, embedded KaTeX, configuration directives and interactive actions are unsupported. MathJax uses base TeX and AMS. Use a single pair of dollar signs without inner edge spaces for inline math, `$$` on its own lines for display math and `\$` for a literal dollar sign. Code spans and fences keep their text.
+
+## Footnotes and highlights
+
+```markdown
+Check the ==last ferry==[^schedule]. Allow ten minutes[^1].
+Use the same timetable on the return trip[^schedule].
+
+[^1]: Walk from the station.
+[^schedule]: Weekday timetable
+    Check holiday departures separately.
+```
+
+In reading mode, select a superscript number to reach its footnote. Use **↩** to return to the specific reference you followed. Unresolved references remain visible. In visual mode the identifiers and definitions stay in place. Indent continuation lines by four spaces or a tab.
+
+Select text in one paragraph and choose **Highlight** (the underlined A, under **⋯** on narrow screens). Use it again inside the highlight to remove it. In Markdown mode type `==text==`. Leave spaces outside the markers.
 
 ## Attachments
 

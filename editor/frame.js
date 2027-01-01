@@ -44,20 +44,23 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();host.changes()
   }
 })
+host.bindLinks(P)
 $('quickNew').onclick=host.newNote
 $('pics').hidden=true
 // Translate toolbar chrome before notes, tags or filenames enter the DOM.
 mbText.prepare(host.locale())
 window.relabelEditor=()=>{
   mbText.set(host.locale())
+  Notation.relabel(P)
   $('code').title=source?mbText('切換至圖文編輯'):mbText('Markdown 編輯')
   $('modeName').textContent=source?mbText('Markdown 編輯'):mbText('圖文編輯')
   P.querySelectorAll('input[type=checkbox]').forEach(x=>x.setAttribute('aria-label',mbText('完成任務')))
   if(cell?.isConnected&&!tablePanel.hidden)displayCell(cell)
   renderMeta();layoutSections();stats()
 }
+source=host.raw
 cur().md=host.md
-applySource(cur().md)
+applySource(cur().md,false)
 mode(host.raw)
 watch()
 window.tabState=()=>({raw:source,caret:EditorCaret.capture(),scroll:$('scroll').scrollTop})
@@ -77,6 +80,6 @@ if(host.anchor){
   h?.scrollIntoView({block:'start'})
 }else if(host.position){
   if(!host.readOnly)EditorCaret.restore(host.position.caret)
-  $('scroll').scrollTop=host.position.scroll
+  Notation.restore(P,$('scroll'),host.position.scroll,rendering)
 }
 window.addEventListener('pagehide',()=>{monitor.disconnect();watcher.disconnect()})

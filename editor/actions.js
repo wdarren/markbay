@@ -141,5 +141,5 @@ const ImageActions=(()=>{
     const action=boundary(e.inputType==='deleteContentBackward')
     if(action){e.preventDefault();action()}
   })
-  return {remove,history,over,drop,clear}
+  return {remove,history,over,drop,clear,run}
 })()

@@ -139,7 +139,7 @@
 #desk.stack+.sourceQuick .mobileVideo button:not(.stampBtn){display:none}
 @media(max-width:425px){.sourceQuick .mobileVideo button:not(.stampBtn){display:none}}
 @media(orientation:landscape) and (pointer:coarse){
- .mbTyping.withSources header :is(#back,#refs,#refresh,#outline){display:none}
+ .mbTyping.withSources header :is(#back,#forward,#refs,#refresh,#outline){display:none}
 }
 .stack #sourcePane[data-kind=video]:has(iframe){min-height:0}
 @media(orientation:portrait) and (min-width:601px){

@@ -1,6 +1,6 @@
 {
   "name": "markbay",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,15 +8,17 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node tests/docs.mjs && node tests/pptx.mjs && node tests/markdown.mjs && node tests/model.mjs && node tests/knowledge.mjs && node tests/switch.mjs && node tests/ui.cjs && node tests/worker.mjs",
+    "test": "npm run build && node tests/docs.mjs && node tests/pptx.mjs && node tests/markdown.mjs && node tests/notation.mjs && node tests/model.mjs && node tests/knowledge.mjs && node tests/switch.mjs && node tests/ui.cjs && node tests/worker.mjs",
     "deploy": "npm test && wrangler deploy",
     "dry-run": "npm test && wrangler deploy --dry-run",
-    "test:browser": "npm run build && node tests/browser.mjs && node tests/batch.mjs && node tests/workspace.mjs && node tests/cleanup.mjs && node tests/editing.mjs && node tests/submission.mjs && node tests/session.mjs && node tests/sources.mjs && node tests/powerpoint.mjs",
+    "test:browser": "npm run build && node tests/browser.mjs && node tests/batch.mjs && node tests/workspace.mjs && node tests/cleanup.mjs && node tests/editing.mjs && node tests/submission.mjs && node tests/session.mjs && node tests/sources.mjs && node tests/powerpoint.mjs && node tests/v190.mjs",
     "test:runtime": "npm run build && node tests/runtime.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "devDependencies": {
+    "@mermaid-js/tiny": "11.17.2",
     "jsdom": "26.1.0",
+    "mathjax": "3.2.2",
     "miniflare": "5.20261217.1",
     "pdfjs-dist": "5.6.205",
     "wrangler": "4.177.0"

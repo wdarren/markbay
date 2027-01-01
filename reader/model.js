@@ -13,7 +13,7 @@ const FolioModel=(()=>{
   function escapePath(p){return p.replace(/[\s%#()[\]<>"&`]/gu,c=>encodeURIComponent(c).replace('(','%28').replace(')','%29'))}
   // Leave escaped text, fenced examples, inline code and remote URLs alone.
   function visit(md,fn,skip){
-    const expr=/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|<!--[\s\S]*?-->|(`+)[^`\n]*?\2|\\.|!?\[\[([^\]\n]+)\]\]|!?\[(?:\\.|[^\[\]\\\n])*\]\(\s*(<[^>\n]+>|(?:\\.|[^\s()\\]|\([^()\n]*\))+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)|^ {0,3}\[[^\]\n]+\]:[ \t]*(<[^>\n]+>|\S+)/gm
+    const expr=/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|<!--[\s\S]*?-->|(`+)[^`\n]*?\2|\\.|!?\[\[([^\]\n]+)\]\]|!?\[(?:\\.|[^\[\]\\\n])*\]\(\s*(<[^>\n]+>|(?:\\.|[^\s()\\]|\([^()\n]*\))+)(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)|^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(<[^>\n]+>|\S+)/gm
     return md.replace(expr,(all,fence,code,wiki,normal,ref,offset)=>{
       skip?.(offset,all.length)
       const token=normal||ref
@@ -45,8 +45,9 @@ const FolioModel=(()=>{
   const rawFile=f=>({...f,base:{...f}})
   const build=entries=>catalog(entries.filter(x=>!x.deleted))
   function denormalize(f,md){
-    if(f.original?.startsWith('\uFEFF'))md='\ufeff'+md.replace(/^\uFEFF/,'')
-    if(f.original?.includes('\r\n'))md=md.replace(/\r?\n/g,'\r\n')
+    const original=f.original??f.text
+    if(original?.startsWith('\uFEFF'))md='\ufeff'+md.replace(/^\uFEFF/,'')
+    if(original?.includes('\r\n'))md=md.replace(/\r?\n/g,'\r\n')
     return md
   }
   // Decimal MB. Only image insertions are reference-managed. A PDF is an

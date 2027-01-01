@@ -85,6 +85,7 @@ function indexPanel(){
     }
   }
   box.append(button(mbText('失效或同名連結 · ')+g.broken.length,()=>brokenPanel(g.broken),'links','option'))
+  if(canEdit())templateFields(box)
   box.append(el('h3','',mbText('新增連結格式')))
   const select=el('select','control');select.setAttribute('aria-label',mbText('新增連結格式'))
   select.add(new Option(mbText('Markdown 相對路徑'),'md'));select.add(new Option('Wikilinks','wiki'))

@@ -8,16 +8,21 @@ const pathOK=p=>typeof p==='string'&&p.length>0&&p.length<1800&&!/[\\\u0000-\u00
 const baseHeaders={'Cache-Control':'private, no-store, max-age=0','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()'}
 function reply(data,status=200){return Response.json(data,{status,headers:baseHeaders})}
 function fail(code,status=400,extra={}){return reply({ok:false,code,...extra},status)}
+function decodeBytes(encoded){
+  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(encoded)
+  const decoded=atob(encoded),data=new Uint8Array(decoded.length)
+  for(let i=0;i<data.length;i++)data[i]=decoded.charCodeAt(i)
+  return data
+}
 function staticPage(path){
   if(path==='/')path='/index.html'
   if(!Object.hasOwn(ASSETS,path))return fail('missing',404)
-  if(path.endsWith('.bcmap')){
-    const bytes=Uint8Array.from(atob(ASSETS[path]),c=>c.charCodeAt(0))
-    return new Response(bytes,{headers:{...baseHeaders,'Content-Type':'application/octet-stream'}})
-  }
+  const asset=ASSETS[path]
+  const body=asset.gzip?new Response(decodeBytes(asset.gzip)).body.pipeThrough(new DecompressionStream('gzip')):asset
+  if(path.endsWith('.bcmap'))return new Response(body,{headers:{...baseHeaders,'Content-Type':'application/octet-stream'}})
   const type={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',txt:'text/plain'}[path.split('.').at(-1)]
   const csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; font-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors 'self'"
-  return new Response(ASSETS[path],{headers:{...baseHeaders,'Content-Type':type+';charset=utf-8','Content-Security-Policy':path==='/download.js'?"default-src 'none'; connect-src https:":csp}})
+  return new Response(body,{headers:{...baseHeaders,'Content-Type':type+';charset=utf-8','Content-Security-Policy':path==='/download.js'?"default-src 'none'; connect-src https:":csp}})
 }
 
 async function list(session,env,query){
@@ -53,9 +58,7 @@ async function file(session,q,scope){
   if(!image&&!pdf)return reply({ok:true,text:encoded})
   const type=pdf?(/^JVBERi0/.test(encoded)?'application/pdf':null):/^iVBORw0KGgo/.test(encoded)?'image/png':/^\/9j\//.test(encoded)?'image/jpeg':/^R0lGOD/.test(encoded)?'image/gif':/^UklGR/.test(encoded)?'image/webp':null
   if(!type||encoded.length%4!==0||/[^a-zA-Z0-9+/=]/.test(encoded))return fail('invalid_image',422)
-  const decoded=atob(encoded),data=new Uint8Array(decoded.length)
-  for(let i=0;i<data.length;i++)data[i]=decoded.charCodeAt(i)
-  return new Response(data,{headers:{...baseHeaders,'Content-Type':type}})
+  return new Response(decodeBytes(encoded),{headers:{...baseHeaders,'Content-Type':type}})
 }
 function sameOrigin(req,url){
   const site=req.headers.get('sec-fetch-site')
